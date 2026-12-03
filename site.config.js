@@ -3,8 +3,6 @@ export const site = Object.freeze({
   name: 'Miniapolis #3',
   alternateName: Object.freeze([
     'Miniápolis #3',
-    'Miniápolis',
-    'Miniapolis',
   ]),
   url: 'https://racinghobbiesec.com/',
   language: 'es-EC',
