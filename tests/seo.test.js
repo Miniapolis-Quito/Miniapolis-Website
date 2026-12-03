@@ -147,14 +147,13 @@ test('la portada declara Miniapolis #3 como nombre y no ofrece el dominio como m
   const website = data['@graph'].find((item) => item['@type'] === 'WebSite');
   assert.ok(website, 'falta el objeto WebSite en JSON-LD');
   assert.equal(website.name, 'Miniapolis #3');
-  assert.ok(Array.isArray(website.alternateName));
-  assert.ok(website.alternateName.includes('Miniápolis #3'));
-  assert.ok(!website.alternateName.some((name) => /racinghobbies|Ecuador|\.com/i.test(name)));
+  assert.deepEqual(website.alternateName, ['Miniápolis #3']);
   assert.equal(data['@graph'].filter((item) => item['@type'] === 'WebSite').length, 1);
   assert.equal(data['@graph'].find((item) => item['@type'] === 'Organization').name, website.name);
   assert.equal(website.url, 'https://racinghobbiesec.com/');
   assert.ok(html.includes('<meta property="og:site_name" content="Miniapolis #3">'));
   assert.ok(html.includes('alt="Miniapolis #3"'));
+  assert.ok(html.includes('<p class="hero__kicker">Miniapolis #3</p>'));
   assert.ok(html.includes('Miniapolis #3: pista indoor de asfalto'));
   assert.ok(!html.includes('Miniapolis #3 — Racing Hobbies'));
 });
