@@ -1039,6 +1039,28 @@ export function montarEscenas({ gsap, ScrollTrigger, SplitText, MotionPathPlugin
   });
 
   // -------------------------------------------------------------------------
+  // Tienda oficial: la telemetría fija la puerta y el nombre se llena de verde
+  // -------------------------------------------------------------------------
+
+  const portal = $('.tienda__portal');
+  if (portal) {
+    fijar(portal, { duracion: 1, scrollTrigger: alEntrar(portal, 'top 88%') });
+    // Mientras se recorre la sección, el nombre de la tienda se llena de
+    // izquierda a derecha, en el sentido de la marcha.
+    const relleno = $('.tienda__dominio b', portal);
+    if (relleno) {
+      gsap.fromTo(relleno, { clipPath: 'inset(-20% 100% -20% 0%)' }, {
+        clipPath: 'inset(-20% 0% -20% 0%)',
+        ease: 'none',
+        scrollTrigger: { trigger: portal, start: 'top 85%', end: 'bottom 55%', scrub: 0.6 },
+      });
+    }
+  }
+  $$('.tienda__datos > div').forEach((fila, i) => {
+    fijar(fila, { duracion: 0.9, retraso: i * 0.12, scrollTrigger: alEntrar('.tienda__datos', 'top 88%') });
+  });
+
+  // -------------------------------------------------------------------------
   // 09 · Cómo funciona: el riel de los pasos se llena mientras se leen
   // -------------------------------------------------------------------------
 

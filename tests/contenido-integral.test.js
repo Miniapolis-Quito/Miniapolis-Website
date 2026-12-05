@@ -44,6 +44,16 @@ test('la portada enlaza al campeonato y a la tienda sin enlaces ficticios', () =
   assert.doesNotMatch(portada.match(/<section id="equipamiento"[\s\S]*?<\/section>/)?.[0] ?? '', /racinghobbiesec\.com/);
 });
 
+test('«Conoce nuestra tienda» lleva a la tienda oficial de Racing Hobbies Ecuador', () => {
+  const seccion = portada.match(/<section id="tienda"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(seccion, /<h2 id="titulo-tienda">Conoce nuestra tienda\.<\/h2>/);
+  assert.match(seccion, /<a class="tienda__portal" href="https:\/\/racinghobbies\.net\/" target="_blank" rel="noreferrer">/);
+  assert.match(seccion, /Visitar la tienda/);
+  // Va justo después de los productos: primero lo que hay, luego la puerta a la tienda.
+  assert.ok(portada.indexOf('id="equipamiento"') < portada.indexOf('id="tienda"'));
+  assert.ok(portada.indexOf('id="tienda"') < portada.indexOf('id="como-funciona"'));
+});
+
 test('cada tarjeta de la tienda abre su producto en Racing Hobbies', () => {
   const tienda = portada.match(/<ul class="productos[\s\S]*?<\/ul>/)?.[0] ?? '';
   const tarjetas = [...tienda.matchAll(/<a class="producto[^"]*" href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong>/g)]
