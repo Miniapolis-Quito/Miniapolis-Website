@@ -3,7 +3,7 @@
  *
  * El hilo que cose la página: leerla es dar una vuelta al circuito. El
  * semáforo da la salida, cada sección numerada es un sector (01 Recorrido …
- * 10 Acceso) y la última recta termina en la bandera a cuadros de «Tu pase».
+ * 12 Acceso) y la última recta termina en la bandera a cuadros de «Tu pase».
  *
  * Un indicador fijo cuenta la vuelta: el número del sector rueda como un
  * marcador, cada sector se llena mientras se recorre y el nombre del que está

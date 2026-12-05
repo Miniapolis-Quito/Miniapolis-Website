@@ -1126,6 +1126,122 @@
 }
 
 /* ==========================================================================
+   Tienda oficial: la puerta a Racing Hobbies Ecuador
+   ========================================================================== */
+
+/* El nombre de la tienda ocupa la caja de lado a lado y toda la caja es el
+   enlace. Sin movimiento se lee en blanco; con él, es un contorno que se
+   llena de verde al recorrer la sección (portada-escenas.js), como el nombre
+   de la pista en el pie. */
+.tienda__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: stretch;
+  gap: clamp(32px, 5vw, 80px);
+}
+.tienda__portal {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 4vw, 56px);
+  min-width: 0;
+  min-height: clamp(280px, 30vw, 400px);
+  padding: clamp(22px, 3vw, 40px);
+  overflow: hidden;
+  border: 1px solid var(--pub-linea-2);
+  border-top-color: var(--acento);
+  border-radius: var(--pub-radio);
+  background: var(--pub-tarjeta);
+  color: var(--texto);
+  text-decoration: none;
+  container-type: inline-size;
+  transition: border-color 200ms ease-out;
+}
+a.tienda__portal:hover { border-color: rgba(147, 210, 65, .55); }
+.tienda__rotulo {
+  color: var(--texto-3);
+  font-family: var(--display);
+  font-stretch: 115%;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.tienda__dominio {
+  position: relative;
+  display: block;
+  font-family: var(--display);
+  font-stretch: 125%;
+  /* «RACINGHOBBIES.NET» mide unas 11,7 veces su cuerpo: llena la caja casi de lado a lado. */
+  font-size: 6.6vw;
+  font-size: 7.9cqi;
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tienda__dominio > span { display: block; }
+.tienda__dominio b { display: none; }
+.tienda__ir {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--acento);
+  font-family: var(--display);
+  font-stretch: 115%;
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.tienda__ir::after {
+  width: 12px;
+  height: 12px;
+  content: '';
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 8.5l7-7M3 1.5h5.5V7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 8.5l7-7M3 1.5h5.5V7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 200ms ease-out;
+}
+a.tienda__portal:hover .tienda__ir::after { transform: translate(3px, -3px); }
+
+.tienda__datos { align-self: end; min-width: 0; margin: 0; border-top: 1px solid var(--pub-linea-2); }
+.tienda__datos > div {
+  display: grid;
+  grid-template-columns: minmax(88px, 2fr) minmax(0, 5fr);
+  gap: 16px;
+  padding-block: clamp(16px, 1.8vw, 22px);
+  border-bottom: 1px solid var(--pub-linea);
+}
+.tienda__datos dt {
+  padding-top: .4em;
+  color: var(--texto-3);
+  font-family: var(--display);
+  font-stretch: 115%;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.tienda__datos dd { min-width: 0; margin: 0; }
+.tienda__datos strong {
+  display: block;
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.tienda__datos span { display: block; margin-top: 4px; color: var(--texto-2); font-size: .9rem; line-height: 1.6; }
+
+@media (max-width: 960px) {
+  .tienda__rejilla { grid-template-columns: minmax(0, 1fr); }
+  .tienda__portal { min-height: 0; }
+}
+
+/* ==========================================================================
    Tu pase
    ========================================================================== */
 
@@ -2486,6 +2602,22 @@ html.cursor-propio select { cursor: text; }
 }
 .funciona__pantalla > * { will-change: transform, opacity; }
 
+/* --- Tienda oficial: el nombre de la tienda se llena de verde ------------------------ */
+
+.portada-animada .tienda__dominio > span {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(244, 246, 243, .38);
+}
+.portada-animada .tienda__dominio b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: var(--acento);
+  font-weight: inherit;
+  clip-path: inset(-20% 100% -20% 0);
+  will-change: clip-path;
+}
+
 /* --- Pie: la línea de meta llena el nombre ------------------------------------------ */
 
 .portada-animada .sitio-pie__gigante b {
@@ -2502,6 +2634,8 @@ html.cursor-propio select { cursor: text; }
   .hero__semaforo span,
   .producto,
   .producto em::after,
+  .tienda__portal,
+  .tienda__ir::after,
   .galeria__boton { transition: none; }
   .horario[data-estado="abierto"] .horario__estado::before { animation: none; }
   .hero__guia i { animation: none; }
