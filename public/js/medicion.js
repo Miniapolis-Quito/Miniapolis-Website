@@ -150,6 +150,8 @@ function setup() {
     const footer = document.querySelector('footer .sitio-pie__base') || document.querySelector('footer');
     footer?.append(el('a', { href: './privacidad.html' }, 'Privacidad y cookies'), el('button', { type: 'button', class: 'boton boton--fantasma boton--chico', 'data-cookie-preferences': '', onClick: preferences }, 'Preferencias de cookies'));
   }
+  // Sin JavaScript el botón no haría nada (ni se mide nada): solo aparece cuando ya funciona.
+  if (existing) existing.hidden = false;
   existing?.addEventListener('click', preferences);
   if (choice === 'accepted') enable();
   else clearAnalyticsCookies();

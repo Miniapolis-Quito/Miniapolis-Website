@@ -20,6 +20,7 @@ function browser({ url = site.url, saved = null, storageFails = false } = {}) {
     return node;
   };
   const preferencesButton = el('button');
+  preferencesButton.hidden = true;
   const document = {
     readyState: 'complete', activeElement: preferencesButton,
     referrer: 'https://example.org/path?email=private@example.org',
@@ -37,7 +38,7 @@ function browser({ url = site.url, saved = null, storageFails = false } = {}) {
   vm.runInContext(source, context);
   const clickChoice = (choice) => buttons.find((b) => b.children.includes(choice))?.onClick();
   const events = () => (window.dataLayer || []).filter(([type]) => type === 'event');
-  return { window, document, nodes, scripts, cookies, context, handlers, events, writes: () => writes, stored: () => stored, accept: () => clickChoice('Aceptar medición'), reject: () => clickChoice('Rechazar medición') };
+  return { window, document, preferencesButton, nodes, scripts, cookies, context, handlers, events, writes: () => writes, stored: () => stored, accept: () => clickChoice('Aceptar medición'), reject: () => clickChoice('Rechazar medición') };
 }
 
 test('sin permiso no se carga Google ni se envían eventos, tampoco al rechazar', () => {
@@ -115,6 +116,16 @@ test('la revocación en otra pestaña bloquea esta pestaña', () => {
   assert.equal(b.window['ga-disable-G-TEST1234'], true);
   assert.equal(b.events().length, 0);
   assert.equal(b.writes(), 1, 'recibir una revocación no debe escribir otra vez ni provocar bucles entre pestañas');
+});
+
+test('el botón de preferencias va oculto sin JavaScript y aparece al conectarse con el banner', () => {
+  for (const page of ['index', 'posiciones', 'privacidad']) {
+    const html = fs.readFileSync(`public/${page}.html`, 'utf8');
+    assert.match(html, /<button[^>]*data-cookie-preferences[^>]*\shidden[\s>]/, page);
+  }
+  const b = browser();
+  assert.equal(b.preferencesButton.hidden, false);
+  assert.equal(typeof b.preferencesButton.onclick, 'function');
 });
 
 test('las páginas públicas tienen identidad, canónica única, marcado y sitemap coherentes', () => {
