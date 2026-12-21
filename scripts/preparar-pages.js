@@ -61,6 +61,9 @@ for (const file of htmlFiles) {
     .replace(/href="\/css\//g, 'href="./css/')
     .replace(/src="\/js\//g, 'src="./js/')
     .replace(/src="\/images\//g, 'src="./images/')
+    // Cada candidato de un srcset es una ruta propia: sin esto, una imagen con
+    // varias resoluciones se rompería al publicar en un subdirectorio.
+    .replace(/(srcset="[^"]*")/g, (attr) => attr.replace(/(^srcset="|,\s*)\/images\//g, '$1./images/'))
     .replace(/src="\/vendor\//g, 'src="./vendor/')
     .replace(/href="\/favicon\.png"/g, 'href="./favicon.png"')
     .replace(/href="\/manifest\.webmanifest"/g, 'href="./manifest.webmanifest"')

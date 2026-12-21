@@ -92,7 +92,9 @@ export function montarCabecera(contenedor, { marca = MARCA_CORTA_POR_DEFECTO } =
             { class: 'marca__sello', 'aria-hidden': 'true' },
             el('img', {
               class: 'marca__logo',
-              src: '/images/miniapolis-logo-oficial.webp',
+              // Se dibuja a 26–30 px de alto (unos 70 px de ancho): la versión
+              // de 400 px basta incluso en pantallas de triple densidad.
+              src: '/images/miniapolis-logo-oficial-400.webp',
               width: '1000',
               height: '425',
               alt: '',

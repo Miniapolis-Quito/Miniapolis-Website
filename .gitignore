@@ -32,3 +32,6 @@ output/
 _site/
 .claude/
 .worktrees/
+
+# Publicación estática generada por scripts/preparar-pages.js
+_site/

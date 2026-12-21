@@ -168,6 +168,7 @@ El diseño de Miniápolis se concibe como un **puesto de telemetría y cronometr
 
 - Encabezados estrictos con Helmet: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`.
 - La directiva `style-src` no permite `unsafe-inline` para estilos en HTML.
+- El sitio estático de Cloudflare Pages lleva la misma política en `public/_headers`, más los orígenes de Google Analytics que la medición carga solo tras aceptar las cookies. Si se añade un marco, script o conexión externa, hay que añadir su origen en los dos sitios: `tests/pages-estaticos.test.js` compara ambas políticas.
 - Las cookies de sesión deben configurarse como `HttpOnly`, `SameSite=Strict`, `Path=/` y con prefijo `__Host-` en entornos HTTPS.
 - Toda entrada del usuario en consultas SQLite debe utilizar parámetros vinculados (`?` o `@param`), sin concatenar cadenas SQL.
 
