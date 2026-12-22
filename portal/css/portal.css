@@ -134,6 +134,10 @@ h1 em { background: linear-gradient(95deg, var(--rh) 10%, var(--sr) 90%); -webki
 .anim .cinta__fila { animation: cinta 40s linear infinite; }
 .anim .cinta__fila[data-cinta='-1'] { animation-direction: reverse; }
 @keyframes cinta { to { transform: translateX(-50%); } }
+.cinta { position: relative; }
+.cinta.quieta .cinta__fila { animation-play-state: paused; }
+.cinta__pausa { display: none; }
+.anim .cinta__pausa:not([hidden]) { display: block; position: absolute; z-index: 2; right: 10px; bottom: 8px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: #000; color: var(--texto-2); font-size: .72rem; }
 
 /* ---------- Capítulos ---------- */
 .mundo { position: relative; padding-block: clamp(72px, 11vw, 150px); }
@@ -256,8 +260,8 @@ h2 em { display: block; }
 .setups__cabeza { display: grid; gap: 14px; margin-bottom: 30px; }
 .setups__cabeza p { color: var(--texto-3); font-size: .86rem; }
 .setups__lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.setup { display: grid; grid-template-rows: 1fr auto auto; gap: 6px; height: 100%; padding: 18px; border: 1px solid var(--borde); border-radius: var(--radio); background: linear-gradient(170deg, #0c1522, #05080d 75%); text-decoration: none; transition: border-color .3s, transform .45s var(--curva), box-shadow .3s; }
-.setup:hover, .setup:focus-visible { border-color: var(--acento); box-shadow: 0 0 36px -14px var(--acento); transform: translateY(-6px); }
+.setup { display: grid; grid-template-rows: 1fr auto auto; gap: 6px; height: 100%; padding: 18px; border: 1px solid var(--borde); border-radius: var(--radio); background: linear-gradient(170deg, #0c1522, #05080d 75%); text-decoration: none; transition: border-color .3s, translate .45s var(--curva), box-shadow .3s; }
+.setup:hover, .setup:focus-visible { border-color: var(--acento); box-shadow: 0 0 36px -14px var(--acento); translate: 0 -6px; }
 .setup img { width: 100%; aspect-ratio: 1; object-fit: contain; transition: transform .5s var(--curva); }
 .setup:hover img { transform: scale(1.08); }
 .setup span { font-family: var(--display); font-size: .86rem; font-weight: 700; line-height: 1.3; text-transform: uppercase; }

@@ -87,7 +87,8 @@ function escenas() {
   for (const el of $$('.cabecera, .bestia__texto, .setups__cabeza, .portal, .box, .cuestionario, .arrancada')) {
     gsap.from(el, { y: 50, opacity: 0, duration: .9, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
   }
-  ScrollTrigger.batch('.setup', { start: 'top 92%', once: true, onEnter: (els) => gsap.fromTo(els, { y: 60, opacity: 0 }, { y: 0, opacity: 1, stagger: .07, duration: .8, ease: 'expo.out', clearProps: 'transform,opacity' }) });
+  gsap.set('.setup', { y: 60, opacity: 0 });
+  ScrollTrigger.batch('.setup', { start: 'top 92%', once: true, onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, stagger: .07, duration: .8, ease: 'expo.out', clearProps: 'transform,opacity' }) });
 
   for (const n of $$('[data-contar]')) {
     const meta = Number(n.dataset.contar);
@@ -318,8 +319,17 @@ function juego() {
     }
   }
 
-  // pointerdown mide el toque real; el teclado llega como click sin puntero.
-  boton.addEventListener('pointerdown', (e) => { if (e.button === 0) pulsar(); });
+  // En juego se mide con pointerdown; para empezar hace falta un click completo,
+  // así deslizar el dedo por encima no arranca una ronda.
+  let porPuntero = false;
+  boton.addEventListener('pointerdown', (e) => {
+    porPuntero = e.button === 0 && (estado === 'armando' || estado === 'ya');
+    if (porPuntero) pulsar();
+  });
+  boton.addEventListener('pointercancel', () => { porPuntero = false; });
+  boton.addEventListener('click', () => {
+    if (porPuntero) porPuntero = false; else pulsar();
+  });
   boton.addEventListener('keydown', (e) => {
     if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); pulsar(); }
   });
@@ -358,11 +368,14 @@ function cuestionario() {
     paso.textContent = `Pregunta ${n + 1} de 3`;
     titulo.textContent = q.texto;
     barras.forEach((b, i) => b.classList.toggle('on', i <= n));
+    const desde = performance.now();
     opciones.replaceChildren(...q.opciones.map((o) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = o.texto;
-      b.addEventListener('click', () => {
+      b.addEventListener('click', (e) => {
+        // El segundo toque de un doble toque no responde la pregunta siguiente.
+        if (enfocar && e.detail && performance.now() - desde < 350) return;
         respuestas[q.clave] = o.valor;
         n += 1;
         if (n < 3) mostrar(true); else terminar();
@@ -402,17 +415,26 @@ function atajos() {
   const portada = $('.puertas');
   const final = $('#contacto');
   if (!barra || !('IntersectionObserver' in window)) return;
-  const visto = new Map();
-  const obs = new IntersectionObserver((es) => {
-    for (const e of es) visto.set(e.target, e.isIntersecting || e.boundingClientRect.top > innerHeight);
-    const enPortada = visto.get(portada);
-    const enFinal = $('#contacto').getBoundingClientRect().top < innerHeight * .6;
-    barra.classList.toggle('visible', !enPortada && !enFinal);
-  }, { threshold: [0, .1, .5] });
-  obs.observe(portada);
-  obs.observe(final);
+  let enPortada = true;
+  let enFinal = false;
+  const pintar = () => barra.classList.toggle('visible', !enPortada && !enFinal);
+  new IntersectionObserver(([e]) => { enPortada = e.isIntersecting; pintar(); }).observe(portada);
+  // Se esconde cuando contacto ya ocupa la parte alta de la pantalla, y sigue así hasta el pie.
+  new IntersectionObserver(([e]) => { enFinal = e.isIntersecting || e.boundingClientRect.top < 0; pintar(); }, { rootMargin: '0px 0px -40% 0px' }).observe(final);
 }
 
+/* ---------- Cinta: botón para pausarla ---------- */
+function cinta() {
+  const boton = $('.cinta__pausa');
+  if (!boton) return;
+  boton.hidden = false;
+  boton.addEventListener('click', () => {
+    const quieta = boton.closest('.cinta').classList.toggle('quieta');
+    boton.textContent = quieta ? 'Reanudar' : 'Pausar';
+  });
+}
+
+cinta();
 juego();
 cuestionario();
 puertasVivas();
