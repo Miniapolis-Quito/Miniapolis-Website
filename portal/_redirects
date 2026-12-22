@@ -1,0 +1,17 @@
+# La pista cerró: sus páginas antiguas llevan a la portada de las dos tiendas.
+/app / 301
+/admin / 301
+/scan / 301
+/cartera / 301
+/posiciones / 301
+/recordatorios / 301
+/restablecer / 301
+/app.html / 301
+/admin.html / 301
+/scan.html / 301
+/cartera.html / 301
+/posiciones.html / 301
+/recordatorios.html / 301
+/restablecer.html / 301
+/escanear / 301
+/escanear.html / 301
