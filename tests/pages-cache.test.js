@@ -11,7 +11,7 @@ test('cada cambio de estilo o escena publica URLs nuevas para visitantes con cac
     fs.mkdirSync(path.join(root, 'scripts'));
     fs.mkdirSync(path.join(root, 'public/css'), { recursive: true });
     fs.mkdirSync(path.join(root, 'public/js'));
-    for (const file of ['scripts/preparar-pages.js', 'scripts/generar-seo.js', 'site.config.js']) {
+    for (const file of ['scripts/preparar-pages-miniapolis.js', 'scripts/generar-seo.js', 'site.config.js']) {
       fs.copyFileSync(file, path.join(root, file));
     }
     fs.writeFileSync(path.join(root, 'package.json'), '{"type":"module"}');
@@ -25,7 +25,7 @@ test('cada cambio de estilo o escena publica URLs nuevas para visitantes con cac
     fs.writeFileSync(path.join(root, 'public/js/portada.js'), "import { montarEscenas } from './portada-escenas.js';\nmontarEscenas();\n");
 
     const build = () => {
-      execFileSync(process.execPath, ['scripts/preparar-pages.js'], { cwd: root, stdio: 'pipe' });
+      execFileSync(process.execPath, ['scripts/preparar-pages-miniapolis.js'], { cwd: root, stdio: 'pipe' });
       const html = fs.readFileSync(path.join(root, '_site/index.html'), 'utf8');
       const entry = fs.readFileSync(path.join(root, '_site/js/portada.js'), 'utf8');
       const urls = {

@@ -1,0 +1,11 @@
+{
+  "name": "Racing Hobbies y Sim Racing Ecuador",
+  "short_name": "RH × SR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "es-EC",
+  "icons": [{ "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
