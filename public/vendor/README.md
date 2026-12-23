@@ -8,12 +8,12 @@
   Solo se usa como respaldo: si el navegador ofrece la API nativa
   `BarcodeDetector` (Chrome/Edge en Android y escritorio), se usa esa.
 
-- `gsap-3.15.0.min.js`, `ScrollTrigger-3.15.0.min.js`, `SplitText-3.15.0.min.js`
-  y `MotionPathPlugin-3.15.0.min.js` — GSAP de GreenSock (licencia «Standard No Charge», <https://gsap.com/standard-license>:
+- `gsap-3.15.1.min.js`, `ScrollTrigger-3.15.1.min.js`, `SplitText-3.15.1.min.js`
+  y `MotionPathPlugin-3.15.1.min.js` — GSAP de GreenSock (licencia «Standard No Charge», <https://gsap.com/standard-license>:
   gratuita para sitios web, también comerciales). Copiados desde
   `node_modules/gsap/dist/`. Mueven las escenas de la portada ligadas al
   desplazamiento.
-- `lenis-1.3.26.min.js` — Lenis de darkroom.engineering (licencia MIT), el
+- `lenis-1.3.32.min.js` — Lenis de darkroom.engineering (licencia MIT), el
   desplazamiento suave de la portada en escritorio. Copiado desde
   `node_modules/lenis/dist/lenis.min.js` sin la línea del mapa de fuentes.
 

@@ -80,7 +80,7 @@ test('la publicación estática convierte también las rutas de cada srcset', ()
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'miniapolis-pages-srcset-'));
   try {
     fs.mkdirSync(path.join(raiz, 'scripts'));
-    for (const archivo of ['scripts/preparar-pages.js', 'scripts/generar-seo.js', 'site.config.js']) {
+    for (const archivo of ['scripts/preparar-pages-miniapolis.js', 'scripts/generar-seo.js', 'site.config.js']) {
       fs.copyFileSync(archivo, path.join(raiz, archivo));
     }
     fs.writeFileSync(path.join(raiz, 'package.json'), '{"type":"module"}');
@@ -89,7 +89,7 @@ test('la publicación estática convierte también las rutas de cada srcset', ()
       recursive: true,
       filter: (origen) => !/[/\\]public[/\\](images|fonts|vendor)([/\\]|$)/.test(origen),
     });
-    execFileSync(process.execPath, ['scripts/preparar-pages.js'], { cwd: raiz, stdio: 'pipe' });
+    execFileSync(process.execPath, ['scripts/preparar-pages-miniapolis.js'], { cwd: raiz, stdio: 'pipe' });
     assert.ok(fs.existsSync(path.join(raiz, '_site/_headers')), 'las cabeceras viajan con la publicación');
     for (const pagina of paginas) {
       const html = leer(path.join(raiz, '_site', pagina));
