@@ -13,7 +13,7 @@
   gratuita para sitios web, también comerciales). Copiados desde
   `node_modules/gsap/dist/`. Mueven las escenas de la portada ligadas al
   desplazamiento.
-- `lenis-1.3.30.min.js` — Lenis de darkroom.engineering (licencia MIT), el
+- `lenis-1.3.32.min.js` — Lenis de darkroom.engineering (licencia MIT), el
   desplazamiento suave de la portada en escritorio. Copiado desde
   `node_modules/lenis/dist/lenis.min.js` sin la línea del mapa de fuentes.
 
