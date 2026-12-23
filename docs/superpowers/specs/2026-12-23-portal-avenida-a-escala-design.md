@@ -7,8 +7,8 @@ Sustituye a «Dos formas de correr» (22 de diciembre). El motivo: el portal
 heredaba el negro, las tarjetas y los neones de las dos tiendas y no se
 distinguía de ellas.
 
-**Idea.** Las dos tiendas están en la misma avenida de Quito: Eloy Alfaro
-N40-413 y 40-348. El portal es una maqueta de esa avenida. Es lo único que
+**Idea.** Las dos tiendas comparten local en Quito: Av. Eloy Alfaro N40-413 y
+Granados. En la maqueta son un solo edificio con dos fachadas. El portal es una maqueta de esa avenida. Es lo único que
 ninguna de las dos webs puede contar por separado.
 
 **Recorrido.** Una sola toma, de la mañana a la noche: la maqueta entera, la

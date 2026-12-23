@@ -330,8 +330,8 @@ export function ciudad() {
       if (i % 4 < 2) { franja(i, -0.24, -0.09, 0.13, C.amarillo); franja(i, 0.09, 0.24, 0.13, C.amarillo); }
     }
   }
-  // Pasos cebra frente a cada tienda y meta a cuadros en la pista.
-  for (const i of [14, 69]) for (let k = 0; k < 7; k += 1) { const o = -A + 0.35 + k * 1.03; m.cuad(lado(i, o, 0.14), lado(i, o + 0.55, 0.14), lado(i + 2, o + 0.55, 0.14), lado(i + 2, o, 0.14), C.blanco); }
+  // Paso cebra frente al local y meta a cuadros en la pista.
+  for (const i of [20]) for (let k = 0; k < 7; k += 1) { const o = -A + 0.35 + k * 1.03; m.cuad(lado(i, o, 0.14), lado(i, o + 0.55, 0.14), lado(i + 2, o + 0.55, 0.14), lado(i + 2, o, 0.14), C.blanco); }
   for (let k = 0; k < 10; k += 1) for (let j = 0; j < 2; j += 1) {
     const o = -A + k * (ANCHO / 10);
     m.cuad(lado(105 + j * 0.7, o, 0.15), lado(105 + j * 0.7, o + ANCHO / 10, 0.15), lado(105.7 + j * 0.7, o + ANCHO / 10, 0.15), lado(105.7 + j * 0.7, o, 0.15), (k + j) % 2 ? C.tinta : C.blanco);
@@ -381,7 +381,7 @@ export function ciudad() {
   // Parque con laguna.
   m.en(-9, 0, 8).cil(0, 0.02, 0, 5.4, 5.2, 0.12, C.acera, 18).cil(0, 0.1, 0, 4.5, 4.5, 0.1, 0x58b4cf, 18);
   tapa(-9, 8, 5.5);
-  for (let k = 0; k < 14; k += 1) { const a = (k / 14) * 6.28; arbol(m, -9 + Math.cos(a) * 7.6, 8 + Math.sin(a) * 6.6, r, 0.9); }
+  for (let k = 0; k < 14; k += 1) { const a = (k / 14) * 6.28; const [x, z] = [-9 + Math.cos(a) * 7.6, 8 + Math.sin(a) * 6.6]; if (Math.abs(x - TIENDA_SR.x) > 9.5 || Math.abs(z - TIENDA_SR.z) > 8) arbol(m, x, z, r, 0.9); }
   // El Panecillo y su figura alada.
   const py = altura(50, -33);
   m.en(50, py - 0.4, -33, 0.25).cil(0, 0, 0, 2.4, 2, 2, C.acera, 10).cil(0, 2, 0, 1.4, 0.55, 4.2, 0xc3cbd0, 8).bola(0, 6.9, 0, 0.62, 0xc3cbd0, 0, 1.1, 0);
@@ -447,7 +447,7 @@ export function ciudad() {
     const [x, y, z] = lado(i, 1.2 - A, 0.1); m.en(x, y, z, enRuta(i / N).rumbo + Math.PI, 0.95); auto(m, col, { taxi, techo: col });
     const { dir } = enRuta(i / N); for (const d of [-1, 1]) troncos.push([x + dir[0] * d, z + dir[1] * d, 0.9]);
   }
-  m.en(-24.5, 0.2, 20.6, 0.15).cil(0, 0, 0, 0.1, 0.1, 4.6, C.tinta, 6).caja(0, 3.7, 0.06, 5, 1.35, 0.12, C.tinta);
+  m.en(-12.6, 0.2, 21.6, 0.15).cil(0, 0, 0, 0.1, 0.1, 4.6, C.tinta, 6).caja(0, 3.7, 0.06, 5, 1.35, 0.12, C.tinta);
   m.cuad([-2.4, 3.78, 0.14], [2.4, 3.78, 0.14], [2.4, 4.97, 0.14], [-2.4, 4.97, 0.14], 0xffffff, 0.45, ATLAS.calle);
   // Troncos, autos parados y la senda también se sienten al conducir.
   for (const [x, z, rad] of troncos) OBSTACULOS.push({ x, z, r: rad, alto: 0 });
