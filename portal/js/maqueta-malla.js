@@ -1,5 +1,5 @@
 // Constructor de geometría de la maqueta: cajas, tejados y cilindros con color por vértice.
-import { MUESTRAS, enRuta, altura, cercania, TABLERO, ANCHO, TIENDA_RH, TIENDA_SR, mezclar } from './avenida.js';
+import { MUESTRAS, enRuta, altura, relieve, cercania, PASO, limitar, TABLERO, ANCHO, TIENDA_RH, TIENDA_SR, mezclar } from './avenida.js';
 
 const rgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 
@@ -159,9 +159,9 @@ function tienda(m, { x, z }, w, d, h, muro, rotulo, numero, interior) {
 }
 
 /** Autito de juguete. Mira hacia +z, con las ruedas en y = 0. */
-export function auto(m, col, { grande = false, techo = C.blanco, luces = true, taxi = false } = {}) {
+export function auto(m, col, { grande = false, techo = C.blanco, luces = true, taxi = false, ruedas = true } = {}) {
   const r = grande ? 0.62 : 0.42; const y = grande ? 0.75 : 0.35; const a = grande ? 1.05 : 0.86;
-  for (const [x, z] of [[-1, 1.05], [1, 1.05], [-1, -1.05], [1, -1.05]]) {
+  if (ruedas) for (const [x, z] of [[-1, 1.05], [1, 1.05], [-1, -1.05], [1, -1.05]]) {
     m.cil(x * a - 0.25, r, z, r, r, 0.5, 0x23272c, 12, 0, 'x').cil(x * a - 0.29, r, z, r * 0.5, r * 0.5, 0.58, 0xe8eaea, 8, 0, 'x');
   }
   m.caja(0, y, 0, 1.7, 0.6, 3.5, col).caja(0, y + 0.6, -0.25, 1.45, 0.55, 1.7, C.vidrio).caja(0, y + 1.12, -0.25, 1.5, 0.12, 1.6, techo);
@@ -172,16 +172,32 @@ export function auto(m, col, { grande = false, techo = C.blanco, luces = true, t
   return m;
 }
 
+/** Medidas de los dos autos con ruedas sueltas: radio, media vía y media batalla. */
+export const RUEDA = { r: 0.62, x: 1.05, z: 1.05 };
+/** Rueda de tacos, centrada en su eje (x). Los radios del aro dejan ver que gira. */
+export function rueda() {
+  const m = new Malla(); const n = 28; const w = 0.27;
+  const p = (k, x, e = 1) => { const a = (k / n) * Math.PI * 2; const r = (k % 4 < 2 ? RUEDA.r : RUEDA.r - 0.07) * e; return [x, Math.cos(a) * r, Math.sin(a) * r]; };
+  for (let k = 0; k < n; k += 1) {
+    m.cuad(p(k, -w), p(k + 1, -w), p(k + 1, w), p(k, w), k % 4 < 2 ? 0x2b3036 : 0x15181c);
+    for (const l of [-1, 1]) m.tri(p(k, w * l), p(k + 1, w * l), [w * l, 0, 0], 0x23272c);
+  }
+  m.cil(-0.3, 0, 0, 0.36, 0.36, 0.6, 0x4a5058, 12, 0, 'x');
+  return m.caja(0, -0.34, 0, 0.66, 0.68, 0.13, 0xe8eaea).caja(0, -0.065, 0, 0.66, 0.13, 0.68, 0xe8eaea).caja(0, -0.1, 0, 0.7, 0.2, 0.2, C.tinta);
+}
+/** Luces blancas que se encienden al meter retro. */
+export const lucesRetro = () => new Malla().caja(-0.2, 0.98, -1.76, 0.24, 0.18, 0.08, C.blanco, 1).caja(0.2, 0.98, -1.76, 0.24, 0.18, 0.08, C.blanco, 1);
+
 /** El protagonista: camioneta RC amarilla con antena y banderín. */
 export function protagonista() {
-  const m = auto(new Malla(), C.amarillo, { grande: true, techo: C.tinta });
+  const m = auto(new Malla(), C.amarillo, { grande: true, techo: C.tinta, ruedas: false });
   m.caja(0, 1.352, 1.05, 0.5, 0.012, 1.36, C.tinta).caja(0, 1.36, -1.42, 1.5, 0.5, 0.14, C.tinta);
   m.caja(0, 2.02, 0.35, 1.2, 0.18, 0.2, 0xfff3c4, 1);
   m.cil(0.62, 1.35, -1.3, 0.03, 0.02, 2.7, 0x23272c, 4).tri([0.62, 4.05, -1.3], [0.62, 3.45, -1.3], [0.62, 3.75, -2.3], 0xe4432d);
   return m;
 }
 export const trepador = () => {
-  const m = auto(new Malla(), 0xe4432d, { grande: true });
+  const m = auto(new Malla(), 0xe4432d, { grande: true, ruedas: false });
   return m.caja(0, 2.0, -0.25, 1.4, 0.14, 1.5, 0x23272c).caja(0, 1.4, -1.85, 0.7, 0.7, 0.3, 0x23272c);
 };
 export function avion() {
@@ -205,11 +221,63 @@ export const rotor = () => new Malla().caja(0, 0, 0, 7, 0.06, 0.32, C.tinta).caj
 /** Banderín que se recoge al conducir. */
 export const banderin = () => new Malla().cil(0, 0, 0, 0.7, 0.55, 0.25, C.blanco, 10).cil(0, 0, 0, 0.09, 0.07, 3.4, C.blanco, 6).tri([0, 3.4, 0], [0, 2.1, 0], [2, 2.75, 0], C.amarillo, 1);
 
-/** Ruta de rocas que sube el trepador (0–1), junto a la curva alta. */
-export function enRocas(t) {
-  const x = mezclar(-15, -22, t); const z = mezclar(-31, -40, t);
-  return [x, altura(x, z) + 0.45 + Math.abs(Math.sin(t * 21)) * 0.3, z];
+/* ---------- La senda del trepador ----------
+   Una repisa de roca que sube al cerro en diagonal. La malla y las ruedas leen
+   las mismas alturas, así que el auto pisa la roca: ni flota ni se hunde. */
+const TRAZO = [[-11, -32], [-15.5, -33.6], [-20, -34], [-25, -34.6], [-29.5, -36.6]];
+const senda = (() => {
+  const crudo = [];
+  const c = (a, b, d, e, t) => 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t);
+  const P = [TRAZO[0].map((v, k) => 2 * v - TRAZO[1][k]), ...TRAZO, TRAZO.at(-1).map((v, k) => 2 * v - TRAZO.at(-2)[k])];
+  for (let i = 0; i < TRAZO.length - 1; i += 1) for (let j = 0; j < 20; j += 1) crudo.push([0, 1].map((k) => c(P[i][k], P[i + 1][k], P[i + 2][k], P[i + 3][k], j / 20)));
+  crudo.push(TRAZO.at(-1));
+  const largo = [0]; for (let i = 1; i < crudo.length; i += 1) largo.push(largo[i - 1] + Math.hypot(crudo[i][0] - crudo[i - 1][0], crudo[i][1] - crudo[i - 1][1]));
+  return { crudo, largo, total: largo.at(-1) };
+})();
+/** Punto y dirección de la senda a s metros del arranque (en planta). */
+export function enSenda(s) {
+  const { crudo, largo } = senda; let i = 0;
+  while (i < crudo.length - 2 && largo[i + 1] < s) i += 1;
+  const [a, b] = [crudo[i], crudo[i + 1]]; const l = largo[i + 1] - largo[i]; const t = (s - largo[i]) / l;
+  return { x: mezclar(a[0], b[0], t), z: mezclar(a[1], b[1], t), dir: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] };
 }
+const LOSA = 0.9; const LOSAS = Math.ceil(senda.total / LOSA);
+// Alturas de cada rodada (izquierda y derecha) en el borde de cada losa.
+const RODADAS = (() => {
+  const crudas = [1, -1].map((l) => Array.from({ length: LOSAS + 1 }, (_, i) => {
+    const { x, z, dir } = enSenda(i * LOSA);
+    return Math.max(...[0.2, 1.05, 1.9].flatMap((o) => [-0.45, 0, 0.45].map((d) => relieve(x + dir[1] * o * l + dir[0] * d, z - dir[0] * o * l + dir[1] * d)))) + 0.12;
+  }));
+  // La repisa se talla casi a nivel: el lado del valle se rellena hasta el del cerro.
+  const h = crudas[0].map((v, i) => Math.max(v, crudas[1][i]));
+  // Un trepador sube unos 35°: donde el cerro aprieta más, la repisa arranca antes.
+  for (let i = LOSAS - 1; i >= 0; i -= 1) h[i] = Math.max(h[i], h[i + 1] - LOSA * 0.7);
+  // Se suaviza por encima del terreno y luego se le devuelven los escalones.
+  const liso = h.map((_, i) => { let [t, w] = [0, 0]; for (let k = -5; k <= 5; k += 1) { t += h[limitar(i + k, 0, LOSAS)] * (6 - Math.abs(k)); w += 6 - Math.abs(k); } return t / w; });
+  return [1, -1].map((l) => liso.map((v, i) => Math.max(v, h[i]) - (l > 0 ? 0.14 : 0) + (Math.sin(i * 2.4 + l * 1.3) * 0.5 + 0.5) * 0.3));
+})();
+const pisada = (l, s) => { const f = limitar(s / LOSA, 0, LOSAS - 1e-6); const i = Math.floor(f); return mezclar(RODADAS[l][i], RODADAS[l][i + 1], f - i); };
+/** Altura del eje de una rueda que descansa sobre la rodada: un círculo apoyado, no un punto. */
+const eje = (l, s) => { let y = -Infinity; for (let d = -0.5; d <= 0.501; d += 0.1) y = Math.max(y, pisada(l, s + d) + Math.sqrt(RUEDA.r ** 2 - d * d)); return y; };
+
+/**
+ * Postura del trepador en t (0–1): apoya las cuatro ruedas y de ahí salen el rumbo,
+ * el cabeceo y el alabeo. saltos: recorrido de cada rueda [izq. del., der. del., izq. tras., der. tras.].
+ */
+export function enRocas(t) {
+  const s = mezclar(1.8, senda.total - 1.8, limitar(t)); const { x, z, dir } = enSenda(s);
+  let cab = 0; let y;
+  for (let k = 0; k < 3; k += 1) {
+    const b = RUEDA.z * Math.cos(cab); y = [eje(0, s + b), eje(1, s + b), eje(0, s - b), eje(1, s - b)];
+    cab = -Math.asin(limitar((y[0] + y[1] - y[2] - y[3]) / (4 * RUEDA.z), -0.9, 0.9));
+  }
+  const alabeo = Math.asin(limitar((y[0] + y[2] - y[1] - y[3]) / (4 * RUEDA.x), -0.6, 0.6));
+  const [medio, cruce] = [(y[0] + y[1] + y[2] + y[3]) / 4, (y[0] - y[1] - y[2] + y[3]) / 4];
+  // El recorrido de la suspensión absorbe lo que un plano no puede: las ruedas cruzadas.
+  return { p: [x, medio, z], rumbo: Math.atan2(dir[0], dir[1]), cabeceo: cab, alabeo, saltos: [cruce, -cruce, -cruce, cruce], s, ejes: y };
+}
+
+const cercaDeSenda = (x, z) => Math.min(...senda.crudo.map(([a, b]) => Math.hypot(a - x, b - z)));
 
 /** Plano del televisor de la tienda de simuladores. */
 export const PANTALLA_Z = TIENDA_SR.z - 4.92;
@@ -221,7 +289,7 @@ export function ciudad() {
   const m = new Malla(); const r = azar(7);
   const { x: X, z: Z } = TABLERO;
   // Terreno
-  const paso = 2; const nx = (2 * X) / paso; const nz = (2 * Z) / paso;
+  const paso = PASO; const nx = (2 * X) / paso; const nz = (2 * Z) / paso;
   const H = Array.from({ length: nx + 1 }, (_, i) => Array.from({ length: nz + 1 }, (_, j) => altura(-X + i * paso, -Z + j * paso)));
   m.en(0, 0, 0);
   const colorDe = (h, inc) => h > 20.5 ? C.nieve : inc > 1.7 || h > 16 ? C.roca : h > 9 ? 0x9aa160 : r() > 0.5 ? C.pasto : C.pasto2;
@@ -337,16 +405,37 @@ export function ciudad() {
   for (let k = 0; k < 44; k += 1) {
     const t = r(); const x = mezclar(-13, -24, t) + (r() - 0.5) * 9; const z = mezclar(-30, -42, t) + (r() - 0.5) * 6;
     if (cercania(x, z).d < 5.5) continue;
-    const s = 0.5 + r() * 1.3; m.en(x, altura(x, z), z, r() * 6).bola(0, s * 0.2, 0, s, [0x9b9183, 0x857b6d, 0xb0a695][k % 3], k, 0.75, 0.22);
+    const s = 0.5 + r() * 1.3; const giro = r() * 6;
+    if (cercaDeSenda(x, z) < 2.3 + s) continue;
+    m.en(x, altura(x, z), z, giro).bola(0, -s * 0.2, 0, s, [0x9b9183, 0x857b6d, 0xb0a695][k % 3], k, 0.75, 0.22);
   }
-  for (let k = 0; k <= 9; k += 1) { const [x, y, z] = enRocas(k / 9); m.en(x, y - 1.1, z, k).bola(0, 0, 0, 1.35, 0xa59a8a, k, 0.62, 0.15); }
+  m.en(0, 0, 0);
+  const corte = (i) => {
+    const { x, z, dir } = enSenda(i * LOSA); const [a, b] = [RODADAS[0][i], RODADAS[1][i]];
+    const en = (o, y) => [x + dir[1] * o, y, z - dir[0] * o]; const azaroso = (n) => Math.sin(i * n) * 0.5 + 0.5;
+    // Del valle al cerro: pie, dos hileras de peñascos, orilla, las dos rodadas y la orilla interior.
+    const pie = 1.95 + limitar((a - relieve(...en(4, 0).filter((_, k) => k !== 1))) * 0.55, 0.9, 3.6);
+    const q = en(pie, 0); const abajo = relieve(q[0], q[2]) - 0.7; const w = en(-2.9, 0);
+    const media = (t, n) => en(mezclar(1.95, pie, t) + azaroso(n) * 0.9 - 0.25, mezclar(a - 0.12, abajo, t * 0.92 + azaroso(n + 1.7) * 0.16));
+    return [[q[0], abajo, q[2]], media(0.68, 2.3), media(0.3, 3.9), en(1.95 + azaroso(3.7) * 0.3, a - 0.12), en(1.05, a), en(-1.05, b), en(-1.95, b - 0.12), [w[0], relieve(w[0], w[2]) - 0.7, w[2]]];
+  };
+  for (let i = 0; i < LOSAS; i += 1) {
+    const [a, b] = [corte(i), corte(i + 1)];
+    for (let k = 0; k < 7; k += 1) {
+      const col = k < 3 || k === 6 ? [0x8f8678, 0x857b6d, 0x9b9183, 0x7d7467][(i * 3 + k * 2 + (i >> 2)) % 4] : [0xb0a695, 0xa59a8a, 0xbab09f][(i * 2 + k) % 3];
+      if ((i + k) % 2) m.tri(a[k], a[k + 1], b[k + 1], col).tri(a[k], b[k + 1], b[k], col); else m.tri(a[k], a[k + 1], b[k], col).tri(a[k + 1], b[k + 1], b[k], col);
+    }
+  }
+  // Las dos puntas de la senda se cierran con roca.
+  for (const i of [0, LOSAS]) { const c = corte(i); for (let k = 1; k < 7; k += 1) m.tri(c[0], c[k], c[k + 1], 0x857b6d); }
   // Arboledas
+  const troncos = [];
   for (let k = 0; k < 430; k += 1) {
     const x = (r() * 2 - 1) * (X - 2); const z = (r() * 2 - 1) * (Z - 2); const h = altura(x, z);
     if (h > 13 || cercania(x, z).d < 7 || OBSTACULOS.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 0.9)) continue;
     if (Math.hypot(x + 18, z + 35) < 8 || (Math.abs(x + 29) < 16 && z > 32 && z < 46) || (Math.abs(x - 30) < 13 && z > 32)) continue;
     if (h < 0.5 && r() > 0.5) continue;
-    arbol(m, x, z, r);
+    arbol(m, x, z, r); troncos.push([x, z, 0.3]);
   }
   // Farolas, taxis y la señal de la avenida.
   for (let i = 4; i < N; i += 24) {
@@ -356,8 +445,12 @@ export function ciudad() {
   }
   for (const [i, col, taxi] of [[24, C.amarillo, true], [33, 0xf7f3ea], [45, 0x2f6fa8], [54, C.amarillo, true], [330, 0xe98a6d], [345, C.amarillo, true], [276, 0x3f9f5f]]) {
     const [x, y, z] = lado(i, 1.2 - A, 0.1); m.en(x, y, z, enRuta(i / N).rumbo + Math.PI, 0.95); auto(m, col, { taxi, techo: col });
+    const { dir } = enRuta(i / N); for (const d of [-1, 1]) troncos.push([x + dir[0] * d, z + dir[1] * d, 0.9]);
   }
   m.en(-24.5, 0.2, 20.6, 0.15).cil(0, 0, 0, 0.1, 0.1, 4.6, C.tinta, 6).caja(0, 3.7, 0.06, 5, 1.35, 0.12, C.tinta);
   m.cuad([-2.4, 3.78, 0.14], [2.4, 3.78, 0.14], [2.4, 4.97, 0.14], [-2.4, 4.97, 0.14], 0xffffff, 0.45, ATLAS.calle);
+  // Troncos, autos parados y la senda también se sienten al conducir.
+  for (const [x, z, rad] of troncos) OBSTACULOS.push({ x, z, r: rad, alto: 0 });
+  for (let s = 1; s < senda.total; s += 1.6) { const { x, z } = enSenda(s); OBSTACULOS.push({ x, z, r: 1.9, alto: 0 }); }
   return m;
 }

@@ -288,6 +288,10 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .conducir__tablero .conducir__reloj { min-width: 122px; background: var(--amarillo); font: 800 1.7rem/1 var(--display); font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .conducir__banderas b { font: 800 1.35rem/1 var(--display); font-stretch: 70%; }
 .conducir__guia { min-width: 104px; }
+.conducir__tablero .conducir__marcha { justify-content: center; min-width: 52px; font: 800 1.5rem/1 var(--display); font-stretch: 75%; }
+.conducir__tablero .conducir__marcha.atras { background: var(--tinta); color: var(--amarillo); }
+.conducir__trabado { position: absolute; bottom: 84px; left: 50%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; width: max-content; max-width: calc(100% - 32px); padding: 10px 12px 10px 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); font-weight: 600; translate: -50%; }
+.conducir__trabado[hidden] { display: none; }
 .conducir__flecha { display: inline-block; font-size: 1.6rem; font-weight: 900; line-height: 1; }
 .conducir__ayuda { position: absolute; bottom: 22px; left: 50%; width: max-content; max-width: calc(100% - 32px); padding: 9px 16px 6px; border-radius: 6px; background: var(--tinta); color: var(--blanco); translate: -50%; }
 .conducir__aviso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -298,15 +302,20 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .conducir__mando { display: none; }
 @media (pointer: coarse) {
   .conducir__ayuda { display: none; }
+  .conducir__trabado { top: 122px; bottom: auto; }
   .conducir__mando { position: absolute; inset: auto 14px max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; }
   .conducir__mando div { display: flex; align-items: end; gap: 10px; }
-  .conducir__mando button { width: 74px; height: 74px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--blanco); font-size: 1.05rem; font-weight: 800; touch-action: none; }
+  .conducir__mando button { width: min(74px, 20vw); padding: 0; height: 74px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--blanco); font-size: 1.05rem; font-weight: 800; touch-action: none; }
   .conducir__mando [data-mando='gas'] { height: 104px; background: var(--amarillo); }
 }
 @media (max-width: 760px) {
   .conducir__tablero { left: 12px; flex-wrap: wrap; top: 68px; }
   .conducir__botones { right: 12px; left: 12px; justify-content: space-between; }
   .conducir__tablero p { min-height: 44px; padding-inline: 10px; font-size: .95rem; }
+  .conducir__trabado { top: 176px; }
+}
+@media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
+  .conducir__trabado { top: auto; bottom: 14px; max-width: calc(100% - 380px); padding: 8px 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

@@ -89,6 +89,18 @@ export function altura(x, z) {
   return mezclar(y, Math.max(h, 0), suave(5, 13, d)) * solar;
 }
 
+/** El suelo tal como se dibuja: triángulos de PASO metros. Lo que rueda se apoya aquí. */
+export const PASO = 2;
+let red = null;
+export function relieve(x, z) {
+  const [nx, nz] = [(2 * TABLERO.x) / PASO, (2 * TABLERO.z) / PASO];
+  red ??= Array.from({ length: nx + 1 }, (_, i) => Float32Array.from({ length: nz + 1 }, (_, j) => altura(-TABLERO.x + i * PASO, -TABLERO.z + j * PASO)));
+  const [a, b] = [limitar((x + TABLERO.x) / PASO, 0, nx - 1e-6), limitar((z + TABLERO.z) / PASO, 0, nz - 1e-6)];
+  const [i, j] = [Math.floor(a), Math.floor(b)]; const [p, q] = [a - i, b - j];
+  const [A, B, C, D] = [red[i][j], red[i + 1][j], red[i + 1][j + 1], red[i][j + 1]];
+  return p > q ? A + (B - A) * p + (C - B) * q : A + (D - A) * q + (C - D) * p;
+}
+
 export const ANCHO = 7.4;
 /** Se circula por la derecha: el auto va a esta distancia del eje. */
 export const CARRIL = 1.55;

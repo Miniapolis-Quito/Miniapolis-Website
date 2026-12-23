@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PRODUCTOS, preguntas, recomendar, formatoPrecio } from '../portal/js/test.js';
-import { calificar, salida, avanzar, banderines, brujula, formatoTiempo } from '../portal/js/conducir.js';
-import { MUESTRAS, enRuta, tramo, GUION, altura } from '../portal/js/avenida.js';
-import { ciudad, OBSTACULOS } from '../portal/js/maqueta-malla.js';
+import { calificar, salida, avanzar, volver, hueco, banderines, brujula, formatoTiempo } from '../portal/js/conducir.js';
+import { MUESTRAS, enRuta, tramo, GUION, altura, relieve, cercania, ANCHO, TABLERO } from '../portal/js/avenida.js';
+import { ciudad, enRocas, OBSTACULOS, RUEDA } from '../portal/js/maqueta-malla.js';
 
 const leer = (f) => fs.readFileSync(f, 'utf8');
 const paginas = ['index.html', 'privacidad.html', '404.html'];
@@ -92,6 +92,47 @@ test('la maqueta se puede conducir: ningún banderín queda encerrado y la vuelt
   assert.equal(e.tiempo, tope, 'el reloj se detiene al terminar');
   assert.equal(formatoTiempo(65.27), '1:05.2');
   assert.match(calificar(30), /campeonato/);
+});
+
+test('la retro saca al auto de cualquier filo de la maqueta', () => {
+  if (!OBSTACULOS.length) ciudad();
+  const [bx, bz] = [TABLERO.x - 2, TABLERO.z - 2];
+  const filos = [[-bx, -bz], [bx, -bz], [bx, bz], [-bx, bz]];
+  for (let x = -54; x <= 54; x += 18) filos.push([x, -bz], [x, bz]);
+  for (let z = -30; z <= 30; z += 15) filos.push([-bx, z], [bx, z]);
+  for (const [x, z] of filos) {
+    const e = salida();
+    // De frente contra el filo, con el gas a fondo.
+    e.p = [x, altura(x, z), z]; e.camara = null;
+    e.rumbo = Math.atan2(Math.abs(x) === bx ? Math.sign(x) : 0, Math.abs(z) === bz ? Math.sign(z) : 0);
+    for (let i = 0; i < 90; i += 1) avanzar(e, { gas: 1, giro: 0 }, 1 / 60, OBSTACULOS);
+    assert.ok(e.trabado > 0.7, `${x},${z}: no detecta el atasco`);
+    const desde = [...e.p]; let lejos = 0; let atras = false;
+    for (const giro of [0, 1, -1]) {
+      const c = structuredClone(e);
+      for (let i = 0; i < 240 && lejos < 2.5; i += 1) { avanzar(c, { gas: -1, giro }, 1 / 60, OBSTACULOS); atras ||= c.atras; lejos = Math.max(lejos, Math.hypot(c.p[0] - desde[0], c.p[2] - desde[2])); }
+    }
+    assert.ok(atras && lejos >= 2.5, `${x},${z}: solo retrocede ${lejos.toFixed(1)} m`);
+    volver(e);
+    assert.ok(cercania(e.p[0], e.p[2]).d < ANCHO / 2, 'el rescate deja el auto en la avenida');
+    assert.equal(e.vel, 0);
+  }
+  assert.equal(hueco([0, 0], [1, 0], 11.5, [{ x: 8, z: 0, r: 2, alto: 9 }]).toFixed(1), '5.6');
+});
+
+test('el trepador sube de frente y con las cuatro ruedas en la roca', () => {
+  const paso = 0.01;
+  for (let t = 0; t < 1; t += paso) {
+    const [a, b] = [enRocas(t), enRocas(t + paso)];
+    const [dx, dy, dz] = b.p.map((v, i) => v - a.p[i]); const l = Math.hypot(dx, dz);
+    const morro = (Math.sin(a.rumbo) * dx + Math.cos(a.rumbo) * dz) / l;
+    assert.ok(morro > 0.97, `t=${t.toFixed(2)}: avanza de lado`);
+    assert.ok(a.cabeceo < -0.2 && a.cabeceo > -0.8, `t=${t.toFixed(2)}: cabeceo ${a.cabeceo.toFixed(2)}`);
+    assert.ok(Math.abs(a.alabeo) < 0.2, `t=${t.toFixed(2)}: vuelca`);
+    assert.ok(Math.abs(Math.atan2(dy, l) + a.cabeceo) < 0.35, `t=${t.toFixed(2)}: no sigue la pendiente`);
+    assert.ok(Math.max(...a.saltos.map(Math.abs)) < 0.2);
+    assert.ok(a.p[1] - RUEDA.r > relieve(a.p[0], a.p[2]), `t=${t.toFixed(2)}: hundido en el cerro`);
+  }
 });
 
 test('la publicación versiona estilos y módulos y conserva rutas relativas', () => {
