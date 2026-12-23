@@ -296,6 +296,7 @@
     <div class="conducir__tablero">
       <p class="conducir__reloj">0:00.0</p>
       <p class="conducir__banderas"><b class="conducir__cuenta">0/8</b> banderines</p>
+      <p class="conducir__marcha" aria-hidden="true">D</p>
       <p class="conducir__guia"><span class="conducir__flecha" aria-hidden="true">↑</span> <span class="conducir__metros"></span></p>
     </div>
     <div class="conducir__botones">
@@ -303,11 +304,12 @@
       <button class="boton" type="button" data-repetir>Reiniciar</button>
       <button class="boton conducir__salir" type="button">Salir</button>
     </div>
-    <p class="conducir__ayuda">Flechas o W A S D para manejar. Sigue la flecha hasta cada banderín.</p>
+    <p class="conducir__ayuda">Flechas o W A S D. Mantén ↓ para frenar y meter retro; R te devuelve a la avenida.</p>
+    <div class="conducir__trabado" hidden><p>¿Atascado? Mantén la retro.</p><button class="boton boton--amarillo" type="button" data-volver>Volver a la avenida</button></div>
     <p class="conducir__aviso" role="status"></p>
     <div class="conducir__mando" aria-hidden="true">
       <div><button type="button" tabindex="-1" data-mando="izq">←</button><button type="button" tabindex="-1" data-mando="der">→</button></div>
-      <div><button type="button" tabindex="-1" data-mando="freno">Freno</button><button type="button" tabindex="-1" data-mando="gas">Gas</button></div>
+      <div><button type="button" tabindex="-1" data-mando="freno">Freno<br>Retro</button><button type="button" tabindex="-1" data-mando="gas">Gas</button></div>
     </div>
     <div class="conducir__final" hidden>
       <p class="conducir__tiempo"></p>

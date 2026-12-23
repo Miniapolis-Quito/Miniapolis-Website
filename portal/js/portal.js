@@ -4,7 +4,7 @@ import { preguntas, recomendar, formatoPrecio } from './test.js';
 import { MUESTRAS, enRuta, mezclar, limitar, tramo } from './avenida.js';
 import { crearMaqueta } from './maqueta.js';
 import { OBSTACULOS } from './maqueta-malla.js';
-import { salida, avanzar, brujula, calificar, formatoTiempo } from './conducir.js';
+import { salida, avanzar, volver, brujula, calificar, formatoTiempo } from './conducir.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -101,14 +101,14 @@ function juego() {
   const botones = $$('[data-conducir]');
   if (!window.WebGL2RenderingContext || !dialogo.showModal) return;
   for (const b of botones) b.hidden = false;
-  const [reloj, cuenta, flecha, metros, final, aviso, record] = ['.conducir__reloj', '.conducir__cuenta', '.conducir__flecha', '.conducir__metros', '.conducir__final', '.conducir__aviso', '.conducir__record'].map((s) => $(s, dialogo));
+  const [reloj, cuenta, flecha, metros, final, aviso, record, marcha, trabado] = ['.conducir__reloj', '.conducir__cuenta', '.conducir__flecha', '.conducir__metros', '.conducir__final', '.conducir__aviso', '.conducir__record', '.conducir__marcha', '.conducir__trabado'].map((s) => $(s, dialogo));
   const teclas = new Set(); const toques = new Set();
   let estado = null; let antes = 0; let origen = null; let noche = false;
   const TECLAS = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'freno', KeyS: 'freno', ArrowLeft: 'izq', KeyA: 'izq', ArrowRight: 'der', KeyD: 'der' };
   const activo = (k) => teclas.has(k) || toques.has(k);
 
   const empezar = () => {
-    estado = salida(); estado.hora = noche ? 2 : 0.2; final.hidden = true; aviso.textContent = '';
+    estado = salida(); estado.hora = noche ? 2 : 0.2; final.hidden = true; trabado.hidden = true; aviso.textContent = '';
     const r = Number(guardado.leer('maqueta-record')) || 0; record.textContent = r ? `Tu mejor tiempo: ${formatoTiempo(r)}` : '';
   };
   function cuadro(ahora) {
@@ -129,11 +129,16 @@ function juego() {
     }
     ritmo.medir(pasado);
     maqueta.pintar({ t: ahora / 1000, juego: estado });
+    const letra = estado.atras ? 'R' : 'D'; if (marcha.textContent !== letra) { marcha.textContent = letra; marcha.classList.toggle('atras', estado.atras); }
+    if (mando.gas) { const consejo = mando.gas > 0 ? '¿Atascado? Mantén la retro.' : '¿Atascado? Prueba hacia delante.'; const p = $('p', trabado); if (p.textContent !== consejo) p.textContent = consejo; }
+    // Atascado: se ofrece la salida, y se retira cuando el auto ya se ha movido.
+    if (trabado.hidden ? estado.trabado > 0.7 : estado.trabado < 0.05 || estado.fin) trabado.hidden = !trabado.hidden;
     reloj.textContent = formatoTiempo(estado.tiempo);
     cuenta.textContent = `${estado.banderines.filter((b) => b.listo).length}/8`;
     const b = brujula(estado); flecha.hidden = !b;
     if (b) { flecha.style.transform = `rotate(${b.angulo}rad)`; metros.textContent = `${b.metros} m`; } else metros.textContent = '';
   }
+  const rescatar = () => { if (estado.fin) return; volver(estado); trabado.hidden = true; aviso.textContent = 'De vuelta en la avenida'; dialogo.focus(); };
   function terminar() {
     const s = Math.floor(estado.tiempo * 10) / 10; const previo = Number(guardado.leer('maqueta-record')) || 0;
     const nuevo = !previo || s < previo; if (nuevo) guardado.poner('maqueta-record', s);
@@ -153,8 +158,9 @@ function juego() {
   dialogo.addEventListener('close', () => { conduciendo = false; teclas.clear(); toques.clear(); caja.prepend(lienzo); raiz.classList.remove('jugando'); origen?.focus({ preventScroll: true }); });
   $('.conducir__salir', dialogo).addEventListener('click', () => dialogo.close());
   $$('[data-repetir]', dialogo).forEach((b) => b.addEventListener('click', () => { empezar(); dialogo.focus(); }));
+  $('[data-volver]', dialogo).addEventListener('click', rescatar);
   $('[data-noche]', dialogo).addEventListener('click', (e) => { noche = !noche; estado.hora = noche ? 2 : 0.2; e.currentTarget.setAttribute('aria-pressed', String(noche)); });
-  dialogo.addEventListener('keydown', (e) => { const k = TECLAS[e.code]; if (k) { e.preventDefault(); teclas.add(k); } });
+  dialogo.addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyR' && !e.repeat) rescatar(); const k = TECLAS[e.code]; if (k) { e.preventDefault(); teclas.add(k); } });
   addEventListener('keyup', (e) => { teclas.delete(TECLAS[e.code]); });
   addEventListener('blur', () => { teclas.clear(); toques.clear(); });
   for (const b of $$('[data-mando]', dialogo)) {

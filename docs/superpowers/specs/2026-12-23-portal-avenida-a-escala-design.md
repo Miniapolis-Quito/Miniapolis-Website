@@ -44,3 +44,13 @@ fotogramas y el juego de reflejos.
 
 **Sigue igual.** La pista ya no existe y el portal no la nombra; no es una
 tercera tienda; precios y datos son los publicados por cada una.
+
+## Trepador y conducción (ajuste)
+
+- **Trepador.** Sube una repisa de roca (`TRAZO` en `maqueta-malla.js`). La malla y
+  las ruedas leen las mismas alturas (`RODADAS`); rumbo, cabeceo, alabeo y
+  suspensión salen de apoyar las cuatro ruedas, no de ángulos escritos a mano.
+- **Retro.** Empuja siempre más de lo que frena la pendiente. Si el auto no avanza,
+  aparece un aviso con «Volver a la avenida» (tecla R).
+- **Cámara.** Se acerca y sube cuando hay un edificio detrás (`hueco`).
+- **Choques.** Troncos, autos parados y la senda también cuentan.

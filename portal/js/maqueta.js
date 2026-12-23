@@ -1,6 +1,6 @@
 // Motor de la maqueta: WebGL2 propio, sin librerías. Sol con sombras, farolas de
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
-import { enRuta, tramo, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
+import { enRuta, MUESTRAS, tramo, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
 import * as M from './maqueta-malla.js';
 
 /* ---------- Matrices (columna mayor) ---------- */
@@ -94,7 +94,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
     return { vao, n };
   };
-  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), banderin: subir(M.banderin()) };
+  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), banderin: subir(M.banderin()), rueda: subir(M.rueda()), retro: subir(M.lucesRetro()) };
 
   /* Texturas y destinos */
   const textura = (w, h, interno = gl.RGBA8, filtro = gl.LINEAR) => {
@@ -195,6 +195,17 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const vuelo = (t) => { const a = t * 0.32 + 2.2; return { p: [-4 + Math.cos(a) * 42, 27 + Math.sin(a * 2) * 2.5, -6 + Math.sin(a) * 27], r: Math.atan2(-Math.sin(a) * 42, Math.cos(a) * 27) }; };
   const encima = (r) => [r.p[0] - r.dir[1] * CARRIL, r.p[1] + 0.12, r.p[2] + r.dir[0] * CARRIL];
 
+  /** Un auto con sus ruedas: carrocería (con su propio balanceo) y cuatro ruedas que giran lo que avanzan. */
+  function coche(cuerpo, m, metros, { balanceo = YO, direccion = 0, saltos = [0, 0, 0, 0] } = {}) {
+    const { r, x, z } = M.RUEDA;
+    return [[cuerpo, mul(m, balanceo)], ...[[x, z], [-x, z], [x, -z], [-x, -z]].map(([a, b], i) => [V.rueda, mul(m, colocar([a, r + saltos[i], b], b > 0 ? direccion : 0, (metros / r) % (Math.PI * 2)))])];
+  }
+  /** El trepador, apoyado en las cuatro ruedas. */
+  function trepar(t) {
+    const q = M.enRocas(t); const m = colocar(q.p, q.rumbo, q.cabeceo, q.alabeo);
+    return { q, objetos: coche(V.trepador, mul(m, colocar([0, -M.RUEDA.r, 0])), q.s / Math.cos(q.cabeceo), { saltos: q.saltos }) };
+  }
+
   /** Dónde está la cámara para un plano del guion, ahora mismo. */
   function plano(k, ruta, t, roca) {
     if (k.junto) {
@@ -202,13 +213,14 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       const desde = ([r, y, f]) => [p[0] - dz * r + dx * f, p[1] + y, p[2] + dx * r + dz * f];
       return { ...k, ojo: desde(k.junto), mira: desde(k.mirada) };
     }
-    if (k.roca) return { ...k, ojo: [roca[0] + 10.5, roca[1] + 5, roca[2] + 13], mira: [roca[0] - 0.4, roca[1] + 0.6, roca[2]] };
+    if (k.roca) return { ...k, ojo: [roca[0] - 3, roca[1] + 2.6, roca[2] + 15], mira: [roca[0] - 0.4, roca[1] + 0.4, roca[2]] };
     if (k.avion) { const v = vuelo(t); const f = [Math.sin(v.r), Math.cos(v.r)]; return { ...k, ojo: [v.p[0] - f[0] * 11 + f[1] * 7, v.p[1] + 5.5, v.p[2] - f[1] * 11 - f[0] * 7], mira: [v.p[0] + f[0] * 2, v.p[1] - 0.6, v.p[2] + f[1] * 2] }; }
     return k;
   }
 
   /** Volante de la pantalla: la misma toma sirve dentro y fuera del televisor. */
-  const enPantalla = (u, t) => enRuta(0.98 + t * 0.012 + Math.max(0, u - 5) * 0.12);
+  const avanceTele = (u, t) => 0.98 + t * 0.012 + Math.max(0, u - 5) * 0.12;
+  const enPantalla = (u, t) => enRuta(avanceTele(u, t));
   const camaraTele = (r) => plano({ junto: [0, 3.6, -9.5], mirada: [0, 1.6, 9], campo: 52, borroso: 0.7 }, r, 0);
 
   /**
@@ -223,18 +235,24 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     const dentro = !juego && u >= 6; const conPantalla = !juego && u > 4.6 && u < 6;
     const rTele = enPantalla(u, t); const rScroll = enRuta(mezclar(a.s, b.s, k));
     const rAuto = dentro ? rTele : rScroll;
-    const roca = M.enRocas(suave(2.45, 3.6, u) * 0.92 + 0.02);
-    const posAuto = juego ? juego.p : encima(rAuto);
-    const baile = juego ? juego.baile : Math.sin(t * 9) * 0.012;
-    const mAuto = juego ? colocar(juego.p, juego.rumbo, juego.cabeceo, juego.alabeo) : colocar(posAuto, rAuto.rumbo, -Math.atan(rAuto.cuesta) + baile, baile * 0.6);
+    // Al conducir, el trepador sube y baja su senda por su cuenta.
+    const trepa = trepar(juego ? 0.5 - 0.5 * Math.cos(t * 0.09) : mezclar(suave(2.4, 3.65, u), limitar((u - 2.4) / 1.25), 0.6));
+    const roca = trepa.q.p;
+    const baile = Math.sin(t * 9) * 0.012; const temblor = colocar([0, 0, 0], 0, baile, baile * 0.6);
+    const enCalle = (r, s) => coche(V.auto, colocar(encima(r), r.rumbo, -Math.atan(r.cuesta)), s * MUESTRAS.total, { balanceo: temblor });
+    const sTele = avanceTele(u, t);
+    const elAuto = juego
+      ? coche(V.auto, colocar(juego.p, juego.rumbo, juego.cabeceo, juego.ladeo), juego.rodado, { balanceo: colocar([0, 0, 0], 0, juego.hundido, juego.alabeo), direccion: -juego.giro * 0.42 })
+      : enCalle(rAuto, dentro ? sTele : mezclar(a.s, b.s, k));
     const v = vuelo(t); const mv = colocar(v.p, v.r, Math.sin(t * 0.8) * 0.05, -0.28);
     const h = [24 + Math.sin(t * 0.4) * 4, 17 + Math.sin(t * 0.9), 2 + Math.cos(t * 0.5) * 5]; const hr = t * 0.25;
     const base = [
-      [V.ciudad, YO], [V.trepador, colocar(roca, 2.5 + Math.sin(u * 11) * 0.1, -0.3 + Math.sin(u * 23) * 0.13, Math.sin(u * 17) * 0.12)],
+      [V.ciudad, YO], ...trepa.objetos,
       [V.avion, mv], [V.helice, mul(mv, colocar([0, 0, 2.6], 0, 0, t * 31))],
       [V.heli, colocar(h, hr, 0.08)], [V.rotor, mul(colocar(h, hr, 0.08), colocar([0, 1.4, 0.2], t * 24))],
     ];
-    const objetos = [...base, [V.auto, mAuto]];
+    const objetos = [...base, ...elAuto];
+    if (juego?.atras) objetos.push([V.retro, elAuto[0][1]]);
     if (juego) for (const f of juego.banderines) if (!f.listo) objetos.push([V.banderin, colocar(f.p, t * 1.6 + f.p[0])]);
     const faroDe = (r) => ({ p: encima(r).map((x, i) => x + [r.dir[0] * 1.9, 1.2, r.dir[1] * 1.9][i]), d: unidad([r.dir[0], -0.13, r.dir[1]]) });
 
@@ -269,7 +287,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     const radio = juego ? 46 : mezclar(34, Math.hypot(TABLERO.x, TABLERO.z) + 4, lejos);
     const centro = lejos > 0.5 ? [0, 0, 0] : cam.mira;
     const sol = L.noche < 0.98 ? sombras(L, centro, radio, objetos) : null;
-    if (conPantalla) escena(tele, camaraTele(rTele), luzDe(2), [...base, [V.auto, colocar(encima(rTele), rTele.rumbo, 0)]], null, faroDe(rTele), false);
+    if (conPantalla) escena(tele, camaraTele(rTele), luzDe(2), [...base, ...enCalle(rTele, sTele)], null, faroDe(rTele), false);
     escena(D, cam, L, objetos, sol, juego ? { p: [juego.p[0], juego.p[1] + 1.3, juego.p[2]], d: unidad([Math.sin(juego.rumbo), -0.13, Math.cos(juego.rumbo)]) } : faroDe(rAuto), conPantalla);
     acabado(L);
     return { noche: L.noche, fondo: L.fondo };
