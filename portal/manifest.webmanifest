@@ -1,11 +1,11 @@
 {
-  "name": "Racing Hobbies y Sim Racing Ecuador",
-  "short_name": "RH × SR",
+  "name": "Avenida a Escala",
+  "short_name": "Avenida a Escala",
   "start_url": "./",
   "scope": "./",
   "display": "browser",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#9ed4e6",
+  "theme_color": "#9ed4e6",
   "lang": "es-EC",
   "icons": [{ "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
 }

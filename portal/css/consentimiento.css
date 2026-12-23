@@ -1,7 +1,7 @@
-/* Elección opcional, con la tipografía y los tokens del sitio. */
-.consentimiento { position: fixed; z-index: 10000; inset: auto 16px 16px; max-width: 760px; margin-inline: auto; padding: 22px; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-s); background: var(--superficie); color: var(--texto); box-shadow: var(--sombra-alta); }
-.consentimiento[hidden] { display: none; }
-.consentimiento h2 { margin: 0 0 10px; font-family: var(--display); font-size: 1.2rem; }
-.consentimiento p { margin: 0 0 16px; color: var(--texto-2); font-size: .88rem; line-height: 1.65; }
-.consentimiento__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
-.consentimiento__acciones .boton { min-height: 44px; flex: 1 1 160px; }
+/* Elección opcional: una placa pequeña que no tapa la avenida. */
+.consentimiento { position: fixed; z-index: 90; top: 72px; right: clamp(12px, 3.4vw, 56px); width: min(400px, 100% - 24px); padding: 16px 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); color: var(--tinta); }
+.consentimiento[hidden], .consentimiento--espera { display: none; }
+.consentimiento h2 { margin: 0 0 6px; font-size: 1.4rem; }
+.consentimiento p { margin: 0 0 12px; font-size: .92rem; line-height: 1.4; }
+.consentimiento__acciones { display: flex; gap: 8px; }
+.consentimiento__acciones .boton { flex: 1; min-height: 44px; padding-inline: 8px; font-size: .95rem; }

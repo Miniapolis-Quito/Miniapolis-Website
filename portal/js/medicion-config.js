@@ -31,11 +31,11 @@ export const measurement = Object.freeze({
   "pages": [
     {
       "path": "/",
-      "title": "Racing Hobbies y Sim Racing Ecuador | Radio control y simuladores en Quito"
+      "title": "Avenida a Escala | Radio control y simuladores en Quito"
     },
     {
       "path": "/privacidad",
-      "title": "Privacidad y cookies | Racing Hobbies y Sim Racing Ecuador"
+      "title": "Privacidad y cookies | Avenida a Escala"
     }
   ]
 });

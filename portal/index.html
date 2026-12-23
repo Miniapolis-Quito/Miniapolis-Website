@@ -3,19 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title>Racing Hobbies y Sim Racing Ecuador | Radio control y simuladores en Quito</title>
-  <meta name="description" content="Dos formas de correr en Quito: autos, aviones y helicópteros a control remoto en Racing Hobbies, y volantes, pedales y cockpits en Sim Racing Ecuador. Elige tu carril.">
-  <link rel="preload" href="./fonts/saira-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/sora-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./img/rh/tmaxx.webp" as="image" fetchpriority="high">
-  <link rel="preload" href="./img/sr/cockpit.webp" as="image" fetchpriority="high">
+  <meta name="theme-color" content="#9ed4e6">
+  <title>Avenida a Escala | Radio control y simuladores en Quito</title>
+  <meta name="description" content="La Av. Eloy Alfaro de Quito en una maqueta 3D: autos, aviones y helicópteros a control remoto en Racing Hobbies, y volantes, pedales y cockpits en Sim Racing Ecuador. Recorre la maqueta.">
+  <link rel="preload" href="./fonts/anybody-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./img/maqueta/apertura.webp" as="image" media="(min-width: 700px)" fetchpriority="high">
+  <link rel="preload" href="./img/maqueta/apertura-alta.webp" as="image" media="(max-width: 699px)" fetchpriority="high">
   <link rel="stylesheet" href="./css/portal.css">
   <link rel="stylesheet" href="./css/consentimiento.css">
   <script src="./js/arranque.js"></script>
-  <script defer src="./vendor/gsap-3.15.1.min.js"></script>
-  <script defer src="./vendor/ScrollTrigger-3.15.1.min.js"></script>
-  <script defer src="./vendor/lenis-1.3.32.min.js"></script>
   <script type="module" src="./js/medicion.js"></script>
   <script type="module" src="./js/portal.js"></script>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -28,312 +25,219 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="google-site-verification" content="hDxF8oTZxJSnNkIfJyvluPNpxU3XDz-Pw_t4thXxcy0">
   <meta name="msvalidate.01" content="F7AC396C5EF924AB08790B71B5357E40">
-  <meta property="og:site_name" content="Racing Hobbies y Sim Racing Ecuador">
+  <meta property="og:site_name" content="Avenida a Escala">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_EC">
-  <meta property="og:title" content="Dos formas de correr | Racing Hobbies y Sim Racing Ecuador">
-  <meta property="og:description" content="Radio control o simulador: elige tu carril y entra a la tienda oficial. Quito, Ecuador.">
+  <meta property="og:title" content="Avenida a Escala: una avenida, dos formas de correr">
+  <meta property="og:description" content="Recorre la Av. Eloy Alfaro a escala, del radio control al simulador. Quito, Ecuador.">
   <meta property="og:url" content="https://racinghobbiesec.com/">
   <meta property="og:image" content="https://racinghobbiesec.com/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Dos formas de correr: Racing Hobbies y Sim Racing Ecuador">
+  <meta property="og:image:alt" content="Maqueta de la Av. Eloy Alfaro de Quito con las tiendas Racing Hobbies y Sim Racing Ecuador">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://racinghobbiesec.com/og.jpg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://racinghobbiesec.com/#sitio","name":"Racing Hobbies y Sim Racing Ecuador","url":"https://racinghobbiesec.com/","inLanguage":"es-EC"},{"@type":"WebPage","@id":"https://racinghobbiesec.com/","url":"https://racinghobbiesec.com/","name":"Racing Hobbies y Sim Racing Ecuador | Radio control y simuladores en Quito","inLanguage":"es-EC","isPartOf":{"@id":"https://racinghobbiesec.com/#sitio"},"about":[{"@id":"https://racinghobbies.net/#tienda"},{"@id":"https://simracingec.com/#tienda"}]},{"@type":"Store","@id":"https://racinghobbies.net/#tienda","name":"Racing Hobbies Ecuador","url":"https://racinghobbies.net/","telephone":"+593989019836","address":{"@type":"PostalAddress","streetAddress":"Av. Eloy Alfaro N40-413 y Granados","addressLocality":"Quito","addressCountry":"EC"}},{"@type":"Store","@id":"https://simracingec.com/#tienda","name":"Sim Racing Ecuador","url":"https://simracingec.com/","telephone":"+593989019836","address":{"@type":"PostalAddress","streetAddress":"Av. Eloy Alfaro 40-348","addressLocality":"Quito","addressCountry":"EC"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://racinghobbiesec.com/#sitio","name":"Avenida a Escala","url":"https://racinghobbiesec.com/","inLanguage":"es-EC"},{"@type":"WebPage","@id":"https://racinghobbiesec.com/","url":"https://racinghobbiesec.com/","name":"Avenida a Escala | Radio control y simuladores en Quito","inLanguage":"es-EC","isPartOf":{"@id":"https://racinghobbiesec.com/#sitio"},"about":[{"@id":"https://racinghobbies.net/#tienda"},{"@id":"https://simracingec.com/#tienda"}]},{"@type":"Store","@id":"https://racinghobbies.net/#tienda","name":"Racing Hobbies Ecuador","url":"https://racinghobbies.net/","telephone":"+593989019836","address":{"@type":"PostalAddress","streetAddress":"Av. Eloy Alfaro N40-413 y Granados","addressLocality":"Quito","addressCountry":"EC"}},{"@type":"Store","@id":"https://simracingec.com/#tienda","name":"Sim Racing Ecuador","url":"https://simracingec.com/","telephone":"+593989019836","address":{"@type":"PostalAddress","streetAddress":"Av. Eloy Alfaro 40-348","addressLocality":"Quito","addressCountry":"EC"}}]}</script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <div class="vueltas" aria-hidden="true"><i></i></div>
-
   <header class="barra">
-    <a class="marca" href="#contenido" aria-label="Inicio">
-      <img src="./img/rh/logo.webp" width="520" height="262" alt="Racing Hobbies">
-      <b aria-hidden="true">×</b>
-      <img src="./img/sr/logo.webp" width="520" height="159" alt="Sim Racing Ecuador">
-    </a>
+    <a class="senal" href="#contenido" aria-label="Avenida a Escala, inicio">Avenida a Escala</a>
     <nav class="barra__nav" aria-label="Secciones">
-      <a href="#rc">Radio control</a>
-      <a href="#sim">Simuladores</a>
-      <a href="#reflejos">Reflejos</a>
+      <a href="#parqueadero">Radio control</a>
+      <a href="#cuarto">Simuladores</a>
       <a href="#test">¿Cuál es la tuya?</a>
       <a href="#contacto">Contacto</a>
     </nav>
-    <div class="barra__salidas">
-      <a class="salida salida--rh" href="https://racinghobbies.net/">Racing Hobbies</a>
-      <a class="salida salida--sr" href="https://simracingec.com/">Sim Racing</a>
+    <div class="barra__tiendas">
+      <a href="https://racinghobbies.net/"><span>Racing Hobbies</span><abbr aria-hidden="true">RH</abbr> <i aria-hidden="true">↗</i></a>
+      <a href="https://simracingec.com/"><span>Sim Racing</span><abbr aria-hidden="true">SR</abbr> <i aria-hidden="true">↗</i></a>
     </div>
   </header>
 
   <main id="contenido">
-
-    <section class="portada" aria-labelledby="titulo">
-      <div class="portada__cabeza">
-        <div class="semaforo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-        <p class="kicker">Quito · Ecuador</p>
-        <h1 id="titulo"><span class="linea"><span>Dos formas</span></span> <span class="linea"><span>de <em>correr.</em></span></span></h1>
-        <p class="portada__lead">Con el mando en la mano o con las manos en el volante. Elige tu puerta.</p>
+    <div class="ruta" data-hora="dia">
+      <div class="maqueta" aria-hidden="true">
+        <canvas class="maqueta__lienzo"></canvas>
+        <svg class="plano" viewBox="-72 -34 140 74"><path fill="none"/><circle class="plano__tienda" cx="-34" cy="18" r="4"/><circle class="plano__tienda" cx="33" cy="18" r="4"/><circle class="plano__auto" r="4.6"/></svg>
       </div>
 
-      <div class="puertas">
-        <a class="puerta puerta--rh" href="https://racinghobbies.net/">
-          <span class="puerta__fondo" aria-hidden="true"></span>
-          <span class="puerta__luz" aria-hidden="true"></span>
-          <img class="puerta__objeto" src="./img/rh/tmaxx.webp" width="554" height="378" alt="">
-          <span class="puerta__texto">
-            <span class="puerta__rotulo">Radio control</span>
-            <strong class="puerta__nombre">Racing Hobbies</strong>
-            <span class="puerta__detalle">Autos, crawlers, aviones y helicópteros RC. Repuestos y taller.</span>
-            <span class="puerta__ir">Entrar a la tienda <i aria-hidden="true">↗</i></span>
-          </span>
-        </a>
-        <a class="puerta puerta--sr" href="https://simracingec.com/">
-          <span class="puerta__fondo" aria-hidden="true"></span>
-          <span class="puerta__luz" aria-hidden="true"></span>
-          <img class="puerta__objeto" src="./img/sr/cockpit.webp" width="900" height="897" alt="">
-          <span class="puerta__texto">
-            <span class="puerta__rotulo">Simracing</span>
-            <strong class="puerta__nombre">Sim Racing Ecuador</strong>
-            <span class="puerta__detalle">Volantes, pedales y cockpits para llevar la pista a casa.</span>
-            <span class="puerta__ir">Entrar a la tienda <i aria-hidden="true">↗</i></span>
-          </span>
-        </a>
-      </div>
-      <a class="portada__guia" href="#rc"><span>Desliza y conócelas</span><i aria-hidden="true"></i></a>
-    </section>
+      <section class="portada" data-u="0" aria-labelledby="titulo">
+        <picture class="portada__poster">
+          <source media="(max-width: 699px)" srcset="./img/maqueta/apertura-alta.webp" width="780" height="1500">
+          <img src="./img/maqueta/apertura.webp" width="1600" height="1000" alt="Maqueta de la avenida Eloy Alfaro de Quito, con el Pichincha al fondo y las dos tiendas" fetchpriority="high">
+        </picture>
+        <h1 id="titulo">Una avenida, <span>dos formas de correr.</span></h1>
+        <div class="portada__pie">
+          <p>Racing Hobbies y Sim Racing Ecuador comparten la Eloy Alfaro, en Quito. Baja y recórrela a escala, o entra directo:</p>
+          <div class="paradas">
+            <a class="parada" href="https://racinghobbies.net/"><span class="parada__numero">N40-413</span><span class="parada__nombre">Racing Hobbies <i aria-hidden="true">↗</i></span></a>
+            <a class="parada" href="https://simracingec.com/"><span class="parada__numero">40-348</span><span class="parada__nombre">Sim Racing Ecuador <i aria-hidden="true">↗</i></span></a>
+            <button class="boton boton--amarillo" type="button" data-conducir hidden>Conducir la maqueta</button>
+          </div>
+        </div>
+      </section>
 
-    <div class="cinta">
-      <button class="cinta__pausa" type="button" hidden>Pausar</button>
-      <div class="cinta__fila cinta__fila--llena" data-cinta="1" aria-hidden="true"><span>Crawlers 4×4</span><i></i><span>Direct Drive</span><i></i><span>Aviones RC</span><i></i><span>Cockpits</span><i></i><span>Monster Truck</span><i></i><span>Volantes MOZA</span><i></i></div>
-      <div class="cinta__fila cinta__fila--hueca" data-cinta="-1" aria-hidden="true"><span>Racing Hobbies</span><i></i><span>Sim Racing Ecuador</span><i></i><span>Racing Hobbies</span><i></i><span>Sim Racing Ecuador</span><i></i></div>
+      <section class="capitulo capitulo--izq" id="rc" data-u="1" data-lado="izq" aria-labelledby="t-rc">
+        <img class="quieta" src="./img/maqueta/rc.webp" width="1200" height="750" alt="El auto a control remoto amarillo sale de la tienda Racing Hobbies" loading="lazy" decoding="async">
+        <div class="letrero">
+          <p class="numero">N40-413</p>
+          <h2 id="t-rc">Todo arranca en Racing Hobbies.</h2>
+          <p>Más de 200 productos a control remoto, repuestos y taller propio. El amarillo ya salió: síguelo.</p>
+          <a class="boton" href="https://racinghobbies.net/">Entrar a la tienda <i aria-hidden="true">↗</i></a>
+        </div>
+      </section>
+      <section class="capitulo capitulo--der" id="pista" data-u="2" data-lado="der" aria-labelledby="t-pista">
+        <img class="quieta" src="./img/maqueta/pista.webp" width="1200" height="750" alt="El auto toma la curva de la pista entre bordillos rojos y blancos" loading="lazy" decoding="async">
+        <div class="letrero">
+          <h2 id="t-pista">Primero, el asfalto.</h2>
+          <p>Un Tamiya se arma pieza por pieza, se ajusta y se lleva a buscar la trazada.</p>
+          <a class="boton" href="https://racinghobbies.net/catalogo?cat=pista">Autos de pista desde $225 <i aria-hidden="true">↗</i></a>
+        </div>
+      </section>
+      <section class="capitulo capitulo--izq" id="rocas" data-u="3" data-lado="izq" aria-labelledby="t-rocas">
+        <img class="quieta" src="./img/maqueta/rocas.webp" width="1200" height="750" alt="Un crawler rojo trepa por las rocas del cerro" loading="lazy" decoding="async">
+        <div class="letrero">
+          <h2 id="t-rocas">Después, el cerro.</h2>
+          <p>Un crawler no corre: trepa. Despacio, rueda por rueda, por donde no hay camino.</p>
+          <a class="boton" href="https://racinghobbies.net/catalogo?cat=crawlers">Crawlers desde $220 <i aria-hidden="true">↗</i></a>
+        </div>
+      </section>
+      <section class="capitulo capitulo--der" id="cielo" data-u="4" data-lado="der" aria-labelledby="t-cielo">
+        <img class="quieta" src="./img/maqueta/cielo.webp" width="1200" height="750" alt="Un biplano rojo y blanco vuela sobre la ciudad al atardecer" loading="lazy" decoding="async">
+        <div class="letrero">
+          <h2 id="t-cielo">Y si se acaba el suelo, vuela.</h2>
+          <p>Aviones para aprender en la sala o para salir al campo, y helicópteros listos para despegar.</p>
+          <p class="pareja"><a class="boton" href="https://racinghobbies.net/catalogo?cat=aviones">Aviones desde $145 <i aria-hidden="true">↗</i></a>
+          <a class="boton" href="https://racinghobbies.net/catalogo?cat=helis">Helicópteros desde $130 <i aria-hidden="true">↗</i></a></p>
+        </div>
+      </section>
+      <section class="capitulo capitulo--izq" id="sim" data-u="5" data-lado="izq" aria-labelledby="t-sim">
+        <img class="quieta" src="./img/maqueta/sim.webp" width="1200" height="750" alt="De noche, la tienda Sim Racing Ecuador iluminada con un simulador dentro" loading="lazy" decoding="async">
+        <div class="letrero">
+          <p class="numero">40-348</p>
+          <h2 id="t-sim">Anochece. Aquí la carrera sigue.</h2>
+          <p>Misma avenida, otra puerta. En Sim Racing Ecuador se corre con volante, pedales y pantalla.</p>
+          <a class="boton" href="https://simracingec.com/">Entrar a la tienda <i aria-hidden="true">↗</i></a>
+        </div>
+      </section>
+      <section class="capitulo capitulo--der" id="pantalla" data-u="6.6" data-lado="der" aria-labelledby="t-pantalla">
+        <img class="quieta" src="./img/maqueta/pantalla.webp" width="1200" height="750" alt="La avenida de noche vista desde la pantalla del simulador" loading="lazy" decoding="async">
+        <div class="letrero">
+          <h2 id="t-pantalla">Es la misma avenida. Ahora la sientes en las manos.</h2>
+          <p>Un volante Direct Drive te devuelve cada curva y cada bordillo.</p>
+          <a class="boton" href="https://simracingec.com/moza-r3">MOZA R3 completo, $580 <i aria-hidden="true">↗</i></a>
+        </div>
+      </section>
+
+      <section class="cierre" data-u="8" aria-labelledby="t-cierre">
+        <img class="quieta" src="./img/maqueta/noche.webp" width="1200" height="750" alt="La maqueta completa de noche, con las dos tiendas encendidas" loading="lazy" decoding="async">
+        <h2 id="t-cierre">Ahora maneja tú.</h2>
+        <div class="cierre__pie">
+          <p>Hay ocho banderines repartidos por la maqueta. Recógelos todos contra el reloj.</p>
+          <button class="boton boton--amarillo boton--grande" type="button" data-conducir hidden>Conducir la maqueta</button>
+        </div>
+      </section>
     </div>
 
-    <!-- ===================== Radio control ===================== -->
-    <section id="rc" class="mundo mundo--rh" aria-labelledby="titulo-rc">
-      <div class="marco cabecera">
-        <p class="indice"><span>01</span>Radio control · Racing Hobbies</p>
-        <h2 id="titulo-rc">Carreras que <em>se tocan.</em></h2>
-        <p class="lead">Máquinas de verdad, a escala. Tierra, asfalto, rocas y cielo: elige dónde quieres mandar.</p>
-      </div>
-
-      <div class="riel">
-        <div class="riel__pegado">
-          <ul class="riel__lista marco-riel" tabindex="0" aria-label="Categorías de radio control">
-            <li><a class="ficha" href="https://racinghobbies.net/catalogo?cat=crawlers">
-              <span class="ficha__num" aria-hidden="true">01</span>
-              <span class="ficha__foto"><img src="./img/rh/defender.webp" width="754" height="448" alt="Land Rover Camel Trophy Defender a control remoto" loading="lazy" decoding="async"></span>
-              <span class="ficha__texto"><strong>Crawlers</strong><span>Trepa rocas, raíces y todo lo que se le ponga delante.</span><b>desde $220</b><em>Ver crawlers <i aria-hidden="true">↗</i></em></span>
-            </a></li>
-            <li><a class="ficha" href="https://racinghobbies.net/catalogo?cat=pista">
-              <span class="ficha__num" aria-hidden="true">02</span>
-              <span class="ficha__foto"><img src="./img/rh/lancia.webp" width="533" height="315" alt="Chasis Tamiya TT-02 de un auto de pista" loading="lazy" decoding="async"></span>
-              <span class="ficha__texto"><strong>Pista</strong><span>Chasis Tamiya para armar, ajustar y buscar la trazada.</span><b>desde $225</b><em>Ver autos de pista <i aria-hidden="true">↗</i></em></span>
-            </a></li>
-            <li><a class="ficha" href="https://racinghobbies.net/catalogo?cat=monster">
-              <span class="ficha__num" aria-hidden="true">03</span>
-              <span class="ficha__foto"><img src="./img/rh/excavadora.webp" width="800" height="450" alt="Excavadora Caterpillar a control remoto" loading="lazy" decoding="async"></span>
-              <span class="ficha__texto"><strong>Monster y off-road</strong><span>Saltos, barro y ruedas grandes. Hasta una excavadora CAT.</span><b>desde $190</b><em>Ver monster <i aria-hidden="true">↗</i></em></span>
-            </a></li>
-            <li><a class="ficha" href="https://racinghobbies.net/catalogo?cat=camiones">
-              <span class="ficha__num" aria-hidden="true">04</span>
-              <span class="ficha__foto"><img src="./img/rh/camion.webp" width="771" height="544" alt="Camión Tamiya Grand Hauler a escala" loading="lazy" decoding="async"></span>
-              <span class="ficha__texto"><strong>Camiones</strong><span>Tractocamiones Tamiya a escala 1/14 para los pacientes.</span><b>desde $700</b><em>Ver camiones <i aria-hidden="true">↗</i></em></span>
-            </a></li>
-            <li><a class="ficha" href="https://racinghobbies.net/catalogo?cat=aviones">
-              <span class="ficha__num" aria-hidden="true">05</span>
-              <span class="ficha__foto"><img src="./img/rh/jet.webp" width="643" height="289" alt="Jet F-4 Phantom a control remoto" loading="lazy" decoding="async"></span>
-              <span class="ficha__texto"><strong>Aviones</strong><span>Desde un Vapor que vuela en la sala hasta un jet F-4.</span><b>desde $145</b><em>Ver aviones <i aria-hidden="true">↗</i></em></span>
-            </a></li>
-            <li><a class="ficha" href="https://racinghobbies.net/catalogo?cat=helis">
-              <span class="ficha__num" aria-hidden="true">06</span>
-              <span class="ficha__foto"><img src="./img/rh/heli.webp" width="477" height="252" alt="Helicóptero Blade 150 FX" loading="lazy" decoding="async"></span>
-              <span class="ficha__texto"><strong>Helicópteros</strong><span>Blade listos para despegar y aprender a volar fino.</span><b>desde $130</b><em>Ver helicópteros <i aria-hidden="true">↗</i></em></span>
-            </a></li>
-          </ul>
-          <div class="riel__avance marco" aria-hidden="true"><i></i></div>
-        </div>
-      </div>
-
-      <div class="bestia">
-        <p class="bestia__fantasma" aria-hidden="true">T-MAXX</p>
-        <div class="marco bestia__rejilla">
-          <div class="bestia__texto">
-            <p class="kicker">La bestia de la casa</p>
-            <h3>Traxxas <span>T-Maxx</span><br>Nitro 4WD</h3>
-            <p>Motor nitro, arranque eléctrico y tracción a las cuatro ruedas. La que todos voltean a ver.</p>
-            <p class="precio">$800</p>
-            <a class="boton" href="https://racinghobbies.net/catalogo?q=t-maxx">Quiero verla <i aria-hidden="true">↗</i></a>
-          </div>
-          <div class="bestia__foto"><img src="./img/rh/tmaxx.webp" width="554" height="378" alt="Traxxas T-Maxx Nitro 4WD" loading="lazy" decoding="async"></div>
-        </div>
-      </div>
-
-      <dl class="marco cifras">
-        <div><dt>Productos en catálogo</dt><dd><span data-contar="200">200</span>+</dd></div>
-        <div><dt>Categorías</dt><dd><span data-contar="11">11</span></dd></div>
-        <div><dt>Taller propio</dt><dd>Servicio técnico</dd></div>
-        <div><dt>Envíos</dt><dd>Todo Ecuador</dd></div>
-      </dl>
-
-      <div class="marcas" aria-label="Marcas que trabaja Racing Hobbies">
-        <ul><li>Traxxas</li><li>Tamiya</li><li>FMS</li><li>Redcat</li><li>E-flite</li><li>Blade</li><li>FlySky</li><li>SkyRC</li></ul>
-      </div>
-
+    <section id="parqueadero" class="parqueadero" aria-labelledby="t-parqueadero">
       <div class="marco">
-        <a class="portal" href="https://racinghobbies.net/">
-          <span class="portal__rotulo">Racing Hobbies Ecuador</span>
-          <span class="portal__dominio">racinghobbies.net</span>
-          <span class="portal__ir">Ir a la tienda <i aria-hidden="true">↗</i></span>
-        </a>
-      </div>
-    </section>
-
-    <!-- ===================== Cambio de carril ===================== -->
-    <section class="cambio" aria-label="Del radio control al simulador">
-      <div class="cambio__bandera" aria-hidden="true"></div>
-      <p class="cambio__frase"><span>Ahora,</span> <em>siéntate.</em></p>
-    </section>
-
-    <!-- ===================== Simracing ===================== -->
-    <section id="sim" class="mundo mundo--sr" aria-labelledby="titulo-sim">
-      <div class="marco cabecera">
-        <p class="indice"><span>02</span>Simracing · Sim Racing Ecuador</p>
-        <h2 id="titulo-sim">Carreras que <em>se sienten.</em></h2>
-        <p class="lead">Volante, pedales y respuesta directa. Del cuarto a la parrilla sin salir de Ecuador.</p>
-      </div>
-
-      <div class="pelicula">
-        <div class="pelicula__pegado">
-          <div class="pelicula__pantalla marco">
-            <ol class="pelicula__pasos">
-              <li class="activo"><span>01</span><strong>En casa</strong><p>Tu cockpit, listo para la primera vuelta.</p></li>
-              <li><span>02</span><strong>Luces fuera</strong><p>Volante, pedales y respuesta directa. Acelera.</p></li>
-              <li><span>03</span><strong>En pista</strong><p>La sensación de la carrera, sin moverte de casa.</p></li>
-            </ol>
-            <figure class="pelicula__cuadro">
-              <img class="pelicula__poster" src="./img/seq/f001.webp" width="526" height="702" alt="Un cockpit de simracing que se convierte en un monoplaza en la pista" loading="lazy" decoding="async">
-              <canvas width="526" height="702" aria-hidden="true"></canvas>
-              <span class="hud" aria-hidden="true"><i class="hud__rpm"><b></b></i><span><strong class="hud__kmh">000</strong> km/h</span><span>Marcha <strong class="hud__marcha">N</strong></span></span>
-            </figure>
-          </div>
-        </div>
-      </div>
-
-      <div class="armado">
-        <div class="armado__pegado">
-          <div class="marco armado__rejilla">
-            <div class="armado__texto">
-              <p class="kicker">Así se arma</p>
-              <h3>Elige cada parte del setup.</h3>
-              <ol class="armado__lista">
-                <li><strong>Base R3 Direct Drive</strong><span>3,9 Nm de par y encoder de 15 bits.</span></li>
-                <li><strong>Volante R3</strong><span>280 mm, 22 botones y 10 LED RGB.</span></li>
-                <li><strong>Pedales SR-P Lite</strong><span>Acero y sensor Hall en el acelerador.</span></li>
-              </ol>
-              <p class="precio">$580 <small>MOZA R3 · PC y Xbox</small></p>
-              <a class="boton" href="https://simracingec.com/moza-r3">Ver el MOZA R3 <i aria-hidden="true">↗</i></a>
-            </div>
-            <div class="armado__mesa" role="img" aria-label="Paquete MOZA R3: base, volante y pedales">
-              <img class="pieza pieza--base" src="./img/sr/r3-base.webp" width="700" height="584" alt="" loading="lazy" decoding="async">
-              <img class="pieza pieza--volante" src="./img/sr/r3-volante.webp" width="700" height="700" alt="" loading="lazy" decoding="async">
-              <img class="pieza pieza--pedales" src="./img/sr/r3-pedales.webp" width="700" height="584" alt="" loading="lazy" decoding="async">
-              <img class="pieza pieza--todo" src="./img/sr/r3.webp" width="900" height="617" alt="" loading="lazy" decoding="async">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="marco setups">
-        <header class="setups__cabeza">
-          <h3>Tu setup, en el nivel que quieras.</h3>
-          <p>Precios en USD publicados por Sim Racing Ecuador. Confirma disponibilidad antes de comprar.</p>
+        <header class="encabezado">
+          <h2 id="t-parqueadero">El parqueadero de Racing Hobbies</h2>
+          <p>Once categorías en catálogo. Estas son las que más ruido hacen. Envíos a todo el Ecuador.</p>
         </header>
-        <ul class="setups__lista">
-          <li><a class="setup" href="https://simracingec.com/simulador-tripode"><img src="./img/sr/tripode.webp" width="682" height="700" alt="" loading="lazy" decoding="async"><span>Soporte trípode plegable</span><b>$185</b></a></li>
-          <li><a class="setup" href="https://simracingec.com/cockpit-con-silla"><img src="./img/sr/cockpit.webp" width="900" height="897" alt="" loading="lazy" decoding="async"><span>Cockpit con silla</span><b>$350</b></a></li>
-          <li><a class="setup" href="https://simracingec.com/logitech-g29"><img src="./img/sr/g29.webp" width="700" height="403" alt="" loading="lazy" decoding="async"><span>Logitech G29</span><b>$375</b></a></li>
-          <li><a class="setup" href="https://simracingec.com/moza-r3"><img src="./img/sr/r3.webp" width="900" height="617" alt="" loading="lazy" decoding="async"><span>MOZA R3 Bundle</span><b>$580</b></a></li>
-          <li><a class="setup" href="https://simracingec.com/moza-r5"><img src="./img/sr/r5.webp" width="700" height="626" alt="" loading="lazy" decoding="async"><span>Base MOZA R5</span><b>$675</b></a></li>
-          <li><a class="setup" href="https://simracingec.com/moza-r9-kit"><img src="./img/sr/r9.webp" width="700" height="699" alt="" loading="lazy" decoding="async"><span>Kit MOZA R9</span><b>$1.640</b></a></li>
-          <li><a class="setup" href="https://simracingec.com/moza-r12-kit"><img src="./img/sr/r12.webp" width="700" height="678" alt="" loading="lazy" decoding="async"><span>Kit MOZA R12</span><b>$1.820</b></a></li>
-          <li><a class="setup setup--mas" href="https://simracingec.com/productos"><span>Todo el equipo</span><b aria-hidden="true">↗</b></a></li>
+        <ul class="plazas">
+          <li class="plaza plaza--doble"><a href="https://racinghobbies.net/catalogo?q=t-maxx">
+            <img src="./img/rh/tmaxx.webp" width="554" height="378" alt="Traxxas T-Maxx Nitro 4WD" loading="lazy" decoding="async">
+            <strong>Traxxas T-Maxx Nitro</strong><span class="plaza__texto">Motor nitro, arranque eléctrico y tracción a las cuatro ruedas.</span><b>$800</b>
+          </a></li>
+          <li class="plaza"><a href="https://racinghobbies.net/catalogo?cat=crawlers">
+            <img src="./img/rh/defender.webp" width="754" height="448" alt="Land Rover Camel Trophy Defender a control remoto" loading="lazy" decoding="async">
+            <strong>Crawlers</strong><span class="plaza__texto">Rocas, raíces y barro.</span><b>desde $220</b>
+          </a></li>
+          <li class="plaza"><a href="https://racinghobbies.net/catalogo?cat=pista">
+            <img src="./img/test/toyota-toms.webp" width="400" height="400" alt="Tamiya Toyota Tom's 84C con su caja" loading="lazy" decoding="async">
+            <strong>Pista</strong><span class="plaza__texto">Tamiya para armar.</span><b>desde $225</b>
+          </a></li>
+          <li class="plaza"><a href="https://racinghobbies.net/catalogo?cat=monster">
+            <img src="./img/rh/excavadora.webp" width="800" height="450" alt="Excavadora Caterpillar a control remoto" loading="lazy" decoding="async">
+            <strong>Monster y off-road</strong><span class="plaza__texto">Saltos, tierra y hasta una CAT.</span><b>desde $190</b>
+          </a></li>
+          <li class="plaza"><a href="https://racinghobbies.net/catalogo?cat=camiones">
+            <img src="./img/rh/camion.webp" width="771" height="544" alt="Camión Tamiya Grand Hauler a escala" loading="lazy" decoding="async">
+            <strong>Camiones</strong><span class="plaza__texto">Tractocamiones 1/14.</span><b>desde $700</b>
+          </a></li>
+          <li class="plaza plaza--ancha"><a href="https://racinghobbies.net/catalogo?cat=aviones">
+            <img src="./img/rh/jet.webp" width="643" height="289" alt="Jet F-4 Phantom a control remoto" loading="lazy" decoding="async">
+            <strong>Aviones</strong><span class="plaza__texto">Del Mini Vapor al jet F-4.</span><b>desde $145</b>
+          </a></li>
+          <li class="plaza plaza--ancha"><a href="https://racinghobbies.net/catalogo?cat=helis">
+            <img src="./img/rh/heli.webp" width="477" height="252" alt="Helicóptero Blade 150 FX" loading="lazy" decoding="async">
+            <strong>Helicópteros</strong><span class="plaza__texto">Blade listos para despegar.</span><b>desde $130</b>
+          </a></li>
         </ul>
-      </div>
-
-      <div class="marco">
-        <a class="portal" href="https://simracingec.com/">
-          <span class="portal__rotulo">Sim Racing Ecuador</span>
-          <span class="portal__dominio">simracingec.com</span>
-          <span class="portal__ir">Ir a la tienda <i aria-hidden="true">↗</i></span>
-        </a>
+        <p class="marcas">Traxxas, Tamiya, FMS, Redcat, E-flite, Blade, FlySky y SkyRC.</p>
+        <a class="boton boton--amarillo boton--grande" href="https://racinghobbies.net/catalogo">Ver todo en racinghobbies.net <i aria-hidden="true">↗</i></a>
       </div>
     </section>
 
-    <!-- ===================== Reflejos ===================== -->
-    <section id="reflejos" class="juego" aria-labelledby="titulo-reflejos">
+    <section id="cuarto" class="cuarto" aria-labelledby="t-cuarto">
       <div class="marco">
-        <div class="cabecera">
-          <p class="indice"><span>03</span>Tu turno</p>
-          <h2 id="titulo-reflejos">¿Qué tan rápido <em>arrancas?</em></h2>
-          <p class="lead">Cinco luces rojas. Cuando se apaguen todas, toca. Ni antes, ni después.</p>
+        <header class="encabezado">
+          <h2 id="t-cuarto">El cuarto de Sim Racing Ecuador</h2>
+          <p>De un soporte que se pliega a un puesto completo. Precios en USD publicados por la tienda; confirma disponibilidad antes de comprar.</p>
+        </header>
+        <div class="cuarto__reja">
+          <div class="cuarto__visor" aria-hidden="true"><img src="./img/sr/tripode.webp" width="682" height="700" alt="" loading="lazy" decoding="async"></div>
+          <ul class="equipos">
+            <li class="equipo"><a href="https://simracingec.com/simulador-tripode"><img src="./img/sr/tripode.webp" width="682" height="700" alt="" loading="lazy" decoding="async"><strong>Soporte trípode</strong><span>Plegable: se guarda al terminar la carrera.</span><b>$185</b></a></li>
+            <li class="equipo"><a href="https://simracingec.com/cockpit-con-silla"><img src="./img/sr/cockpit.webp" width="900" height="897" alt="" loading="lazy" decoding="async"><strong>Cockpit con silla</strong><span>Asiento y placa de volante en un solo puesto.</span><b>$350</b></a></li>
+            <li class="equipo"><a href="https://simracingec.com/logitech-g29"><img src="./img/sr/g29.webp" width="700" height="403" alt="" loading="lazy" decoding="async"><strong>Logitech G29</strong><span>Volante y pedales para PlayStation y PC.</span><b>$375</b></a></li>
+            <li class="equipo"><a href="https://simracingec.com/moza-r3"><img src="./img/sr/r3.webp" width="900" height="617" alt="" loading="lazy" decoding="async"><strong>MOZA R3 Bundle</strong><span>Direct Drive de 3,9 Nm, volante y pedales. PC y Xbox.</span><b>$580</b></a></li>
+            <li class="equipo"><a href="https://simracingec.com/moza-r5"><img src="./img/sr/r5.webp" width="700" height="626" alt="" loading="lazy" decoding="async"><strong>Base MOZA R5</strong><span>Solo la base, para armar tu propio conjunto.</span><b>$675</b></a></li>
+            <li class="equipo"><a href="https://simracingec.com/moza-r9-kit"><img src="./img/sr/r9.webp" width="700" height="699" alt="" loading="lazy" decoding="async"><strong>Kit MOZA R9</strong><span>Base, volante y pedales para PC.</span><b>$1.640</b></a></li>
+            <li class="equipo"><a href="https://simracingec.com/moza-r12-kit"><img src="./img/sr/r12.webp" width="700" height="678" alt="" loading="lazy" decoding="async"><strong>Kit MOZA R12</strong><span>El conjunto más alto de la lista.</span><b>$1.820</b></a></li>
+          </ul>
         </div>
-        <noscript><p class="lead">El juego necesita JavaScript.</p></noscript>
-        <div class="arrancada" data-estado="listo" hidden>
-          <div class="arrancada__luces" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-          <button class="arrancada__boton" type="button">
-            <span class="arrancada__grande">Empezar</span>
-            <span class="arrancada__chico">o pulsa la barra espaciadora</span>
-          </button>
-          <p class="arrancada__aviso" role="status" aria-live="polite"></p>
-          <p class="arrancada__record">Tu mejor marca: <b>—</b></p>
-          <div class="arrancada__salidas" hidden>
-            <p>Ahora, con un mando de verdad:</p>
-            <a class="boton boton--rh" href="https://racinghobbies.net/">Racing Hobbies <i aria-hidden="true">↗</i></a>
-            <a class="boton boton--sr" href="https://simracingec.com/">Sim Racing <i aria-hidden="true">↗</i></a>
-          </div>
-        </div>
+        <a class="boton boton--amarillo boton--grande" href="https://simracingec.com/productos">Ver todo en simracingec.com <i aria-hidden="true">↗</i></a>
       </div>
-      <canvas class="chispas" aria-hidden="true"></canvas>
     </section>
 
-    <!-- ===================== Test ===================== -->
-    <section id="test" class="test" aria-labelledby="titulo-test">
-      <div class="marco">
-        <div class="cabecera">
-          <p class="indice"><span>04</span>Tres preguntas</p>
-          <h2 id="titulo-test">¿Cuál es <em>la tuya?</em></h2>
-          <p class="lead">Responde y te llevamos directo a lo que va contigo.</p>
-        </div>
-        <noscript><p class="lead"><a href="https://racinghobbies.net/catalogo">Catálogo de Racing Hobbies</a> · <a href="https://simracingec.com/productos">Productos de Sim Racing Ecuador</a></p></noscript>
+    <section id="test" class="test" aria-labelledby="t-test">
+      <div class="marco test__reja">
+        <header class="encabezado">
+          <h2 id="t-test">¿Cuál es la tuya?</h2>
+          <p>Tres cruces y te dejamos en la puerta correcta.</p>
+        </header>
+        <noscript><p><a href="https://racinghobbies.net/catalogo">Catálogo de Racing Hobbies</a> · <a href="https://simracingec.com/productos">Productos de Sim Racing Ecuador</a></p></noscript>
         <div class="cuestionario" hidden>
-          <div class="cuestionario__barra" aria-hidden="true"><i></i><i></i><i></i></div>
           <p class="cuestionario__paso">Pregunta 1 de 3</p>
           <h3 class="cuestionario__pregunta" tabindex="-1"></h3>
           <div class="cuestionario__opciones"></div>
-          <button class="cuestionario__atras" type="button" hidden>← Anterior</button>
+          <button class="enlace cuestionario__atras" type="button" hidden>← Anterior</button>
           <div class="cuestionario__resultado" hidden>
-            <p class="cuestionario__marca"></p>
             <img alt="" width="400" height="400">
-            <h3 tabindex="-1"></h3>
-            <p class="cuestionario__porque"></p>
-            <p class="precio"></p>
-            <a class="boton">Verlo en la tienda <i aria-hidden="true">↗</i></a>
-            <button class="cuestionario__repetir" type="button">Repetir el test</button>
+            <div>
+              <p class="cuestionario__marca"></p>
+              <h3 tabindex="-1"></h3>
+              <p class="cuestionario__porque"></p>
+              <p class="cuestionario__precio"></p>
+              <a class="boton boton--amarillo">Verlo en la tienda <i aria-hidden="true">↗</i></a>
+              <button class="enlace cuestionario__repetir" type="button">Repetir el test</button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== Contacto ===================== -->
-    <section id="contacto" class="contacto" aria-labelledby="titulo-contacto">
+    <section id="contacto" class="contacto" aria-labelledby="t-contacto">
       <div class="marco">
-        <div class="cabecera">
-          <p class="indice"><span>05</span>Boxes</p>
-          <h2 id="titulo-contacto">Ven, escribe <em>o llama.</em></h2>
-        </div>
+        <header class="encabezado">
+          <h2 id="t-contacto">Dos puertas en la Eloy Alfaro</h2>
+        </header>
         <div class="boxes">
           <article class="box box--rh" aria-labelledby="box-rh">
-            <img src="./img/rh/logo.webp" width="520" height="262" alt="" loading="lazy">
+            <p class="numero">N40-413</p>
             <h3 id="box-rh">Racing Hobbies Ecuador</h3>
             <dl>
               <div><dt>Dirección</dt><dd>Av. Eloy Alfaro N40-413 y Granados, frente a Petroecuador, Quito</dd></div>
@@ -353,7 +257,7 @@
             </ul>
           </article>
           <article class="box box--sr" aria-labelledby="box-sr">
-            <img src="./img/sr/logo.webp" width="520" height="159" alt="" loading="lazy">
+            <p class="numero">40-348</p>
             <h3 id="box-sr">Sim Racing Ecuador</h3>
             <dl>
               <div><dt>Dirección</dt><dd>Av. Eloy Alfaro 40-348, Quito</dd></div>
@@ -378,9 +282,8 @@
   </main>
 
   <footer class="pie">
-    <p class="pie__gigante" aria-hidden="true">A correr.</p>
     <div class="marco pie__base">
-      <p>© 2026 Racing Hobbies · Sim Racing Ecuador</p>
+      <p>© 2026 Avenida a Escala, de Racing Hobbies y Sim Racing Ecuador</p>
       <nav aria-label="Legal">
         <a href="./privacidad.html">Privacidad y cookies</a>
         <button type="button" data-cookie-preferences hidden>Preferencias de cookies</button>
@@ -389,9 +292,30 @@
     </div>
   </footer>
 
-  <nav class="atajos" aria-label="Ir a una tienda">
-    <a class="salida salida--rh" href="https://racinghobbies.net/">Racing Hobbies ↗</a>
-    <a class="salida salida--sr" href="https://simracingec.com/">Sim Racing ↗</a>
-  </nav>
+  <dialog class="conducir" tabindex="-1" aria-label="Conducir la maqueta">
+    <div class="conducir__tablero">
+      <p class="conducir__reloj">0:00.0</p>
+      <p class="conducir__banderas"><b class="conducir__cuenta">0/8</b> banderines</p>
+      <p class="conducir__guia"><span class="conducir__flecha" aria-hidden="true">↑</span> <span class="conducir__metros"></span></p>
+    </div>
+    <div class="conducir__botones">
+      <button class="boton" type="button" data-noche aria-pressed="false">Noche</button>
+      <button class="boton" type="button" data-repetir>Reiniciar</button>
+      <button class="boton conducir__salir" type="button">Salir</button>
+    </div>
+    <p class="conducir__ayuda">Flechas o W A S D para manejar. Sigue la flecha hasta cada banderín.</p>
+    <p class="conducir__aviso" role="status"></p>
+    <div class="conducir__mando" aria-hidden="true">
+      <div><button type="button" tabindex="-1" data-mando="izq">←</button><button type="button" tabindex="-1" data-mando="der">→</button></div>
+      <div><button type="button" tabindex="-1" data-mando="freno">Freno</button><button type="button" tabindex="-1" data-mando="gas">Gas</button></div>
+    </div>
+    <div class="conducir__final" hidden>
+      <p class="conducir__tiempo"></p>
+      <p class="conducir__nota"></p>
+      <p class="conducir__record"></p>
+      <button class="boton boton--amarillo" type="button" data-repetir>Otra vuelta</button>
+      <p>Ahora con uno de verdad: <a href="https://racinghobbies.net/">Racing Hobbies</a> o <a href="https://simracingec.com/">Sim Racing Ecuador</a>.</p>
+    </div>
+  </dialog>
 </body>
 </html>
