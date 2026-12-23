@@ -2,8 +2,9 @@
 // Una unidad ≈ un metro de la ciudad. x: este, z: sur, y: arriba.
 
 export const TABLERO = { x: 70, z: 48 };
-export const TIENDA_RH = { x: -34, z: 14.5 };
-export const TIENDA_SR = { x: 33, z: 14 };
+// Las dos tiendas comparten local: un solo edificio, pared con pared.
+export const TIENDA_RH = { x: -37, z: 14.5 };
+export const TIENDA_SR = { x: -22, z: 14.5 };
 const PUNTOS = [
   [-44, 26, 0], [-20, 28, 0], [4, 24, 0], [22, 29, 0], [42, 27, 0], [57, 12, 0], [46, -4, 1],
   [28, -3, 2.4], [14, -14, 4.6], [-4, -24, 7], [-26, -20, 6], [-36, -7, 3], [-54, -3, 1], [-62, 12, 0],
@@ -110,8 +111,8 @@ export const CARRIL = 1.55;
    Los planos «junto» se miden desde el auto: [derecha, arriba, delante]. */
 const SR = TIENDA_SR;
 export const GUION = [
-  { u: 0, s: 0.035, hora: 0, ojo: [10, 92, 150], mira: [0, 0, 0], campo: 40, borroso: 0.9 },
-  { u: 1, s: 0.05, hora: 0.05, ojo: [-19, 8, 46], mira: [-32, 4, 20], campo: 38, borroso: 0.8 },
+  { u: 0, s: 0.02, hora: 0, ojo: [10, 92, 150], mira: [0, 0, 0], campo: 40, borroso: 0.9 },
+  { u: 1, s: 0.03, hora: 0.05, ojo: [-27, 8, 47], mira: [-35, 4, 20], campo: 38, borroso: 0.8 },
   { u: 1.35, s: 0.14, hora: 0.07, junto: [6, 15, -21], mirada: [0, 1, 9], campo: 44, borroso: 1 },
   { u: 1.75, s: 0.27, hora: 0.1, junto: [3, 5.5, -13], mirada: [0, 1, 7], campo: 46, borroso: 1.3 },
   { u: 2, s: 0.325, hora: 0.15, junto: [-7.5, 3.4, 10], mirada: [0, 1.2, -1], campo: 46, borroso: 1.1 },
@@ -119,12 +120,12 @@ export const GUION = [
   { u: 2.6, s: 0.5, hora: 0.3, junto: [4, 7, -14], mirada: [0, 1, 8], campo: 46, borroso: 1.2 },
   { u: 3, s: 0.585, hora: 0.42, roca: true, campo: 40, borroso: 1.7 },
   { u: 4, s: 0.76, hora: 0.8, avion: true, campo: 48, borroso: 0.9 },
-  { u: 4.5, s: 1.02, hora: 1.3, junto: [5, 9, -20], mirada: [0, 2, 12], campo: 46, borroso: 1.1 },
-  { u: 5, s: 1.185, hora: 1.95, ojo: [SR.x - 9, 6.5, SR.z + 31], mira: [SR.x, 3.4, SR.z], campo: 38, borroso: 1.3 },
-  { u: 5.55, s: 1.195, hora: 2, ojo: [SR.x + 0.9, 4.2, SR.z + 6.5], mira: [SR.x, 3.6, SR.z - 4.5], campo: 46, borroso: 1.0 },
-  { u: 6, s: 1.2, hora: 2, ojo: [SR.x, 3.9, SR.z - 1.6], mira: [SR.x, 3.9, SR.z - 5.3], campo: 46, borroso: 0 },
-  { u: 7, s: 1.2, hora: 2, junto: [0, 3.6, -9.5], mirada: [0, 1.6, 9], campo: 52, borroso: 0.7 },
-  { u: 8, s: 1.2, hora: 2, ojo: [-10, 92, 150], mira: [0, 0, 0], campo: 40, borroso: 0.9 },
+  { u: 4.5, s: 0.96, hora: 1.3, junto: [5, 9, -20], mirada: [0, 2, 12], campo: 46, borroso: 1.1 },
+  { u: 5, s: 1.115, hora: 1.95, ojo: [SR.x - 9, 6.5, SR.z + 31], mira: [SR.x, 3.4, SR.z], campo: 38, borroso: 1.3 },
+  { u: 5.55, s: 1.12, hora: 2, ojo: [SR.x + 0.9, 4.2, SR.z + 6.5], mira: [SR.x, 3.6, SR.z - 4.5], campo: 46, borroso: 1.0 },
+  { u: 6, s: 1.125, hora: 2, ojo: [SR.x, 3.9, SR.z - 1.6], mira: [SR.x, 3.9, SR.z - 5.3], campo: 46, borroso: 0 },
+  { u: 7, s: 1.125, hora: 2, junto: [0, 3.6, -9.5], mirada: [0, 1.6, 9], campo: 52, borroso: 0.7 },
+  { u: 8, s: 1.125, hora: 2, ojo: [-10, 92, 150], mira: [0, 0, 0], campo: 40, borroso: 0.9 },
 ];
 
 /** Tramo del guion para u, con entrada y salida suaves. */

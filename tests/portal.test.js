@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PRODUCTOS, preguntas, recomendar, formatoPrecio } from '../portal/js/test.js';
 import { calificar, salida, avanzar, volver, hueco, banderines, brujula, formatoTiempo } from '../portal/js/conducir.js';
-import { MUESTRAS, enRuta, tramo, GUION, altura, relieve, cercania, ANCHO, TABLERO } from '../portal/js/avenida.js';
+import { MUESTRAS, enRuta, tramo, GUION, altura, relieve, cercania, ANCHO, TABLERO, TIENDA_RH, TIENDA_SR } from '../portal/js/avenida.js';
 import { ciudad, enRocas, OBSTACULOS, RUEDA } from '../portal/js/maqueta-malla.js';
 
 const leer = (f) => fs.readFileSync(f, 'utf8');
@@ -16,6 +16,17 @@ test('el portal ofrece las dos tiendas en la primera pantalla', () => {
   const portada = leer('portal/index.html').split('class="portada"')[1].split('</section>')[0];
   assert.match(portada, /href="https:\/\/racinghobbies\.net\/"/);
   assert.match(portada, /href="https:\/\/simracingec\.com\/"/);
+});
+
+test('las dos tiendas comparten local: una sola dirección y un solo punto en el mapa', () => {
+  const html = leer('portal/index.html');
+  const direcciones = [...html.matchAll(/"streetAddress":"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(direcciones, Array(2).fill('Av. Eloy Alfaro N40-413 y Granados'));
+  const visibles = [...html.matchAll(/<dt>Dirección<\/dt><dd>([^<]+)</g)].map((m) => m[1]);
+  const mapas = [...html.matchAll(/href="(https:\/\/maps[^"]+)"/g)].map((m) => m[1]);
+  for (const lista of [visibles, mapas]) { assert.equal(lista.length, 2); assert.equal(new Set(lista).size, 1); }
+  for (const f of ['index.html', 'privacidad.html', '404.html', 'js/maqueta.js']) assert.doesNotMatch(leer(`portal/${f}`), /40-348/, f);
+  assert.ok(Math.abs(TIENDA_RH.x - TIENDA_SR.x) <= 15 && TIENDA_RH.z === TIENDA_SR.z, 'en la maqueta son un solo edificio');
 });
 
 test('cada recurso local, ancla e identificador del portal existe', () => {
