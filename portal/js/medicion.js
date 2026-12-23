@@ -134,6 +134,7 @@ function choose(nextChoice, persist = true) {
 function preferences() {
   returnFocus = document.activeElement;
   banner.hidden = false;
+  banner.classList.remove('consentimiento--espera');
   banner.querySelector('button')?.focus();
 }
 
@@ -143,22 +144,28 @@ function setup() {
   const status = document.querySelector('[data-measurement-status]');
   if (status) status.textContent = validId ? 'La medición de visitas es opcional y requiere tu aceptación.' : 'La medición de visitas está actualmente desactivada en esta web.';
   banner = el('section', { class: 'consentimiento', 'aria-label': 'Preferencias de cookies' },
-    el('h2', {}, 'Tú eliges la medición'),
-    el('p', {}, 'Usamos cookies opcionales para saber qué páginas se visitan. Solo cargamos Google Analytics si aceptas. Puedes cambiar tu elección al pie. ', el('a', { href: './privacidad.html' }, 'Privacidad y cookies')),
+    el('h2', {}, '¿Contamos tu visita?'),
+    el('p', {}, 'Google Analytics solo se carga si aceptas. Puedes cambiarlo al pie. ', el('a', { href: './privacidad.html' }, 'Privacidad y cookies')),
     el('div', { class: 'consentimiento__acciones' },
-      el('button', { class: 'boton boton--fantasma', type: 'button', onClick: () => choose('rejected') }, 'Rechazar medición'),
-      el('button', { class: 'boton boton--fantasma', type: 'button', onClick: () => choose('accepted') }, 'Aceptar medición')));
+      el('button', { class: 'boton boton--linea', type: 'button', onClick: () => choose('rejected') }, 'Rechazar'),
+      el('button', { class: 'boton boton--linea', type: 'button', onClick: () => choose('accepted') }, 'Aceptar')));
   if (!validId) {
     banner.replaceChildren(el('h2', {}, 'Medición de visitas desactivada'),
       el('p', {}, 'Este sitio no envía datos a Google Analytics. Puedes seguir consultando todas sus páginas.'),
-      el('button', { type: 'button', class: 'boton boton--fantasma', onClick: () => { banner.hidden = true; returnFocus?.focus(); } }, 'Cerrar'));
+      el('button', { type: 'button', class: 'boton boton--linea', onClick: () => { banner.hidden = true; returnFocus?.focus(); } }, 'Cerrar'));
   }
   banner.hidden = !validId || choice !== 'unset';
   document.body.append(banner);
+  // En la portada espera al primer desplazamiento: no tapa las dos puertas de entrada.
+  if (document.querySelector('.portada') && scrollY < innerHeight * 0.4) {
+    banner.classList.add('consentimiento--espera');
+    const asomar = () => { if (scrollY < innerHeight * 0.4) return; banner.classList.remove('consentimiento--espera'); removeEventListener('scroll', asomar); };
+    addEventListener('scroll', asomar, { passive: true });
+  }
   const existing = document.querySelector('[data-cookie-preferences]');
   if (!existing) {
     const footer = document.querySelector('footer .sitio-pie__base') || document.querySelector('footer');
-    footer?.append(el('a', { href: './privacidad.html' }, 'Privacidad y cookies'), el('button', { type: 'button', class: 'boton boton--fantasma boton--chico', 'data-cookie-preferences': '', onClick: preferences }, 'Preferencias de cookies'));
+    footer?.append(el('a', { href: './privacidad.html' }, 'Privacidad y cookies'), el('button', { type: 'button', class: 'boton boton--linea boton--chico', 'data-cookie-preferences': '', onClick: preferences }, 'Preferencias de cookies'));
   }
   // Sin JavaScript el botón no haría nada (ni se mide nada): solo aparece cuando ya funciona.
   if (existing) existing.hidden = false;
@@ -182,7 +189,7 @@ function setup() {
     if (!link) return;
     let url;
     try { url = new URL(link.href, location.href); } catch { return; }
-    const cta = link.closest('footer') ? 'footer' : link.closest('header') ? 'header' : link.closest('.puerta') ? 'door' : 'content';
+    const cta = link.closest('footer') ? 'footer' : link.closest('header') ? 'header' : link.closest('.parada') ? 'door' : 'content';
     const params = { cta_location: cta, page_title: currentPage().title, page_location: cleanLocation(location.href), page_referrer: cleanReferrer(document.referrer) };
     if (['racinghobbies.net', 'simracingec.com'].includes(url.hostname)) command('event', 'partner_store_click', { ...params, partner: url.hostname === 'racinghobbies.net' ? 'racing_hobbies' : 'sim_racing_ecuador' });
     else if (url.hostname === 'wa.me' && url.pathname === '/593989019836') command('event', 'partner_whatsapp_click', { ...params, partner: link.closest('.box--sr') ? 'sim_racing_ecuador' : 'racing_hobbies' });

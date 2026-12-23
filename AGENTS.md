@@ -4,6 +4,8 @@
 > 
 > **Objetivo primordial:** Mantener la coherencia arquitectónica, garantizar que la suite de pruebas pase al 100% y salvaguardar con absoluta fidelidad la identidad visual y estética **«Pit Lane Editorial / Puesto de Telemetría»**.
 
+> **Alcance de la estética:** «Pit Lane Editorial» rige `public/` (el sistema de entradas). El sitio que se publica en racinghobbiesec.com es `portal/` y tiene identidad propia, **«La avenida a escala»**: ver `docs/superpowers/specs/2026-12-23-portal-avenida-a-escala-design.md`. No mezclar una con otra. Las demás reglas (sin `style`, sin frameworks, pruebas en verde) valen para ambas.
+
 ---
 
 ## 1. Principios Fundamentales y Reglas de Oro

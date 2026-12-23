@@ -1,5 +1,8 @@
 # Portal «Dos formas de correr» — diseño
 
+> La parte visual quedó sustituida por
+> [La avenida a escala](2026-12-23-portal-avenida-a-escala-design.md).
+
 **Intención.** La pista Miniápolis ya no existe. El dominio racinghobbiesec.com
 pasa a ser la portada que presenta las dos empresas y envía a cada visitante a
 la web oficial que le interese: Racing Hobbies (racinghobbies.net) y Sim Racing
