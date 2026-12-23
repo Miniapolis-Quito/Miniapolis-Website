@@ -1,5 +1,5 @@
 /* ==========================================================================
-   «La avenida a escala»
+   «Avenida a Escala»
    Una maqueta de la Av. Eloy Alfaro. Cielo de mediodía, tinta azul de placa
    municipal y un solo acento: el amarillo de los taxis y los bordillos.
    Las señales son rectas y planas, como esmalte: sin sombras ni degradados.
@@ -67,7 +67,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; font-stretch: 62%; l
 .barra__tiendas a + a { border-left: 2px solid var(--tinta); }
 .barra__tiendas abbr { display: none; }
 @media (max-width: 1080px) { .barra__nav { display: none; } }
-@media (max-width: 560px) { .barra__tiendas span { display: none; } .barra__tiendas abbr { display: inline; } .barra__tiendas a { min-width: 58px; min-height: 44px; justify-content: center; } }
+@media (max-width: 560px) { .barra__tiendas span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .barra__tiendas abbr { display: inline; } .barra__tiendas a { min-width: 58px; min-height: 44px; justify-content: center; } }
 
 /* ---------- La maqueta y su recorrido ---------- */
 .ruta { position: relative; }
@@ -117,6 +117,8 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   html:not(.viva) .capitulo--der .quieta { order: 2; }
 }
 .viva .quieta { display: none; }
+.viva :is(.portada h1, .portada__pie, .letrero, .cierre h2, .cierre__pie) { transition: opacity .22s; }
+.viva .sale:not(:focus-within), .viva .espera { opacity: 0; }
 .viva .capitulo { display: flex; align-items: center; min-height: 165vh; pointer-events: none; }
 .viva .capitulo > .letrero { pointer-events: auto; }
 .viva .capitulo--der { justify-content: flex-end; }
@@ -138,6 +140,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .parada { min-height: 64px; padding-inline: 12px; }
   .parada__numero { font-size: 1.35rem; }
   .parada__nombre { font-size: .93rem; line-height: 1.2; white-space: normal; }
+  .parada__nombre i { display: none; }
   .paradas .boton { grid-column: 1 / -1; min-height: 50px; }
   .viva .capitulo { align-items: flex-end; min-height: 150vh; padding-inline: 12px; }
   /* En el teléfono el letrero queda abajo un rato y deja ver la maqueta arriba. */
@@ -151,6 +154,27 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .portada h1 span { display: inline; }
 }
 @media (min-width: 900px) and (max-width: 1240px) { .portada__pie > p { max-width: 34ch; } .paradas { flex-wrap: nowrap; } .parada { padding-inline: 13px; } }
+
+/* Teléfono acostado: letreros a un lado, como en escritorio, y apertura en una fila. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .portada { padding: 66px var(--lado) 14px; }
+  .portada h1 { font-size: min(7.4vw, 3.7rem); text-align: center; white-space: nowrap; }
+  .portada h1 span { display: inline; }
+  .portada__pie { display: block; }
+  .portada__pie > p { display: none; }
+  .paradas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .parada, .paradas .boton { min-height: 56px; padding-block: 5px 3px; }
+  .paradas .boton { grid-column: auto; }
+  .viva .capitulo { align-items: center; padding-inline: var(--lado); }
+  .viva .capitulo > .letrero { position: static; width: min(330px, 44vw); padding: 14px 16px; }
+  .letrero h2 { font-size: 1.75rem; }
+  .letrero p { margin-block: 6px 10px; font-size: .95rem; line-height: 1.35; }
+  .letrero .numero { margin-bottom: 8px; font-size: 1.05rem; }
+  .cierre { padding-block: 66px 14px; }
+  .cierre h2 { font-size: 2.9rem; }
+  .cierre__pie { grid-auto-flow: column; align-items: center; }
+  .plano { display: none; }
+}
 
 /* ---------- Parqueadero: plazas pintadas sobre el asfalto ---------- */
 .encabezado { display: grid; gap: 14px; margin-bottom: clamp(30px, 5vw, 64px); }
@@ -270,6 +294,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .conducir [aria-pressed='true'] { background: var(--amarillo); color: var(--tinta); }
 .conducir__final { position: absolute; top: 50%; left: 50%; display: grid; justify-items: start; gap: 12px; width: min(440px, 100% - 32px); padding: 28px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); translate: -50% -50%; }
 .conducir__tiempo { font: 800 5rem/.9 var(--display); font-stretch: 66%; }
+.conducir:has(.conducir__final:not([hidden])) .conducir__ayuda { display: none; }
 .conducir__mando { display: none; }
 @media (pointer: coarse) {
   .conducir__ayuda { display: none; }

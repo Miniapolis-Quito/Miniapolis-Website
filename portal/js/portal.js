@@ -1,4 +1,4 @@
-// La avenida a escala: une el desplazamiento con la maqueta, el juego y el test.
+// Avenida a Escala: une el desplazamiento con la maqueta, el juego y el test.
 // La página se lee completa sin este archivo.
 import { preguntas, recomendar, formatoPrecio } from './test.js';
 import { MUESTRAS, enRuta, mezclar, limitar, tramo } from './avenida.js';
@@ -58,6 +58,10 @@ function recorrido() {
   const plano = $('.plano');
   $('path', plano).setAttribute('d', `M${MUESTRAS.filter((_, i) => i % 6 === 0).map((m) => `${m[0].toFixed(1)} ${m[2].toFixed(1)}`).join('L')}Z`);
   const punto = $('.plano__auto', plano);
+  const titulo = $('.cierre h2', ruta);
+
+  // Lo que sale por arriba se desvanece antes de chocar con la cabecera.
+  const salientes = $$('.portada h1, .portada__pie, .letrero, .cierre h2, .cierre__pie', ruta);
 
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(ruta);
@@ -74,7 +78,9 @@ function recorrido() {
     if (ritmo.perezoso && quieto && !sucio) return;
     sucio = false;
     ritmo.medir(pasado);
-    const ancho = innerWidth >= 900;
+    for (const el of salientes) el.classList.toggle('sale', el.getBoundingClientRect().top < 44);
+    titulo.classList.toggle('espera', actual.u < 7.72);
+    const ancho = innerWidth >= 900 || (innerHeight <= 520 && innerWidth > innerHeight);
     const r = maqueta.pintar({ u: actual.u, t: ahora / 1000, dx: ancho ? actual.lado * 0.3 : 0, dy: ancho ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
     if (!r) return;
     caja.classList.add('lista');
@@ -129,7 +135,7 @@ function juego() {
     if (b) { flecha.style.transform = `rotate(${b.angulo}rad)`; metros.textContent = `${b.metros} m`; } else metros.textContent = '';
   }
   function terminar() {
-    const s = Math.round(estado.tiempo * 10) / 10; const previo = Number(guardado.leer('maqueta-record')) || 0;
+    const s = Math.floor(estado.tiempo * 10) / 10; const previo = Number(guardado.leer('maqueta-record')) || 0;
     const nuevo = !previo || s < previo; if (nuevo) guardado.poner('maqueta-record', s);
     $('.conducir__tiempo', final).textContent = formatoTiempo(s);
     $('.conducir__nota', final).textContent = `${calificar(s)}${nuevo && previo ? ' Nueva mejor marca.' : ''}`;
@@ -141,12 +147,12 @@ function juego() {
     origen = e.currentTarget;
     dialogo.prepend(lienzo); dialogo.showModal(); raiz.classList.add('jugando');
     conduciendo = true; empezar(); antes = performance.now(); requestAnimationFrame(cuadro);
-    $('.conducir__salir', dialogo).focus();
+    dialogo.focus();
   };
   for (const b of botones) b.addEventListener('click', abrir);
   dialogo.addEventListener('close', () => { conduciendo = false; teclas.clear(); toques.clear(); caja.prepend(lienzo); raiz.classList.remove('jugando'); origen?.focus({ preventScroll: true }); });
   $('.conducir__salir', dialogo).addEventListener('click', () => dialogo.close());
-  $$('[data-repetir]', dialogo).forEach((b) => b.addEventListener('click', () => { empezar(); $('.conducir__salir', dialogo).focus(); }));
+  $$('[data-repetir]', dialogo).forEach((b) => b.addEventListener('click', () => { empezar(); dialogo.focus(); }));
   $('[data-noche]', dialogo).addEventListener('click', (e) => { noche = !noche; estado.hora = noche ? 2 : 0.2; e.currentTarget.setAttribute('aria-pressed', String(noche)); });
   dialogo.addEventListener('keydown', (e) => { const k = TECLAS[e.code]; if (k) { e.preventDefault(); teclas.add(k); } });
   addEventListener('keyup', (e) => { teclas.delete(TECLAS[e.code]); });

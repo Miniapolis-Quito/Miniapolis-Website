@@ -27,6 +27,7 @@ test('cada recurso local, ancla e identificador del portal existe', () => {
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${pagina}: identificadores repetidos`);
     for (const [, ancla] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(ancla), `${pagina}: ancla #${ancla}`);
+    assert.match(html, /<title>[^<]*Avenida a Escala/, `${pagina}: falta el nombre del sitio`);
     assert.doesNotMatch(html, /Saira|Sora/, `${pagina}: tipografía de la identidad anterior`);
     for (const [, id] of html.matchAll(/aria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(id), `${pagina}: ${id}`);
     assert.doesNotMatch(html, /\sstyle="/, `${pagina}: la CSP no admite estilos en línea`);

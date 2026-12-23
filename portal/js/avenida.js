@@ -2,6 +2,8 @@
 // Una unidad ≈ un metro de la ciudad. x: este, z: sur, y: arriba.
 
 export const TABLERO = { x: 70, z: 48 };
+export const TIENDA_RH = { x: -34, z: 14.5 };
+export const TIENDA_SR = { x: 33, z: 14 };
 const PUNTOS = [
   [-44, 26, 0], [-20, 28, 0], [4, 24, 0], [22, 29, 0], [42, 27, 0], [57, 12, 0], [46, -4, 1],
   [28, -3, 2.4], [14, -14, 4.6], [-4, -24, 7], [-26, -20, 6], [-36, -7, 3], [-54, -3, 1], [-62, 12, 0],
@@ -82,7 +84,9 @@ export function altura(x, z) {
   let h = loma(x, z, -34, -44, 17, 27) + loma(x, z, -8, -46, 15, 19) + loma(x, z, -60, -38, 14, 17)
     + loma(x, z, 50, -33, 12, 13) + loma(x, z, 20, -44, 13, 10);
   h += rugoso(x, z) * limitar(h / 7, 0, 1) * 1.5;
-  return mezclar(y, Math.max(h, 0), suave(5, 13, d));
+  // El solar de cada tienda es plano: si no, el césped asoma por dentro.
+  const solar = Math.min(...[TIENDA_RH, TIENDA_SR].map((t) => suave(9.5, 14, Math.hypot(x - t.x, z - t.z))));
+  return mezclar(y, Math.max(h, 0), suave(5, 13, d)) * solar;
 }
 
 export const ANCHO = 7.4;
@@ -92,8 +96,6 @@ export const CARRIL = 1.55;
 /* ---------- Guion de la cámara ----------
    u: capítulo (0 = apertura). s: avance del auto. hora: 0 día, 1 ocaso, 2 noche.
    Los planos «junto» se miden desde el auto: [derecha, arriba, delante]. */
-export const TIENDA_RH = { x: -34, z: 14.5 };
-export const TIENDA_SR = { x: 33, z: 14 };
 const SR = TIENDA_SR;
 export const GUION = [
   { u: 0, s: 0.035, hora: 0, ojo: [10, 92, 150], mira: [0, 0, 0], campo: 40, borroso: 0.9 },

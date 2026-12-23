@@ -1,4 +1,7 @@
-# Portal «La avenida a escala» — diseño
+# Portal «Avenida a Escala» — diseño
+
+**Nombre.** El sitio se llama **Avenida a Escala**. En las señales de la maqueta
+se lee «Av. Eloy Alfaro», que es la calle.
 
 Sustituye a «Dos formas de correr» (22 de diciembre). El motivo: el portal
 heredaba el negro, las tarjetas y los neones de las dos tiendas y no se
