@@ -75,6 +75,13 @@ simulador, precios, regalos, marcas, el juego 3D y un índice de guías que enla
 a ambas. Precios y agotados salen del catálogo de cada tienda; al cambiarlos hay
 que actualizar estas páginas, `test.js`, `sitemap.xml` y la fecha de revisión.
 
+Título, descripción y datos estructurados de la portada nombran a las dos
+tiendas. En el JSON-LD cada tienda lleva el mismo `@id` que en su propia web
+(`racinghobbies.net/#store`, `simracingec.com/#organization`): así Google las
+reconoce como el mismo negocio y no como otro. Todas las guías las declaran en
+`about` y `publisher`. El nombre del sitio es «Avenida a Escala»; en
+`alternateName` va primero el de las dos tiendas y, al final, el dominio.
+
 ## Logo e icono
 
 Un casco de frente (Sim Racing Ecuador, blanco) con el auto de Racing Hobbies, verde, dentro de la visera, sobre tinta. Una sola silueta simétrica: sin brazos, volante, antena ni perspectiva. Hay dos cortes: el completo, con faros y toma de aire, para las versiones de app (`apple-touch-icon`, `icono-192`, `icono-512`), y uno más grueso y sin detalles para tamaños pequeños (`favicon.*` y `img/logo.svg`, el del letrero de la cabecera). Al cambiarlo, subir el `?v=` de los enlaces.

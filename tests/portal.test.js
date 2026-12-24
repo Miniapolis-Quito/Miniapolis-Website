@@ -138,6 +138,30 @@ test('cada foto WebP declara su tamaño real y ninguna sale deformada', () => {
   }
 });
 
+test('todos los datos para buscadores hablan de Racing Hobbies y Sim Racing Ecuador', () => {
+  const ids = ['https://racinghobbies.net/#store', 'https://simracingec.com/#organization'];
+  const grafo = (p) => JSON.parse(leer(`portal/${p}.html`).match(/ld\+json">(.*?)<\/script>/)[1])['@graph'];
+  const portada = grafo('index');
+  const sitio = portada.find((n) => n['@type'] === 'WebSite');
+  assert.equal(sitio.name, 'Avenida a Escala');
+  assert.deepEqual(sitio.alternateName, ['Racing Hobbies y Sim Racing Ecuador', 'racinghobbiesec.com'], 'el dominio va al final');
+  for (const p of ['index', ...guias]) {
+    const nodos = grafo(p); const pagina = nodos.find((n) => ['WebPage', 'CollectionPage'].includes(n['@type']));
+    const html = leer(`portal/${p}.html`); const descripcion = html.match(/name="description" content="([^"]+)/)[1];
+    assert.deepEqual(pagina.about.map((n) => n['@id']), ids, p);
+    assert.equal(pagina.name, html.match(/<title>([^<]+)/)[1], p);
+    assert.equal(pagina.description, descripcion, p);
+    assert.ok(html.includes(`property="og:description" content="${descripcion}"`), p);
+    if (p !== 'juego-de-autos-3d') assert.match(descripcion, /Racing Hobbies.*Sim Racing Ecuador/, p);
+    for (const id of ids) {
+      const tienda = nodos.find((n) => n['@id'] === id); const original = portada.find((n) => n['@id'] === id);
+      for (const [clave, valor] of Object.entries(tienda)) assert.deepEqual(valor, original[clave], `${p}: ${id} ${clave}`);
+      for (const clave of ['name', 'url', 'image', 'telephone', 'address']) assert.ok(tienda[clave], `${p}: ${id} sin ${clave}`);
+    }
+  }
+  for (const f of ['llms.txt', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'js/medicion-config.js']) assert.doesNotMatch(leer(`portal/${f}`), /Mini[aá]polis/i, f);
+});
+
 test('un producto cuesta lo mismo en todo el portal y no se recomienda lo agotado', () => {
   const precios = { 'Logitech G29': 375, 'MOZA R3 Bundle': 580, 'Soporte trípode': 185, 'Cockpit con silla': 350, 'Kit MOZA R9': 1640, 'Kit MOZA R12': 1820, 'Base MOZA R5': 675 };
   for (const p of paginas) {

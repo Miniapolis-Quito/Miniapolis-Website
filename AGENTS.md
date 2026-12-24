@@ -1,4 +1,4 @@
-# Guía y Estándares para Agentes de IA — Miniápolis
+# Guía y Estándares para Agentes de IA — Racing Hobbies y Sim Racing Ecuador
 
 > **Propósito:** Este documento es la referencia definitiva y de lectura obligatoria para cualquier agente autónomo o asistente de IA (Claude, Gemini, Cursor, Copilot, Antigravity, Codex o similar) que vaya a analizar, proponer o aplicar cambios en este repositorio.
 > 

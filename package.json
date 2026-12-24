@@ -2,7 +2,7 @@
   "name": "racing-hobbies-tickets",
   "version": "1.0.0",
   "private": true,
-  "description": "Sistema de entradas con packs y QR para la pista de autos RC de Miniápolis #3",
+  "description": "Portal de Racing Hobbies y Sim Racing Ecuador (racinghobbiesec.com), con el sistema de entradas archivado de la antigua pista",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
