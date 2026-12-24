@@ -119,7 +119,11 @@ export const GUION = [
   { u: 2.3, s: 0.42, hora: 0.22, junto: [-13, 8, 1], mirada: [0, 1, 2], campo: 46, borroso: 1.1 },
   { u: 2.6, s: 0.5, hora: 0.3, junto: [4, 7, -14], mirada: [0, 1, 8], campo: 46, borroso: 1.2 },
   { u: 3, s: 0.585, hora: 0.42, roca: true, campo: 40, borroso: 1.7 },
-  { u: 4, s: 0.76, hora: 0.8, avion: true, campo: 48, borroso: 0.9 },
+  // Primero el avión y, mientras se lee el letrero, una pasada rápida por el helicóptero.
+  { u: 3.66, s: 0.7, hora: 0.68, avion: true, campo: 48, borroso: 0.9 },
+  { u: 3.8, s: 0.725, hora: 0.73, avion: true, campo: 48, borroso: 0.9 },
+  { u: 4, s: 0.76, hora: 0.8, heli: true, campo: 40, borroso: 0.9 },
+  { u: 4.16, s: 0.8, hora: 0.9, heli: true, campo: 40, borroso: 0.9 },
   { u: 4.5, s: 0.96, hora: 1.3, junto: [5, 9, -20], mirada: [0, 2, 12], campo: 46, borroso: 1.1 },
   { u: 5, s: 1.115, hora: 1.95, ojo: [SR.x - 9, 6.5, SR.z + 31], mira: [SR.x, 3.4, SR.z], campo: 38, borroso: 1.3 },
   { u: 5.55, s: 1.12, hora: 2, ojo: [SR.x + 0.9, 4.2, SR.z + 6.5], mira: [SR.x, 3.6, SR.z - 4.5], campo: 46, borroso: 1.0 },

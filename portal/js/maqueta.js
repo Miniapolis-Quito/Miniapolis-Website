@@ -2,7 +2,7 @@
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
 import { enRuta, MUESTRAS, tramo, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
 import * as M from './maqueta-malla.js';
-import { PIEZAS, enPieza, gesto, enCalleRepisa, avanceRepisa } from './vitrina.js';
+import { PIEZAS, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
 import { repisa, FOCOS } from './vitrina-malla.js';
 
 /* ---------- Matrices (columna mayor) ---------- */
@@ -171,7 +171,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const fotos = new Map(); let nombres = null; let pidiendo = null;
   function pedirPiezas() {
     pidiendo ??= (async () => {
-      const cargas = PIEZAS.flatMap((p) => p.fotos).map(({ src }) => new Promise((ok) => {
+      const cargas = PIEZAS.flatMap((p) => p.fotos.flatMap((f) => [f.src, f.aire])).filter((f, i, a) => f && a.indexOf(f) === i).map((src) => new Promise((ok) => {
         const i = new Image(); i.onerror = ok; i.src = `./img/vitrina/${src}.webp`;
         i.onload = () => { if (!gl.isContextLost()) fotos.set(src, { t: calco(i), k: i.height / i.width }); ok(); };
       }));
@@ -194,7 +194,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   function figuras(u, t, ojo) {
     const lista = [];
     PIEZAS.forEach((p, i) => {
-      const g = gesto(p, u, t); const d = resta(ojo, enPieza(p, 0, 3, 0));
+      const g = gesto(p, u); const d = resta(ojo, enPieza(p, 0, 3, 0));
       // Son planos: por detrás no se dibujan.
       if (d[0] * Math.sin(p.giro) + d[2] * Math.cos(p.giro) < 0) return;
       const gira = p.giro + limitar(Math.atan2(Math.sin(Math.atan2(d[0], d[2]) - p.giro), Math.cos(Math.atan2(d[0], d[2]) - p.giro)), -0.5, 0.5);
@@ -202,16 +202,18 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       const talla = (m, w, h) => { const o = new Float32Array(m); for (let k = 0; k < 3; k += 1) { o[k] *= w; o[4 + k] *= h; } return o; };
       const orden = Math.hypot(...d);
       if (nombres) {
-        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : 17, (p.sim ? 5.6 : 6.2) / k); const h = w * k;
+        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : 17, (p.sim ? 3 : 6.2) / k); const h = w * k;
         const y = p.sim ? 9.4 - h : 4.2; const capas = 7;
         for (let n = 0; n < capas; n += 1) lista.push({ orden: orden + 6 - n * 0.01, m: talla(colocar(enPieza(p, 0, y, (p.sim ? -5.6 : -6.4) + n * 0.09), p.giro), w, h), t: nombres.t, uv, modo: 1, color: n === capas - 1 ? [1, 1, 1, 1] : [0.08, 0.15, 0.24, 1], sombra: n === 0 && !p.sim });
       }
       for (const f of p.fotos) {
-        const foto = fotos.get(f.src); if (!foto) continue;
-        const w = f.w * g.e; const h = w * foto.k; const x = (f.x || 0) + g.x; const z = (f.z || 0) - 0.6; const suelo = p.sim ? Math.max(0.42, p.alza + 0.03) : p.id === 'defender' ? 1.83 : p.id === 'mcx2' ? 0.42 : 0.2;
-        const lejos = limitar(1 - (g.y - suelo) / 9, 0.25, 1);
-        lista.push({ orden: orden + 0.5 - z * 0.1, m: talla(colocar(enPieza(p, x, suelo, z - h * 0.09), p.giro, -Math.PI / 2 + 0.0001), w * 1.16, Math.min(h * 0.62, 4)), modo: 2, uv: [0, 0, 1, 1], color: [0.05, 0.08, 0.13, 0.62 * lejos], mancha: true });
-        lista.push({ orden: orden - z * 0.1, m: talla(colocar(enPieza(p, x, Math.max(g.y, -4), z), gira, alzado, g.giro), w, h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1], sombra: true });
+        const aire = !f.fijo && g.y > 0.02; const foto = fotos.get((aire && f.aire) || f.src); const base = fotos.get(f.src); if (!foto || !base) continue;
+        const q = f.fijo ? { x: 0, y: 0, giro: 0, e: 1 } : g; const w = f.w * q.e; const h = w * foto.k; const x = (f.x || 0) + q.x; const { y, z } = f;
+        // Sombras de contacto: cada apoyo cae en el suelo donde la foto lo muestra, y se abre al despegar.
+        const alto = limitar(q.y / 7); const pies = f.pies || (aire ? [[0.5, 0.1, 0.9, 0.3]] : []);
+        for (const [px, ph, pw, pd] of pies) lista.push({ orden: orden + 0.4 - z * 0.1, m: talla(colocar(enPieza(p, x + (px - 0.5) * w, y + 0.02, z - ph * w * fuga(p, y, z) + (pd * w) / 2), p.giro, -Math.PI / 2 + 0.0001), pw * w * (1.12 + alto * 0.4), pd * w * 1.12), modo: 2, uv: [0, 0, 1, 1], color: [0.03, 0.05, 0.09, (pw < 0.35 ? 0.95 : 0.8) * (1 - alto * 0.75)] });
+        const y0 = y + q.y + (foto === base ? 0 : (base.k - foto.k) * w);
+        lista.push({ orden: orden - z * 0.1, m: talla(colocar(enPieza(p, x, y0, z), gira, alzado, q.giro), w, h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1] });
       }
     });
     return lista.sort((a, b) => b.orden - a.orden);
@@ -298,6 +300,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   }
 
   /** Dónde está la cámara para un plano del guion, ahora mismo. */
+  const vueloHeli = (t) => ({ p: [24 + Math.sin(t * 0.4) * 4, 17 + Math.sin(t * 0.9), 2 + Math.cos(t * 0.5) * 5], r: t * 0.25 });
   function plano(k, ruta, t, roca) {
     if (k.junto) {
       const [dx, dz] = ruta.dir; const p = encima(ruta);
@@ -306,6 +309,8 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     }
     if (k.roca) return { ...k, ojo: [roca[0] - 3, roca[1] + 2.6, roca[2] + 15], mira: [roca[0] - 0.4, roca[1] + 0.4, roca[2]] };
     if (k.avion) { const v = vuelo(t); const f = [Math.sin(v.r), Math.cos(v.r)]; return { ...k, ojo: [v.p[0] - f[0] * 11 + f[1] * 7, v.p[1] + 5.5, v.p[2] - f[1] * 11 - f[0] * 7], mira: [v.p[0] + f[0] * 2, v.p[1] - 0.6, v.p[2] + f[1] * 2] }; }
+    // El helicóptero se mira de costado, un poco desde abajo del rotor.
+    if (k.heli) { const { p, r } = vueloHeli(t); const f = [Math.sin(r), Math.cos(r)]; return { ...k, ojo: [p[0] + f[1] * 13 + f[0] * 7, p[1] + 3.4, p[2] - f[0] * 13 + f[1] * 7], mira: [p[0], p[1] - 0.2, p[2]] }; }
     return k;
   }
 
@@ -338,7 +343,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       ? coche(V.auto, colocar(juego.p, juego.rumbo, juego.cabeceo, juego.ladeo), juego.rodado, { balanceo: colocar([0, 0, 0], 0, juego.hundido, juego.alabeo), direccion: -juego.giro * 0.42 })
       : enCalle(rAuto, dentro ? sTele : mezclar(a.s, b.s, k));
     const v = vuelo(t); const mv = colocar(v.p, v.r, Math.sin(t * 0.8) * 0.05, -0.28);
-    const h = [24 + Math.sin(t * 0.4) * 4, 17 + Math.sin(t * 0.9), 2 + Math.cos(t * 0.5) * 5]; const hr = t * 0.25;
+    const { p: h, r: hr } = vueloHeli(t);
     const base = [
       [V.ciudad, YO], ...trepa.objetos,
       [V.avion, mv], [V.helice, mul(mv, colocar([0, 0, 2.6], 0, 0, t * 31))],

@@ -130,8 +130,13 @@ test('la maqueta se puede conducir: ningún banderín queda encerrado y la vuelt
   assert.ok(ciudad().datos().n > 10000);
   for (const { p: [x, , z] } of banderines()) {
     assert.ok(altura(x, z) < 9, `${x},${z}: demasiado alto`);
-    for (const o of OBSTACULOS) assert.ok(Math.hypot(o.x - x, o.z - z) > o.r - 1.5, `${x},${z}: dentro de un edificio`);
+    for (const o of OBSTACULOS) assert.ok(Math.hypot(o.x - x, o.z - z) > o.r + 1.4, `${x},${z}: pegado o dentro de un obstáculo`);
   }
+  // Y a todos se llega rodando desde la salida, sin atravesar nada.
+  const libre = (x, z) => Math.abs(x) < TABLERO.x - 2 && Math.abs(z) < TABLERO.z - 2 && altura(x, z) < 9 && OBSTACULOS.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + 1.2);
+  const cola = [salida().p].map((p) => [Math.round(p[0]), Math.round(p[2])]); const visto = new Set([cola[0].join()]);
+  for (const [x, z] of cola) for (const [a, b] of [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]]) if (!visto.has(`${a},${b}`) && libre(a, b)) { visto.add(`${a},${b}`); cola.push([a, b]); }
+  for (const { p: [x, , z] } of banderines()) assert.ok(cola.some(([a, b]) => Math.hypot(a - x, b - z) < 2), `${x},${z}: no se puede llegar`);
   const e = salida();
   assert.ok(e.camara, 'hay cámara desde el primer cuadro');
   // Un piloto que solo pisa a fondo por la avenida recoge los banderines de la calzada.
