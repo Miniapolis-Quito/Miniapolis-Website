@@ -231,3 +231,11 @@ test('la repisa muestra cada producto en su sitio, con foto, ficha e imagen quie
     if (p.sim) assert.ok(ficha.includes(`<p class="ficha__precio">${formatoPrecio(precios[p.id])}</p>`), p.id);
   }
 });
+
+test('delante de la cámara ningún producto se mueve, y el T-Maxx no se mueve nunca', async () => {
+  const { PIEZAS, gesto } = await import('../portal/js/vitrina.js');
+  const quieto = (p, u) => { const g = gesto(p, u); for (const v of [g.x, g.y, g.giro, g.e - 1]) assert.ok(Math.abs(v) < 1e-9, `${p.id} se mueve en ${u.toFixed(2)}`); };
+  for (const p of PIEZAS) for (let d = -0.2; d <= 0.25; d += 0.05) quieto(p, p.u + d);
+  const tmaxx = PIEZAS.find((p) => p.id === 'tmaxx');
+  for (let d = -1; d <= 1; d += 0.05) quieto(tmaxx, tmaxx.u + d);
+});
