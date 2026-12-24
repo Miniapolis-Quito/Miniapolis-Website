@@ -5,3 +5,11 @@
 .consentimiento p { margin: 0 0 12px; font-size: .92rem; line-height: 1.4; }
 .consentimiento__acciones { display: flex; gap: 8px; }
 .consentimiento__acciones .boton { flex: 1; min-height: 44px; padding-inline: 8px; font-size: .95rem; }
+/* En el teléfono, una sola franja: el texto a un lado y los dos botones, iguales, al otro. */
+@media (max-width: 560px) {
+  .consentimiento:has(.consentimiento__acciones) { top: 66px; display: grid; grid-template-columns: 1fr 116px; gap: 0 12px; align-items: center; padding: 9px 9px 9px 14px; }
+  .consentimiento[hidden]:has(.consentimiento__acciones), .consentimiento--espera:has(.consentimiento__acciones) { display: none; }
+  .consentimiento:has(.consentimiento__acciones) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .consentimiento:has(.consentimiento__acciones) p { margin: 0; font-size: .86rem; line-height: 1.35; }
+  .consentimiento__acciones { flex-direction: column; gap: 6px; }
+}

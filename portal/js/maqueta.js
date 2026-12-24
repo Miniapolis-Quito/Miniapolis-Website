@@ -2,6 +2,8 @@
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
 import { enRuta, MUESTRAS, tramo, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
 import * as M from './maqueta-malla.js';
+import { PIEZAS, enPieza, gesto, enCalleRepisa, avanceRepisa } from './vitrina.js';
+import { repisa, FOCOS } from './vitrina-malla.js';
 
 /* ---------- Matrices (columna mayor) ---------- */
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c += 1) for (let r = 0; r < 4; r += 1) for (let k = 0; k < 4; k += 1) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -50,6 +52,14 @@ void main(){
 }`;
 const VSS = '#version 300 es\nlayout(location=0) in vec3 aP; uniform mat4 uVP,uM; void main(){ gl_Position=uVP*uM*vec4(aP,1.); }';
 const FSS = '#version 300 es\nprecision mediump float; void main(){}';
+// Figuras de la repisa: la foto de cada producto y las letras de su nombre, en pie sobre
+// la maqueta. uModo: 0 foto, 1 letra de un color, 2 mancha de sombra en el suelo.
+const VF = '#version 300 es\nlayout(location=0) in vec3 aP; layout(location=2) in vec2 aT; uniform mat4 uVP,uM; uniform vec4 uUV; out vec2 vT; void main(){ vT=uUV.xy+aT*uUV.zw; gl_Position=uVP*uM*vec4(aP,1.); }';
+const FFI = `#version 300 es
+precision highp float; in vec2 vT; out vec4 o; uniform sampler2D uT; uniform vec4 uColor; uniform float uModo;
+void main(){ if(uModo>1.5){ float d=length(vT-.5)*2.; o=vec4(uColor.rgb,1.)*uColor.a*pow(max(1.-d,0.),1.6); return; }
+  vec4 c=texture(uT,vT); o=uModo>.5?vec4(uColor.rgb,1.)*c.a*uColor.a:vec4(c.rgb*uColor.rgb,c.a)*uColor.a; }`;
+const FFS = '#version 300 es\nprecision mediump float; in vec2 vT; uniform sampler2D uT; void main(){ if(texture(uT,vT).a<.5) discard; }';
 const VQ = '#version 300 es\nout vec2 t; void main(){ t=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(t*2.-1.,0.,1.); }';
 // Desenfoque separable que no deja sangrar lo nítido sobre lo borroso.
 const FB = `#version 300 es
@@ -65,8 +75,10 @@ const HORAS = [
   { fondo: [0.96, 0.62, 0.45], sol: [-0.82, 0.36, 0.42], solCol: [2.3, 1.15, 0.6], cielo: [0.62, 0.48, 0.66], suelo: [0.3, 0.2, 0.2], noche: 0.45 },
   { fondo: [0.075, 0.125, 0.27], sol: [0.5, 0.75, 0.35], solCol: [0.16, 0.22, 0.4], cielo: [0.11, 0.17, 0.36], suelo: [0.05, 0.06, 0.12], noche: 1 },
 ];
+HORAS.push(HORAS[1]);
 export function luzDe(hora) {
-  const i = Math.min(1, Math.floor(limitar(hora, 0, 2))); const t = limitar(hora - i); const [a, b] = [HORAS[i], HORAS[i + 1]];
+  // La hora da la vuelta: 0 día, 1 ocaso, 2 noche, 3 amanecer, 4 otra vez día.
+  const h = hora % 4; const i = Math.floor(h); const t = h - i; const [a, b] = [HORAS[i], HORAS[(i + 1) % 4]];
   const m = (k) => a[k].map((v, j) => mezclar(v, b[k][j], t));
   return { fondo: m('fondo'), sol: unidad(m('sol')), solCol: m('solCol'), cielo: m('cielo'), suelo: m('suelo'), noche: mezclar(a.noche, b.noche, t) };
 }
@@ -84,7 +96,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i += 1) { const { name } = gl.getActiveUniform(p, i); u[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
     return { p, u };
   };
-  const P = { ciudad: programa(VS, FS), sombra: programa(VSS, FSS), borroso: programa(VQ, FB), final: programa(VQ, FF) };
+  const P = { ciudad: programa(VS, FS), sombra: programa(VSS, FSS), borroso: programa(VQ, FB), final: programa(VQ, FF), figura: programa(VF, FFI), figuraSombra: programa(VF, FFS) };
 
   const subir = (malla) => {
     const { buf, n } = malla.datos(); const vao = gl.createVertexArray();
@@ -94,7 +106,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
     return { vao, n };
   };
-  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), banderin: subir(M.banderin()), rueda: subir(M.rueda()), retro: subir(M.lucesRetro()) };
+  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), banderin: subir(M.banderin()), rueda: subir(M.rueda()), retro: subir(M.lucesRetro()), repisa: subir(repisa()) };
 
   /* Texturas y destinos */
   const textura = (w, h, interno = gl.RGBA8, filtro = gl.LINEAR) => {
@@ -142,6 +154,78 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   };
   const listo = dibujarAtlas();
 
+  /* Repisa: fotos de los productos (se piden al acercarse) y un atlas con sus nombres. */
+  const lamina = (() => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, 0, 0, 0, 1, 0.5, 0, 0, 1, 1, 0.5, 1, 0, 1, 0, -0.5, 0, 0, 0, 1, 0.5, 1, 0, 1, 0, -0.5, 1, 0, 0, 0]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 20, 12);
+    return { vao, n: 6 };
+  })();
+  const calco = (fuente) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fuente); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  };
+  const fotos = new Map(); let nombres = null; let pidiendo = null;
+  function pedirPiezas() {
+    pidiendo ??= (async () => {
+      const cargas = PIEZAS.flatMap((p) => p.fotos).map(({ src }) => new Promise((ok) => {
+        const i = new Image(); i.onerror = ok; i.src = `./img/vitrina/${src}.webp`;
+        i.onload = () => { if (!gl.isContextLost()) fotos.set(src, { t: calco(i), k: i.height / i.width }); ok(); };
+      }));
+      await document.fonts?.load('800 40px Anybody').catch(() => {});
+      const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d'); const alto = 2048 / 7;
+      x.fillStyle = '#fff'; x.font = '800 270px Anybody, sans-serif'; x.fontStretch = 'extra-condensed'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+      const uv = PIEZAS.map((p, i) => {
+        const [cx, base] = [(i % 2) * 1024 + 512, Math.floor(i / 2) * alto + 250]; const w = Math.min(980, x.measureText(p.palabra).width);
+        x.fillText(p.palabra, cx, base, 980);
+        // Recuadro de la palabra: de la línea base a la altura de las mayúsculas, con sitio para la tilde.
+        return { uv: [(cx - w / 2 - 8) / 2048, (base - 246) / 2048, (w + 16) / 2048, 250 / 2048], k: 250 / (w + 16) };
+      });
+      nombres = { t: calco(c), uv };
+      await Promise.all(cargas);
+    })();
+    return pidiendo;
+  }
+
+  /** Todo lo que está en pie en la repisa para este cuadro, de atrás hacia delante. */
+  function figuras(u, t, ojo) {
+    const lista = [];
+    PIEZAS.forEach((p, i) => {
+      const g = gesto(p, u, t); const d = resta(ojo, enPieza(p, 0, 3, 0));
+      // Son planos: por detrás no se dibujan.
+      if (d[0] * Math.sin(p.giro) + d[2] * Math.cos(p.giro) < 0) return;
+      const gira = p.giro + limitar(Math.atan2(Math.sin(Math.atan2(d[0], d[2]) - p.giro), Math.cos(Math.atan2(d[0], d[2]) - p.giro)), -0.5, 0.5);
+      const alzado = -limitar(Math.atan2(d[1], Math.hypot(d[0], d[2])), 0, 0.45);
+      const talla = (m, w, h) => { const o = new Float32Array(m); for (let k = 0; k < 3; k += 1) { o[k] *= w; o[4 + k] *= h; } return o; };
+      const orden = Math.hypot(...d);
+      if (nombres) {
+        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : 17, (p.sim ? 5.6 : 6.2) / k); const h = w * k;
+        const y = p.sim ? 9.4 - h : 4.2; const capas = 7;
+        for (let n = 0; n < capas; n += 1) lista.push({ orden: orden + 6 - n * 0.01, m: talla(colocar(enPieza(p, 0, y, (p.sim ? -5.6 : -6.4) + n * 0.09), p.giro), w, h), t: nombres.t, uv, modo: 1, color: n === capas - 1 ? [1, 1, 1, 1] : [0.08, 0.15, 0.24, 1], sombra: n === 0 && !p.sim });
+      }
+      for (const f of p.fotos) {
+        const foto = fotos.get(f.src); if (!foto) continue;
+        const w = f.w * g.e; const h = w * foto.k; const x = (f.x || 0) + g.x; const z = (f.z || 0) - 0.6; const suelo = p.sim ? Math.max(0.42, p.alza + 0.03) : p.id === 'defender' ? 1.83 : p.id === 'mcx2' ? 0.42 : 0.2;
+        const lejos = limitar(1 - (g.y - suelo) / 9, 0.25, 1);
+        lista.push({ orden: orden + 0.5 - z * 0.1, m: talla(colocar(enPieza(p, x, suelo, z - h * 0.09), p.giro, -Math.PI / 2 + 0.0001), w * 1.16, Math.min(h * 0.62, 4)), modo: 2, uv: [0, 0, 1, 1], color: [0.05, 0.08, 0.13, 0.62 * lejos], mancha: true });
+        lista.push({ orden: orden - z * 0.1, m: talla(colocar(enPieza(p, x, Math.max(g.y, -4), z), gira, alzado, g.giro), w, h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1], sombra: true });
+      }
+    });
+    return lista.sort((a, b) => b.orden - a.orden);
+  }
+  function dibujarFiguras(prog, vp, lista) {
+    const u = usar(prog); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1i(u.uT, 0); gl.bindVertexArray(lamina.vao);
+    for (const f of lista) {
+      if (f.t) enlazar(0, f.t);
+      gl.uniformMatrix4fv(u.uM, false, f.m); gl.uniform4fv(u.uUV, f.uv);
+      if (u.uColor) { gl.uniform4fv(u.uColor, f.color); gl.uniform1f(u.uModo, f.modo); }
+      gl.drawArrays(gl.TRIANGLES, 0, lamina.n);
+    }
+  }
+
   function medir() {
     const dpr = Math.min(devicePixelRatio || 1, 2) * escala;
     // Tope de píxeles: una pantalla 4K no necesita dibujar 8 millones por cuadro.
@@ -159,26 +243,33 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const enlazar = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); };
   const YO = colocar([0, 0, 0]);
 
-  function sombras(L, centro, radio, objetos) {
+  function sombras(L, centro, radio, objetos, enPie) {
     const v = mirar(centro.map((c, i) => c + L.sol[i] * 150), centro); const m = mul(orto(radio, 20, 320), v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fMapa); gl.viewport(0, 0, TS, TS); gl.clear(gl.DEPTH_BUFFER_BIT);
     const u = usar(P.sombra); gl.uniformMatrix4fv(u.uVP, false, m); dibujar(u, objetos);
+    if (enPie) dibujarFiguras(P.figuraSombra, m, enPie.filter((f) => f.sombra));
     return m;
   }
 
-  function escena(dest, cam, L, objetos, sol, faro, conPantalla) {
+  function escena(dest, cam, L, objetos, sol, faro, conPantalla, enPie) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, dest.ms.f); gl.viewport(0, 0, dest.ms.w, dest.ms.h);
     gl.clearColor(...L.fondo, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const u = usar(P.ciudad); const foco = Math.hypot(...resta(cam.ojo, cam.mira));
-    gl.uniformMatrix4fv(u.uVP, false, mul(lente(Math.tan((cam.campo * Math.PI) / 360) * (cam.zoom || 1), dest.ms.w / dest.ms.h, 0.4, 420, cam.dx || 0, cam.dy || 0), mirar(cam.ojo, cam.mira)));
+    const vp = mul(lente(Math.tan((cam.campo * Math.PI) / 360) * (cam.zoom || 1), dest.ms.w / dest.ms.h, 0.4, 420, cam.dx || 0, cam.dy || 0), mirar(cam.ojo, cam.mira)); gl.uniformMatrix4fv(u.uVP, false, vp);
     gl.uniformMatrix4fv(u.uSol, false, sol || YO);
     for (const [k, v] of [['uOjo', cam.ojo], ['uSolDir', L.sol], ['uSolCol', L.solCol], ['uCielo', L.cielo], ['uSuelo', L.suelo], ['uFondo', L.fondo], ['uFaro', faro.p], ['uFaroDir', faro.d]]) gl.uniform3fv(u[k], v);
-    const cerca = [...M.FAROLAS].sort((a, b) => Math.hypot(...resta(a, cam.mira)) - Math.hypot(...resta(b, cam.mira))).slice(0, 16);
+    const cerca = [...M.FAROLAS, ...(enPie ? FOCOS : [])].sort((a, b) => Math.hypot(...resta(a, cam.mira)) - Math.hypot(...resta(b, cam.mira))).slice(0, 16);
     gl.uniform3fv(u.uFarolas, cerca.flat());
     for (const [k, v] of [['uNoche', L.noche], ['uFoco', foco], ['uBorroso', cam.borroso], ['uSombra', sol ? mezclar(1, 0, suave(0.6, 1, L.noche)) : 0], ['uNiebla', Math.max(45, foco * 1.1)]]) gl.uniform1f(u[k], v);
     enlazar(0, mapa); enlazar(1, atlas); enlazar(2, conPantalla ? tele.nitido.t : null);
     gl.uniform1i(u.uMapa, 0); gl.uniform1i(u.uAtlas, 1); gl.uniform1i(u.uPantalla, 2);
     dibujar(u, objetos);
+    if (enPie) {
+      // El alfa del destino guarda el desenfoque: las figuras lo ponen a cero, siempre nítidas.
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      dibujarFiguras(P.figura, vp, enPie);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, dest.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dest.nitido.f);
     gl.blitFramebuffer(0, 0, dest.ms.w, dest.ms.h, 0, 0, dest.ms.w, dest.ms.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
@@ -231,6 +322,8 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     medir(); if (gl.isContextLost()) return null;
     gl.enable(gl.DEPTH_TEST);
     const { a, b, t: k, e } = tramo(u);
+    // La repisa sube desde abajo cuando el recorrido deja atrás la maqueta.
+    const sube = suave(8.04, 8.85, u); const enRepisa = !juego && u > 8.04; const by = (sube - 1) * 46; if (!juego && u > 5) pedirPiezas();
     const L = luzDe(juego ? juego.hora : mezclar(a.hora, b.hora, k));
     const dentro = !juego && u >= 6; const conPantalla = !juego && u > 4.6 && u < 6;
     const rTele = enPantalla(u, t); const rScroll = enRuta(mezclar(a.s, b.s, k));
@@ -256,6 +349,11 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     if (juego) for (const f of juego.banderines) if (!f.listo) objetos.push([V.banderin, colocar(f.p, t * 1.6 + f.p[0])]);
     const faroDe = (r) => ({ p: encima(r).map((x, i) => x + [r.dir[0] * 1.9, 1.2, r.dir[1] * 1.9][i]), d: unidad([r.dir[0], -0.13, r.dir[1]]) });
 
+    if (enRepisa) {
+      const d = avanceRepisa(u); const c = enCalleRepisa(d);
+      objetos.push([V.repisa, colocar([0, by, 0], 0)], ...coche(V.auto, colocar([c.p[0], c.p[1] + by, c.p[2]], c.rumbo, 0, 0, 0.8), d / 0.8, { balanceo: temblor }));
+    }
+
     let cam;
     if (juego) cam = juego.camara;
     else if (dentro && u < 7) cam = camaraTele(rTele);
@@ -271,6 +369,9 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     const abierto = 1 + suave(-1.5, -0.45, -asp) * 0.35;
     const lejos = suave(60, 110, Math.hypot(...resta(cam.ojo, cam.mira)));
     cam = { ...cam, dx, dy, zoom: mezclar(1, asp < 1.5 ? Math.max(1, 1.22 / asp) : 1, lejos) * mezclar(1, abierto, 1 - lejos) };
+    // En una pantalla alta la pieza manda: se abre lo justo para que quepa a lo ancho.
+    const cerca = (a.pieza ? 1 - e : 0) + (b.pieza ? e : 0);
+    if (cerca) { const visto = 2 * Math.hypot(...resta(cam.ojo, cam.mira)) * Math.tan((cam.campo * Math.PI) / 360) * asp; cam.zoom = mezclar(cam.zoom, Math.max(1, 12.6 / visto), cerca); }
     if (!juego && u > 5.55 && u < 7) {
       // Al entrar en el televisor el encuadre debe coincidir con la imagen que muestra.
       const dentroK = suave(5.55, 5.95, u) * (1 - suave(6.3, 7, u));
@@ -284,14 +385,16 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       }
     }
 
-    const radio = juego ? 46 : mezclar(34, Math.hypot(TABLERO.x, TABLERO.z) + 4, lejos);
-    const centro = lejos > 0.5 ? [0, 0, 0] : cam.mira;
-    const sol = L.noche < 0.98 ? sombras(L, centro, radio, objetos) : null;
+    const radio = juego ? 46 : mezclar(34, Math.hypot(TABLERO.x, TABLERO.z) + (enRepisa ? 4 + 24 * sube : 4), lejos);
+    const centro = lejos > 0.5 ? (enRepisa ? [14 * sube, 0, 10 * sube] : [0, 0, 0]) : cam.mira;
+    const enPie = enRepisa ? figuras(u, t, cam.ojo) : null;
+    if (sube < 1) enPie?.forEach((f) => { f.m[13] += by; });
+    const sol = L.noche < 0.98 ? sombras(L, centro, radio, objetos, enPie) : null;
     if (conPantalla) escena(tele, camaraTele(rTele), luzDe(2), [...base, ...enCalle(rTele, sTele)], null, faroDe(rTele), false);
-    escena(D, cam, L, objetos, sol, juego ? { p: [juego.p[0], juego.p[1] + 1.3, juego.p[2]], d: unidad([Math.sin(juego.rumbo), -0.13, Math.cos(juego.rumbo)]) } : faroDe(rAuto), conPantalla);
+    escena(D, cam, L, objetos, sol, juego ? { p: [juego.p[0], juego.p[1] + 1.3, juego.p[2]], d: unidad([Math.sin(juego.rumbo), -0.13, Math.cos(juego.rumbo)]) } : faroDe(rAuto), conPantalla, enPie);
     acabado(L);
     return { noche: L.noche, fondo: L.fondo };
   }
 
-  return { pintar, listo, bajar() { escala = Math.max(0.5, escala * 0.8); }, get escala() { return escala; }, lienzo };
+  return { pintar, listo, pedirPiezas, bajar() { escala = Math.max(0.5, escala * 0.8); }, get escala() { return escala; }, lienzo };
 }
