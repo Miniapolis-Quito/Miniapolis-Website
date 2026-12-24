@@ -74,3 +74,7 @@ Sus guías cubren lo que une a las dos tiendas: hobbies en Quito, radio control 
 simulador, precios, regalos, marcas, el juego 3D y un índice de guías que enlaza
 a ambas. Precios y agotados salen del catálogo de cada tienda; al cambiarlos hay
 que actualizar estas páginas, `test.js`, `sitemap.xml` y la fecha de revisión.
+
+## Icono
+
+Una «A» cortada a tijera, tinta sobre amarillo, que también es la calle vista de frente: sus dos huecos son la línea central. Lados desiguales a propósito, sin degradados ni esquinas redondeadas. Fuente: `portal/favicon.svg`; las versiones de app van a sangre. Al cambiarlo, subir el `?v=` de los enlaces.
