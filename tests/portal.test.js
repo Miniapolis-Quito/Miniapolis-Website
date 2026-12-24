@@ -56,6 +56,11 @@ test('cada recurso local, ancla e identificador del portal existe', () => {
   }
 });
 
+test('todas las páginas piden la misma versión del icono', () => {
+  const versiones = new Set(paginas.flatMap((p) => [...leer(`portal/${p}`).matchAll(/(?:favicon|apple-touch-icon)\.\w+(\?v=\d+)?/g)].map((m) => m[1])));
+  assert.equal(versiones.size, 1, [...versiones].join(' '));
+});
+
 test('cada página pública tiene su propia ficha para buscadores y nadie queda huérfano', () => {
   const texto = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
   const mapa = leer('portal/sitemap.xml'); const vistos = new Set();

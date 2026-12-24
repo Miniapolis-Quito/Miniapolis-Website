@@ -62,9 +62,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; font-stretch: 62%; l
 .barra { position: fixed; z-index: 60; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--lado) 0; pointer-events: none; }
 .barra > * { pointer-events: auto; }
 .senal { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 5px 15px 5px 10px; border-radius: 6px; background: var(--tinta); box-shadow: inset 0 0 0 3px var(--tinta), inset 0 0 0 4.5px var(--blanco); color: var(--blanco); font: 800 1.12rem/1.2 var(--display); font-stretch: 70%; text-decoration: none; white-space: nowrap; }
-/* El logo: el piloto de Sim Racing Ecuador al volante del auto de Racing Hobbies. */
-.senal::before { content: ''; flex: none; width: 36px; height: 36px; background: url('../img/logo.svg') center / contain no-repeat; }
-@media (max-width: 400px) { .senal { gap: 7px; padding-inline: 8px 11px; font-size: 1rem; } .senal::before { width: 32px; height: 32px; } }
+/* El logo: el casco de Sim Racing Ecuador con el auto de Racing Hobbies en la visera. */
+.senal::before { content: ''; flex: none; width: 30px; height: 30px; background: url('../img/logo.svg') center / contain no-repeat; }
+@media (max-width: 400px) { .senal { gap: 7px; padding-inline: 8px 11px; font-size: 1rem; } .senal::before { width: 28px; height: 28px; } }
 @media (max-width: 350px) { .barra { gap: 8px; } .senal { font-size: .86rem; } .senal::before { width: 28px; height: 28px; } }
 .barra__nav, .barra__tiendas { display: flex; border: 2px solid var(--tinta); border-radius: 6px; background: var(--blanco); }
 .barra__nav a, .barra__tiendas a { display: inline-flex; align-items: center; gap: .35em; min-height: 40px; padding: 3px 14px 0; color: var(--tinta); font-size: .95rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
