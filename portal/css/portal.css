@@ -339,6 +339,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .fichas em { display: block; margin-top: 4px; color: var(--texto-2); font-style: normal; }
 .fichas b, .conjuntos b, .suma b, .renglon b { width: max-content; padding: 7px 11px 4px; border-radius: 5px; background: var(--amarillo); font: 800 1.4rem/1 var(--display); font-stretch: 70%; }
 .fichas b { margin-top: 10px; }
+.tramo__sub { margin: 48px 0 22px; font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
 @media (min-width: 1000px) {
   .fichas { grid-template-columns: repeat(3, 1fr); }
   .fichas--cuatro { grid-template-columns: repeat(4, 1fr); }

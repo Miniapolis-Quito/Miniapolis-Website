@@ -82,5 +82,7 @@ Un casco de frente (Sim Racing Ecuador, blanco) con el auto de Racing Hobbies, v
 ## Páginas de guía y cierre con las dos tiendas
 
 - **Guías** (`regalos…`, `hobbies-quito`, `precios`, `marcas`, `guias`, `radio-control-o-simulador`, `juego-de-autos-3d`): abren con los productos parados en la avenida (`.arranque`) y siguen en franjas de ancho completo (`.tramo`: cielo, blanco, amarillo o pasto). Cada dato que se compara lleva su foto; las rejas cierran siempre en filas completas. En el teléfono, la foto va al lado del texto.
-- Las fotos de `img/guias/` son recortes sobre blanco, no transparentes: solo van en tarjetas blancas.
+- **Un tema por página, sin repetirse:** Hobbies en Quito = qué hacer según el plan y qué cambia por la altura, la lluvia y el espacio (sin precios); Radio control o simulador = la comparación; Precios = desde y hasta de cada tipo; Regalos = según la persona y el presupuesto; Marcas = origen, en qué destaca y qué hay (sin precios); Guías = índice. Una prueba impide repetir tarjetas o preguntas entre ellas y repetir una foto dentro de la misma reja.
+- **Recortes:** el producto entero, con su caja completa en perspectiva, sin restos de fondo ni marcas de agua. Si la foto de origen viene dañada, se usa otro producto. `width` y `height` son los del archivo.
+- Las fotos de `img/guias/` (salvo `volcano`, transparente) son recortes sobre blanco, no transparentes: solo van en tarjetas blancas.
 - **Contacto**: cada tienda es un escaparate (rótulo con su logo, toldo, productos) y habla de lo que ofrece. La dirección es la misma, así que se dice una sola vez, en pequeño, debajo de las dos. No usar el número de la calle como titular.

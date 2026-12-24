@@ -14,16 +14,16 @@ const sr = (nombre, precio, foto, pagina, porque) => ({
 
 export const PRODUCTOS = {
   defender124: rh('FMS Land Rover Defender 1/24', 230, 'defender-124', 'crawlers', 'Pequeño, capaz y perfecto para empezar a trepar en casa o en el jardín.'),
-  everest: rh('Redcat Everest Ascent 1/10', 580, 'everest-ascent', 'crawlers', 'Un 1/10 con presencia para salir a buscar rocas de verdad.'),
+  serie2: rh('FMS Land Rover Series II 1/12', 350, 'landrover-serie2', 'crawlers', 'Un clásico 4x4 en 1/12, con tamaño para buscar rocas de verdad.'),
   camel: rh('Land Rover Camel Trophy Defender 1/10', 710, 'camel-defender', 'crawlers', 'El clásico del Camel Trophy, con todo el carácter de la expedición.'),
-  toms: rh("Tamiya Toyota Tom's 84C", 225, 'toyota-toms', 'pista', 'Un Tamiya para armar y entender cada pieza antes de salir a la pista.'),
+  toms: rh("Tamiya Toyota Tom's 84C", 225, 'tamiya', 'pista', 'Un Tamiya para armar y entender cada pieza antes de salir a la pista.'),
   lancia: rh('Tamiya Lancia Delta Integrale TT-02', 300, 'lancia-delta', 'pista', 'Leyenda de rally sobre el chasis TT-02: se arma, se ajusta y se disfruta.'),
   mt18: rh('Redcat MT-18 Monster Truck 1/18', 225, 'mt18', 'monster', 'Un monster compacto para saltar sin pedir permiso.'),
   ridgerunner: rh('Redcat RidgeRunner 1/10', 350, 'ridgerunner', 'monster', 'Tamaño 1/10 para tierra, saltos y terreno roto.'),
   tmaxx: rh('Traxxas T-Maxx Nitro 4WD', 800, 'tmaxx', 'monster', 'Motor nitro y 4WD: la bestia de la casa.'),
   vapor: rh('HobbyZone Mini Vapor', 145, 'hh-mini-vapor', 'aviones', 'Ligero y lento a propósito: el primer vuelo se aprende sin prisas.'),
   t28: rh('T-28 Trojan', 490, 't28-trojan', 'aviones', 'Un avión con presencia para dar el salto a volar afuera.'),
-  tiger: rh('Tiger Moth 20cc', 850, 'tiger-moth', 'aviones', 'El biplano grande para quien ya vuela con confianza.'),
+  beast: rh('ARF Beast 60s', 600, 'beast', 'aviones', 'El biplano acrobático para quien ya vuela con confianza.'),
   mcx: rh('Blade MCX2', 130, 'blade-mcx2', 'helis', 'Un helicóptero diminuto para practicar dentro de casa.'),
   tripode: sr('Soporte tipo trípode', 185, 'tripode', 'simulador-tripode', 'Plegable: tu volante queda firme y se guarda cuando termina la carrera.'),
   cockpit: sr('Cockpit con silla', 350, 'cockpit', 'cockpit-con-silla', 'Asiento, soporte de palanca y placa de volante inclinable en un solo puesto.'),
@@ -47,10 +47,10 @@ export const preguntas = (respuestas) => [PRIMERA, PRESUPUESTO, TERCERA[respuest
 export function recomendar({ donde, presupuesto, estilo }) {
   const tramo = presupuesto <= 250 ? 0 : presupuesto <= 600 ? 1 : 2;
   const tabla = {
-    crawlers: ['defender124', 'everest', 'camel'],
+    crawlers: ['defender124', 'serie2', 'camel'],
     pista: ['toms', 'lancia', 'lancia'],
     monster: ['mt18', 'ridgerunner', 'tmaxx'],
-    aviones: ['vapor', 't28', 'tiger'],
+    aviones: ['vapor', 't28', 'beast'],
     helis: ['mcx', 'mcx', 'mcx'],
     ps: ['g29', 'g29', 'g29'],
     xbox: ['r3', 'r3', 'r3'],

@@ -102,6 +102,42 @@ test('cada página pública tiene su propia ficha para buscadores y nadie queda 
   for (const g of guias) assert.ok(portada.includes(`href="./${g}"`) && leer('portal/llms.txt').includes(`/${g})`), `${g}: sin enlace`);
 });
 
+test('cada página de guía aporta lo suyo: ni tarjetas, ni preguntas, ni titulares repetidos', () => {
+  const visto = new Map();
+  for (const g of guias) {
+    const html = leer(`portal/${g}.html`);
+    for (const [reja] of html.matchAll(/<ul class="fichas[^"]*">[\s\S]*?<\/ul>/g)) {
+      const fotos = [...reja.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(new Set(fotos).size, fotos.length, `${g} repite una foto en la misma reja`);
+    }
+    const textos = [
+      ...[...html.matchAll(/<li><a href="[^"]+"><img[^>]*><strong>([^<]+)<\/strong><span>([^<]+)/g)].map((m) => `${m[1]}: ${m[2]}`),
+      ...[...html.matchAll(/<summary>([^<]+)</g)].map((m) => m[1]),
+      ...[...html.matchAll(/<h2>([^<]+)</g)].map((m) => m[1]).filter((t) => t !== 'Preguntas frecuentes'),
+    ];
+    for (const t of textos) {
+      assert.ok(!visto.has(t), `${g} repite «${t}» de ${visto.get(t)}`);
+      visto.set(t, g);
+    }
+  }
+});
+
+test('cada foto WebP declara su tamaño real y ninguna sale deformada', () => {
+  const medida = (f) => {
+    const b = fs.readFileSync(f);
+    const tipo = b.toString('latin1', 12, 16);
+    if (tipo === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    if (tipo === 'VP8L') { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >>> 14) & 0x3fff) + 1]; }
+    return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  };
+  for (const p of paginas) {
+    for (const [, src, w, h] of leer(`portal/${p}`).matchAll(/src="\.\/(img\/[^"]+\.webp)" width="(\d+)" height="(\d+)"/g)) {
+      const [a, b] = medida(`portal/${src}`);
+      assert.ok(Math.abs(a / b - w / h) < 0.02, `${p}: ${src} mide ${a}×${b} y declara ${w}×${h}`);
+    }
+  }
+});
+
 test('un producto cuesta lo mismo en todo el portal y no se recomienda lo agotado', () => {
   const precios = { 'Logitech G29': 375, 'MOZA R3 Bundle': 580, 'Soporte trípode': 185, 'Cockpit con silla': 350, 'Kit MOZA R9': 1640, 'Kit MOZA R12': 1820, 'Base MOZA R5': 675 };
   for (const p of paginas) {
