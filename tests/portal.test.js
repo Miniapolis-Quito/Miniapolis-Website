@@ -27,7 +27,8 @@ test('las dos tiendas comparten local: una sola dirección y un solo punto en el
   assert.deepEqual(direcciones, Array(2).fill('Av. Eloy Alfaro N40-413 y Granados'));
   const visibles = [...html.matchAll(/<dt>Dirección<\/dt><dd>([^<]+)</g)].map((m) => m[1]);
   const mapas = [...html.matchAll(/href="(https:\/\/maps[^"]+)"/g)].map((m) => m[1]);
-  for (const lista of [visibles, mapas]) { assert.equal(lista.length, 2); assert.equal(new Set(lista).size, 1); }
+  for (const lista of [visibles, mapas]) assert.equal(lista.length, 1, 'la dirección se dice una vez, debajo de las dos tiendas');
+  assert.doesNotMatch(html, /class="numero">N40/, 'el número de la calle no es el titular de ninguna tienda');
   for (const f of ['index.html', 'privacidad.html', '404.html', 'js/maqueta.js']) assert.doesNotMatch(leer(`portal/${f}`), /40-348/, f);
   assert.ok(Math.abs(TIENDA_RH.x - TIENDA_SR.x) <= 15 && TIENDA_RH.z === TIENDA_SR.z, 'en la maqueta son un solo edificio');
 });

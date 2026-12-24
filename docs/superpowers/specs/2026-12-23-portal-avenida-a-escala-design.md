@@ -78,3 +78,9 @@ que actualizar estas páginas, `test.js`, `sitemap.xml` y la fecha de revisión.
 ## Logo e icono
 
 Mezcla de las dos tiendas: el piloto con casco del logo de Sim Racing Ecuador, en blanco, al volante del auto verde con alerón y antena del logo de Racing Hobbies, sobre tinta. Hay dos dibujos: el completo, con el auto original, para las versiones de app (`apple-touch-icon`, `icono-192`, `icono-512`), y uno simplificado de perfil para tamaños pequeños (`favicon.*` y `img/logo.svg`, el del letrero de la cabecera). Al cambiarlo, subir el `?v=` de los enlaces.
+
+## Páginas de guía y cierre con las dos tiendas
+
+- **Guías** (`regalos…`, `hobbies-quito`, `precios`, `marcas`, `guias`, `radio-control-o-simulador`, `juego-de-autos-3d`): abren con los productos parados en la avenida (`.arranque`) y siguen en franjas de ancho completo (`.tramo`: cielo, blanco, amarillo o pasto). Cada dato que se compara lleva su foto; las rejas cierran siempre en filas completas. En el teléfono, la foto va al lado del texto.
+- Las fotos de `img/guias/` son recortes sobre blanco, no transparentes: solo van en tarjetas blancas.
+- **Contacto**: cada tienda es un escaparate (rótulo con su logo, toldo, productos) y habla de lo que ofrece. La dirección es la misma, así que se dice una sola vez, en pequeño, debajo de las dos. No usar el número de la calle como titular.
