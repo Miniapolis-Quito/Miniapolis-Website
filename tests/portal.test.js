@@ -8,6 +8,7 @@ import { PRODUCTOS, preguntas, recomendar, formatoPrecio } from '../portal/js/te
 import { measurement } from '../portal/js/medicion-config.js';
 import { calificar, salida, avanzar, volver, hueco, banderines, brujula, formatoTiempo } from '../portal/js/conducir.js';
 import { MUESTRAS, enRuta, tramo, GUION, altura, relieve, cercania, ANCHO, TABLERO, TIENDA_RH, TIENDA_SR } from '../portal/js/avenida.js';
+import { PIEZAS, GUION_REPISA } from '../portal/js/vitrina.js';
 import { ciudad, enRocas, OBSTACULOS, RUEDA } from '../portal/js/maqueta-malla.js';
 
 const leer = (f) => fs.readFileSync(f, 'utf8');
@@ -208,5 +209,20 @@ test('la publicación versiona estilos y módulos y conserva rutas relativas', (
     assert.ok(fs.existsSync(path.join(tmp, '_site/_redirects')));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('la repisa muestra cada producto en su sitio, con foto, ficha e imagen quieta', () => {
+  const html = leer('portal/index.html');
+  const fichas = [...html.matchAll(/id="pieza-([^"]+)" data-u="([^"]+)"/g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(fichas, PIEZAS.map((p) => [p.id, p.u]));
+  const precios = { tripode: 185, cockpit: 350, g29: 375, r3: 580, r5: 675, r9: 1640, r12: 1820 };
+  for (const p of PIEZAS) {
+    const ficha = html.split(`id="pieza-${p.id}"`)[1].split('</li>')[0];
+    assert.ok(GUION_REPISA.some((g) => g.u === p.u && g.pieza), p.id);
+    assert.ok(html.includes(`href="#pieza-${p.id}"`), `${p.id}: sin atajo`);
+    for (const f of p.fotos) assert.ok(fs.existsSync(`portal/img/vitrina/${f.src}.webp`), f.src);
+    assert.ok(ficha.includes(`href="https://${p.sim ? 'simracingec.com' : 'racinghobbies.net'}/`), p.id);
+    if (p.sim) assert.ok(ficha.includes(`<p class="ficha__precio">${formatoPrecio(precios[p.id])}</p>`), p.id);
   }
 });

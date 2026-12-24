@@ -176,64 +176,29 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .plano { display: none; }
 }
 
-/* ---------- Parqueadero: plazas pintadas sobre el asfalto ---------- */
+/* ---------- La repisa: cada producto en su terreno ---------- */
 .encabezado { display: grid; gap: 14px; margin-bottom: clamp(30px, 5vw, 64px); }
 .encabezado h2 { max-width: 15ch; font-size: clamp(2.9rem, 7.4vw, 7rem); }
 .encabezado p { max-width: 52ch; font-size: 1.15rem; }
-.parqueadero, .cuarto, .test, .contacto { position: relative; z-index: 2; padding-block: clamp(72px, 10vw, 150px); }
-.parqueadero { background: var(--asfalto); color: var(--blanco); }
-.parqueadero::before { position: absolute; inset: 0 0 auto; height: 14px; content: ''; background: repeating-linear-gradient(90deg, var(--amarillo) 0 90px, var(--blanco) 90px 180px); }
-.plazas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 0; border-right: 6px solid var(--blanco); }
-.plaza { border-left: 6px solid var(--blanco); border-top: 6px solid var(--blanco); }
-.plaza--doble { grid-area: span 2 / span 2; border-color: var(--amarillo); }
-.plaza--ancha { grid-column: span 2; }
-.plaza a { display: grid; grid-template-rows: 1fr auto; grid-template-columns: 1fr auto; align-items: end; gap: 2px 10px; height: 100%; padding: 22px 18px 6px; text-decoration: none; }
-.plaza img { grid-column: 1 / -1; align-self: center; justify-self: center; width: auto; height: 210px; max-width: 100%; margin-bottom: 16px; object-fit: contain; transition: translate .5s var(--curva); }
-.plaza--doble img { width: min(100%, 620px); height: auto; }
-.plaza a:hover img { translate: 0 14px; }
-.plaza strong { font: 800 clamp(1.4rem, 1.9vw, 1.9rem)/1 var(--display); font-stretch: 64%; }
-.plaza--doble strong { font-size: clamp(2rem, 3.6vw, 3.6rem); }
-.plaza b { grid-area: 2 / 2 / 4 / 3; align-self: end; color: var(--amarillo); font: 800 1.3rem/1.15 var(--display); font-stretch: 70%; white-space: nowrap; }
-.plaza--doble b { font-size: clamp(2rem, 3.6vw, 3.6rem); }
-.plaza__texto { grid-column: 1; line-height: 1.35; }
-.marcas { margin-block: 44px 26px; font-size: 1.15rem; }
-.parqueadero :focus-visible, .cuarto :focus-visible, .conducir :focus-visible { outline-color: var(--amarillo); box-shadow: none; }
-@media (max-width: 1100px) { .plaza a { grid-template-columns: 1fr; } .plaza b { grid-area: auto; } }
-@media (max-width: 899px) {
-  .plazas { grid-template-columns: 1fr 1fr; gap: 22px 0; }
-  .plaza a { padding: 14px 10px 4px; }
-  .plaza img { height: 120px; }
-  .plaza--doble { grid-row: auto; }
-}
-
-/* ---------- Cuarto: la lista enciende la foto ---------- */
-.cuarto { background: var(--noche); color: var(--blanco); }
-.cuarto__reja { display: grid; grid-template-columns: 1fr; gap: 40px; margin-bottom: 40px; }
-.cuarto__visor { display: none; }
-.equipo { border-top: 2px solid rgb(255 255 255 / .28); }
-.equipo:last-child { border-bottom: 2px solid rgb(255 255 255 / .28); }
-.equipo a { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 0 16px; padding: 14px 0; text-decoration: none; }
-.equipo img { grid-row: span 2; width: 92px; height: 78px; padding: 6px; border-radius: 6px; background: var(--cielo); object-fit: contain; }
-.equipo strong { align-self: end; font: 800 1.5rem/1.05 var(--display); font-stretch: 64%; }
-.equipo span { grid-column: 2; align-self: start; line-height: 1.35; }
-.equipo b { grid-area: 1 / 3 / 3 / 4; color: var(--amarillo); font: 800 1.45rem/1 var(--display); font-stretch: 70%; }
-@media (min-width: 900px) {
-  .cuarto__reja { grid-template-columns: 1fr 1.25fr; gap: clamp(40px, 6vw, 100px); }
-  .cuarto__visor { position: sticky; top: calc(50vh - 240px); display: grid; place-items: center; align-self: start; height: 480px; padding: 34px; border-radius: 10px; background: var(--cielo); }
-  .cuarto__visor img { width: 100%; height: 412px; object-fit: contain; }
-  .equipo a { grid-template-columns: 1fr auto; padding: 26px 0 22px; transition: padding-left .4s var(--curva); }
-  .equipo img { display: none; }
-  .equipo strong { font-size: clamp(2.1rem, 3.5vw, 3.4rem); }
-  .equipo span { grid-column: 1; }
-  .equipo b { grid-area: 1 / 2 / 3 / 3; font-size: 2rem; }
-  .equipo.activa a { padding-left: 22px; }
-  .equipo.activa strong { color: var(--amarillo); }
-}
+.contacto { position: relative; z-index: 2; padding-block: clamp(72px, 10vw, 150px); }
+.atajos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.atajos a { display: block; padding: 8px 11px 5px; border: 2px solid var(--tinta); border-radius: 6px; font-size: .95rem; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color .16s; }
+.atajos a:hover { background: var(--amarillo); }
+.ficha h3 { font-size: clamp(2rem, 3vw, 2.9rem); }
+.ficha .ficha__precio { width: max-content; margin-block: 0 14px; padding: 9px 14px 5px; border-radius: 6px; background: var(--amarillo); font: 800 clamp(1.7rem, 2.4vw, 2.3rem)/1 var(--display); font-stretch: 70%; }
+.viva .estante .capitulo { min-height: 150vh; }
+.viva .estante .pieza { min-height: 74vh; scroll-margin-top: 13vh; }
+/* El enlace del menú cae justo cuando la cámara ya mira la repisa. */
+.viva .estante { scroll-margin-top: -25vh; }
+.viva .test { scroll-margin-top: -32vh; }
+@media (max-width: 899px) { .viva .estante .pieza { min-height: 92vh; scroll-margin-top: 4vh; } .ficha { position: relative; } .ficha .ficha__precio { margin-bottom: 10px; } }
 
 /* ---------- Test: señales con punta ---------- */
-.test { background: var(--amarillo); }
+.test .letrero { width: min(500px, 100%); background: var(--amarillo); }
+.test .encabezado { margin-bottom: 0; }
+.test .encabezado h2 { font-size: clamp(2.6rem, 4.4vw, 4.2rem); }
+.test .letrero p { margin-block: 0; }
 .test__reja { display: grid; gap: 20px 60px; }
-@media (min-width: 900px) { .test__reja { grid-template-columns: 1fr 1.2fr; align-items: start; min-height: 400px; } }
 .cuestionario__paso, .cuestionario__marca { font-weight: 700; }
 .cuestionario__pregunta { margin-block: 8px 22px; font-size: clamp(1.9rem, 3.4vw, 3rem); }
 .cuestionario h3:focus { outline: none; box-shadow: none; }
@@ -245,13 +210,15 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 @media (min-width: 620px) { .cuestionario__resultado { grid-template-columns: 230px 1fr; } }
 .cuestionario__resultado img { width: 230px; height: 230px; padding: 14px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); object-fit: contain; }
 .cuestionario__resultado h3 { margin-block: 6px 10px; font-size: clamp(1.8rem, 3vw, 2.6rem); }
-.cuestionario__precio { margin-block: 10px 14px; font: 800 2rem/1 var(--display); font-stretch: 70%; }
+.test .cuestionario__precio { margin-block: 10px 14px; font: 800 2rem/1 var(--display); font-stretch: 70%; }
 .cuestionario__resultado .boton--amarillo { background: var(--tinta); color: var(--blanco); }
 .cuestionario__resultado .boton--amarillo:hover { background: var(--blanco); color: var(--tinta); }
 .cuestionario__repetir { margin-left: 14px; }
 
 /* ---------- Contacto ---------- */
 .contacto { background: var(--pasto); }
+/* El cielo de las preguntas termina en la ciudad y su césped es el del contacto. */
+.horizonte { position: relative; z-index: 2; display: block; width: 100%; min-height: 190px; object-fit: cover; object-position: 22% 100%; background: var(--cielo); }
 .boxes { display: grid; gap: 20px; }
 @media (min-width: 900px) { .boxes { grid-template-columns: 1fr 1fr; } }
 .box { display: flex; flex-direction: column; padding: clamp(20px, 3vw, 40px); border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); }

@@ -55,6 +55,16 @@ tercera tienda; precios y datos son los publicados por cada una.
 - **Cámara.** Se acerca y sube cuando hay un edificio detrás (`hueco`).
 - **Choques.** Troncos, autos parados y la senda también cuentan.
 
+## La repisa (productos)
+
+El recorrido no termina en la maqueta: después de «Ahora maneja tú» sube un segundo tablero en L (`js/vitrina.js` medidas y guion, `js/vitrina-malla.js` geometría) y la cámara sigue por él con el mismo motor, luz y sombras.
+
+- Siete piezas de Racing Hobbies al frente, cada una en su terreno (rampa, rocas, pista, obra, patio de contenedores, pista de aterrizaje, helipuerto), y siete de Sim Racing Ecuador al doblar la esquina, de noche, en sets iluminados.
+- Los productos son fotos reales recortadas (`img/vitrina/`), en pie sobre la maqueta y con sombra propia; el nombre va detrás en letras gigantes. Se piden al acercarse (u > 5).
+- Las horas siguen: 2 noche, 3 amanecer, 4 día, 5 ocaso, 6 noche, 8 día. Los cuadros de u ≤ 8 y el juego no cambian.
+- Para cambiar un producto: foto en `img/vitrina/`, entrada en `PIEZAS` y ficha en `index.html` con el mismo `data-u`; después, regenerar `img/maqueta/pieza-*.webp` (versión quieta, sin WebGL o con movimiento reducido).
+- `#test` cierra el recorrido con la vista completa. El cielo de las preguntas acaba en `img/maqueta/horizonte.webp`, cuyo césped es el fondo del contacto.
+
 ## Buscadores
 
 El portal no repite los temas que ya tienen página en racinghobbies.net o

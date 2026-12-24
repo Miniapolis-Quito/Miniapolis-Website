@@ -2,6 +2,7 @@
 // La página se lee completa sin este archivo.
 import { preguntas, recomendar, formatoPrecio } from './test.js';
 import { MUESTRAS, enRuta, mezclar, limitar, tramo } from './avenida.js';
+import './vitrina.js';
 import { crearMaqueta } from './maqueta.js';
 import { OBSTACULOS } from './maqueta-malla.js';
 import { salida, avanzar, volver, brujula, calificar, formatoTiempo } from './conducir.js';
@@ -87,7 +88,7 @@ function recorrido() {
     const noche = r.noche > 0.62;
     if (noche !== ultimo) { ultimo = noche; ruta.dataset.hora = noche ? 'noche' : 'dia'; }
     raiz.style.setProperty('--fondo-escena', `rgb(${r.fondo.map((v) => Math.round(v * 255)).join(' ')})`);
-    plano.classList.toggle('oculto', actual.u < 0.4);
+    plano.classList.toggle('oculto', actual.u < 0.4 || actual.u > 8.2);
     const { a, b, t } = tramo(actual.u); const { p } = enRuta(mezclar(a.s, b.s, t));
     punto.setAttribute('cx', p[0].toFixed(1)); punto.setAttribute('cy', p[2].toFixed(1));
   }
@@ -182,23 +183,6 @@ function juego() {
   }
 }
 
-/* ---------- El cuarto: la lista de equipos enciende su foto ---------- */
-function cuarto() {
-  const visor = $('.cuarto__visor img'); const filas = $$('.equipo');
-  if (!visor || !filas.length) return;
-  const mostrar = (fila) => {
-    if (fila.classList.contains('activa')) return;
-    filas.forEach((f) => f.classList.toggle('activa', f === fila));
-    const img = $('img', fila); visor.src = img.getAttribute('src'); visor.width = img.width; visor.height = img.height;
-    visor.getAnimations?.().forEach((a) => a.cancel());
-    if (raiz.classList.contains('viva')) visor.animate([{ transform: 'translateY(26px) rotate(-3deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
-  };
-  for (const f of filas) for (const ev of ['pointerenter', 'focusin']) f.addEventListener(ev, () => mostrar(f));
-  mostrar(filas[0]);
-  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) mostrar(e.target); }, { rootMargin: '-45% 0px -50% 0px' });
-  filas.forEach((f) => io.observe(f));
-}
-
 /* ---------- Test de tres preguntas ---------- */
 function cuestionario() {
   const zona = $('.cuestionario');
@@ -251,7 +235,6 @@ function cuestionario() {
 }
 
 cuestionario();
-cuarto();
 juego();
 if (raiz.classList.contains('viva')) {
   // El texto y el póster se pintan primero; la ciudad se construye justo después.
