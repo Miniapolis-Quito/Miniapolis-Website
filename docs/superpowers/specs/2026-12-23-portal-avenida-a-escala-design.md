@@ -77,7 +77,7 @@ que actualizar estas páginas, `test.js`, `sitemap.xml` y la fecha de revisión.
 
 ## Logo e icono
 
-Mezcla de las dos tiendas: el piloto con casco del logo de Sim Racing Ecuador, en blanco, al volante del auto verde con alerón y antena del logo de Racing Hobbies, sobre tinta. Hay dos dibujos: el completo, con el auto original, para las versiones de app (`apple-touch-icon`, `icono-192`, `icono-512`), y uno simplificado de perfil para tamaños pequeños (`favicon.*` y `img/logo.svg`, el del letrero de la cabecera). Al cambiarlo, subir el `?v=` de los enlaces.
+Un casco de frente (Sim Racing Ecuador, blanco) con el auto de Racing Hobbies, verde, dentro de la visera, sobre tinta. Una sola silueta simétrica: sin brazos, volante, antena ni perspectiva. Hay dos cortes: el completo, con faros y toma de aire, para las versiones de app (`apple-touch-icon`, `icono-192`, `icono-512`), y uno más grueso y sin detalles para tamaños pequeños (`favicon.*` y `img/logo.svg`, el del letrero de la cabecera). Al cambiarlo, subir el `?v=` de los enlaces.
 
 ## Páginas de guía y cierre con las dos tiendas
 
