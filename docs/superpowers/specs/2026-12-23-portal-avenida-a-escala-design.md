@@ -75,6 +75,6 @@ simulador, precios, regalos, marcas, el juego 3D y un índice de guías que enla
 a ambas. Precios y agotados salen del catálogo de cada tienda; al cambiarlos hay
 que actualizar estas páginas, `test.js`, `sitemap.xml` y la fecha de revisión.
 
-## Icono
+## Logo e icono
 
-Una «A» cortada a tijera, tinta sobre amarillo, que también es la calle vista de frente: sus dos huecos son la línea central. Lados desiguales a propósito, sin degradados ni esquinas redondeadas. Fuente: `portal/favicon.svg`; las versiones de app van a sangre. Al cambiarlo, subir el `?v=` de los enlaces.
+Mezcla de las dos tiendas: el piloto con casco del logo de Sim Racing Ecuador, en blanco, al volante del auto verde con alerón y antena del logo de Racing Hobbies, sobre tinta. Hay dos dibujos: el completo, con el auto original, para las versiones de app (`apple-touch-icon`, `icono-192`, `icono-512`), y uno simplificado de perfil para tamaños pequeños (`favicon.*` y `img/logo.svg`, el del letrero de la cabecera). Al cambiarlo, subir el `?v=` de los enlaces.
