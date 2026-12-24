@@ -1,6 +1,6 @@
 // Geometría de la repisa: el tablero en L, su calle y el terreno de cada pieza.
 import { Malla } from './maqueta-malla.js';
-import { PIEZAS, REPISA, enPieza } from './vitrina.js';
+import { PIEZAS, REPISA, MESA, enPieza } from './vitrina.js';
 
 const C = { pasto: 0x86ad55, pasto2: 0x749c4b, tierra: 0x9a6a48, tierra2: 0x7b5139, arena: 0xc49a68, roca: 0x8f8678, roca2: 0xb0a695, asfalto: 0x4a5058, acera: 0xcfd2cf, blanco: 0xf7f3ea, tinta: 0x14263d, amarillo: 0xffbf1f, madera: 0xd6a469, madera2: 0xb98349, rojo: 0xe4432d, azul: 0x2f6fa8, verde: 0x3f9f5f, piso: 0x2b3a5c, piso2: 0x334569 };
 
@@ -55,10 +55,14 @@ function set(m, i, p) {
   m.caja(0, 0, -1.4, 12.6, 0.35, 9.6, 0xe9e4da).caja(0, 0.35, -5.9, 12.6, 9.6, 0.4, PAREDES[i], 0.38);
   for (const x of [-6.4, 6.4]) m.caja(x, 0.3, -5.7, 0.22, 9.8, 0.5, 0xfff1cf, 1);
   m.caja(0, 9.95, -5.7, 13, 0.22, 0.5, 0xfff1cf, 1);
-  // Mesa o pedestal, según lo que pida el equipo.
-  if (p.alza > 1.5) { m.caja(0, 1.6, -1, 9.4, 0.3, 4.4, C.madera); for (const x of [-4.3, 4.3]) for (const z of [-2.9, 0.9]) m.caja(x, 0.35, z, 0.3, 1.3, 0.3, C.tinta); }
-  else if (p.alza > 0.5) m.cil(0, 0.35, -1, 4.8, 4.8, p.alza - 0.4, C.blanco, 26);
-  else m.cil(0, 0.35, -1, 4.6, 4.6, 0.04, C.tinta, 26);
+  m.cil(0, 0.35, 0.2, 5.6, 5.6, 0.04, 0xf3dcae, 30, 0.12);
+  if (p.id === 'r5') m.cil(0, 0.39, -0.6, 3.6, 3.4, 1.22, C.blanco, 26);
+  else if (!['tripode', 'cockpit'].includes(p.id)) {
+    m.caja(0, MESA - 0.28, -1.3, 10, 0.28, 4.4, C.madera).caja(0, MESA - 0.7, -3.2, 9.4, 0.42, 0.2, C.madera2);
+    for (const x of [-4.6, 4.6]) for (const z of [-3.2, 0.6]) m.caja(x, 0.35, z, 0.3, MESA - 0.63, 0.3, C.tinta);
+    // Atril para que el volante suelto no quede en equilibrio.
+    if (p.fotos.length === 3) m.caja(-2.4, MESA, -1.5, 2, 0.24, 0.9, 0x23272c).caja(-2.4, MESA, -1.75, 0.5, 1.7, 0.2, 0x23272c);
+  }
   m.cil(5.2, 0.35, -4.2, 0.7, 0.55, 1, C.blanco, 9).bola(5.2, 2.2, -4.2, 1.15, 0x4f8a45, i, 1.2);
   if (i % 2) m.caja(-5, 0.35, -4.2, 1.2, 2.2, 1.6, C.tinta).caja(-5, 1.9, -3.36, 0.7, 0.1, 0.06, 0x7fd8ff, 1);
   else for (let k = 0; k < 3; k += 1) m.cil(-5, 0.35 + k * 0.6, -4.1, 0.85, 0.85, 0.55, k % 2 ? C.blanco : 0x23272c, 11);

@@ -129,6 +129,8 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .cierre__pie { display: grid; justify-items: center; gap: 14px; }
 .viva .cierre { margin-top: 70vh; color: var(--blanco); }
 .viva .cierre .boton--amarillo { border-color: var(--amarillo); }
+.viva .cierre--dia { margin-top: 20vh; color: var(--tinta); }
+.viva .cierre--dia .boton--amarillo { border-color: var(--tinta); }
 
 @media (max-width: 899px) {
   .portada { padding-inline: 16px; }

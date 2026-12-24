@@ -3,7 +3,7 @@ import { altura, relieve, despeje, enRuta, cercania, limitar, mezclar, MUESTRAS,
 
 const enCalle = (s) => { const { p } = enRuta(s); return [p[0], p[1] + 0.1, p[2]]; };
 const enCampo = (x, z) => [x, altura(x, z), z];
-export const banderines = () => [enCalle(0.12), enCampo(-9, 17.6), enCalle(0.345), enCampo(62, 37), enCalle(0.5), enCalle(0.63), enCalle(0.83), enCampo(-52, 41)].map((p) => ({ p, listo: false }));
+export const banderines = () => [enCalle(0.12), enCampo(-9, 17.6), enCalle(0.345), enCampo(62, 37), enCalle(0.5), enCalle(0.63), enCalle(0.83), enCampo(-60, 41)].map((p) => ({ p, listo: false }));
 
 export function salida() {
   const r = enRuta(0.045);

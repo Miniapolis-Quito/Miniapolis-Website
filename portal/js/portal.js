@@ -157,7 +157,7 @@ function juego() {
   };
   for (const b of botones) b.addEventListener('click', abrir);
   // «Jugar ahora» desde otra página llega con #conducir y abre el juego.
-  if (location.hash === '#conducir') setTimeout(() => botones.at(-1).click());
+  if (location.hash === '#conducir') setTimeout(() => $('#conducir [data-conducir]').click());
   dialogo.addEventListener('close', () => { conduciendo = false; teclas.clear(); toques.clear(); caja.prepend(lienzo); raiz.classList.remove('jugando'); origen?.focus({ preventScroll: true }); });
   $('.conducir__salir', dialogo).addEventListener('click', () => dialogo.close());
   $$('[data-repetir]', dialogo).forEach((b) => b.addEventListener('click', () => { empezar(); dialogo.focus(); }));
