@@ -33,6 +33,15 @@ test('las dos tiendas comparten local: una sola dirección y un solo punto en el
   assert.ok(Math.abs(TIENDA_RH.x - TIENDA_SR.x) <= 15 && TIENDA_RH.z === TIENDA_SR.z, 'en la maqueta son un solo edificio');
 });
 
+test('las dos tiendas publican los mismos teléfonos, sin variantes', () => {
+  const html = leer('portal/index.html');
+  assert.equal(html.match(/<a href="tel:\+59323341561">02 334 1561<\/a>/g).length, 2);
+  assert.equal(html.match(/"telephone":\["\+593989019836","\+59323341561"\]/g).length, 2);
+  for (const p of paginas) {
+    for (const [, tel] of leer(`portal/${p}`).matchAll(/href="tel:([^"]+)"/g)) assert.ok(['+593989019836', '+59323341561'].includes(tel), `${p}: ${tel}`);
+  }
+});
+
 test('cada recurso local, ancla e identificador del portal existe', () => {
   for (const pagina of paginas) {
     const html = leer(`portal/${pagina}`);
