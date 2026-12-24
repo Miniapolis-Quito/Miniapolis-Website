@@ -1,6 +1,6 @@
-# Guía de Contribución — Miniápolis
+# Guía de Contribución — Racing Hobbies y Sim Racing Ecuador
 
-¡Gracias por contribuir a Miniápolis! Para mantener el código limpio, seguro y estéticamente impecable, sigue estas pautas al proponer cambios.
+¡Gracias por contribuir! Para mantener el código limpio, seguro y estéticamente impecable, sigue estas pautas al proponer cambios.
 
 ---
 

@@ -1,10 +1,38 @@
-# Miniápolis #3
+# Racing Hobbies y Sim Racing Ecuador — Avenida a Escala
 
-Sitio web y sistema de entradas de Miniápolis #3, pista indoor de autos a control remoto en Quito.
+Portal de dos tiendas que comparten local en Quito, Ecuador. Da un vistazo a las
+dos y lleva a cada visitante a la web que le interesa:
+
+- [Racing Hobbies](https://racinghobbies.net/): carros, aviones, helicópteros y
+  camiones a control remoto, repuestos y taller.
+- [Sim Racing Ecuador](https://simracingec.com/): volantes, pedales, cockpits y
+  simuladores de carreras.
 
 Sitio en producción: [racinghobbiesec.com](https://racinghobbiesec.com/)
 
-![Portada del sitio de Miniápolis #3](docs/imagenes/portada.webp)
+![Portada de Avenida a Escala](portal/og.jpg)
+
+## El portal
+
+Vive en `portal/`: HTML, CSS y JavaScript sin framework, con un motor WebGL2
+propio. `npm run build:pages` lo prepara en `_site/`. Cada cambio en `main` se
+publica solo en Cloudflare Pages y en la rama `gh-pages`.
+
+| Qué | Dónde |
+| --- | --- |
+| Diseño, identidad y criterios para buscadores | [Avenida a Escala](docs/superpowers/specs/2026-12-23-portal-avenida-a-escala-design.md) |
+| Datos estructurados | Bloque JSON-LD de cada página de `portal/` |
+| Mapa del sitio y resumen para asistentes | `portal/sitemap.xml` y `portal/llms.txt` |
+| Direcciones antiguas que redirigen a la portada | `portal/_redirects` |
+| Pruebas | `tests/portal.test.js` |
+
+---
+
+# Sistema de entradas (no publicado)
+
+El resto de este documento describe el sistema de entradas de la antigua pista
+Miniápolis #3, que cerró. Su código (`public/`, `src/`) se conserva, pero no
+forma parte de racinghobbiesec.com.
 
 Los clientes compran packs de 5 o 10 entradas, muestran un código QR desde su
 teléfono y el personal lo escanea en la puerta. Cada escaneo descuenta una

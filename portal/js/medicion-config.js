@@ -31,7 +31,7 @@ export const measurement = Object.freeze({
   "pages": [
     {
       "path": "/",
-      "title": "Radio control y simuladores de carreras en Quito | Avenida a Escala"
+      "title": "Racing Hobbies y Sim Racing Ecuador en Quito | Avenida a Escala"
     },
     {
       "path": "/hobbies-quito",
