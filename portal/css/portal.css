@@ -351,6 +351,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .conducir__aviso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .conducir [aria-pressed='true'] { background: var(--amarillo); color: var(--tinta); }
 .conducir__final { position: absolute; top: 50%; left: 50%; display: grid; justify-items: start; gap: 12px; width: min(440px, 100% - 32px); padding: 28px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); translate: -50% -50%; }
+.conducir__cierre { display: flex; flex-wrap: wrap; gap: 8px; }
 .conducir__tiempo { font: 800 5rem/.9 var(--display); font-stretch: 66%; }
 .conducir:has(.conducir__final:not([hidden])) .conducir__ayuda { display: none; }
 .conducir__mando { display: none; }

@@ -72,6 +72,11 @@ test('cada página pública tiene su propia ficha para buscadores y nadie queda 
     assert.equal(html.match(/<h1[\s>]/g).length, 1, p);
     for (const img of html.match(/<img [^>]+>/g) || []) assert.match(img, / alt="/, `${p}: ${img}`);
     if (p === 'privacidad') continue;
+    if (p) {
+      const foto = `img/compartir/${p}.jpg`; const jpg = fs.readFileSync(`portal/${foto}`);
+      assert.ok(html.includes(`property="og:image" content="https://racinghobbiesec.com/${foto}"`), `${p}: imagen propia al compartir`);
+      assert.ok(jpg.length < 300_000, `${foto}: WhatsApp no muestra imágenes pesadas`);
+    }
     const { '@graph': grafo } = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
     const preguntas = grafo.find((n) => n['@type'] === 'FAQPage').mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
     const visibles = [...html.matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map((m) => [texto(m[1]), texto(m[2])]);

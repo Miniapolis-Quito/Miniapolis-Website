@@ -160,6 +160,16 @@ function juego() {
   dialogo.addEventListener('close', () => { conduciendo = false; teclas.clear(); toques.clear(); caja.prepend(lienzo); raiz.classList.remove('jugando'); origen?.focus({ preventScroll: true }); });
   $('.conducir__salir', dialogo).addEventListener('click', () => dialogo.close());
   $$('[data-repetir]', dialogo).forEach((b) => b.addEventListener('click', () => { empezar(); dialogo.focus(); }));
+  // Compartir: el menú del teléfono si lo hay; si no, se copia el reto.
+  const compartir = $('[data-compartir]', dialogo); const rotulo = compartir.textContent;
+  compartir.addEventListener('click', async () => {
+    const text = `Junté los ocho banderines en ${formatoTiempo(Math.floor(estado.tiempo * 10) / 10)}. ¿Me ganas?`; const url = 'https://racinghobbiesec.com/juego-de-autos-3d';
+    try {
+      if (navigator.share) { await navigator.share({ text, url }); return; }
+      await navigator.clipboard.writeText(`${text} ${url}`); compartir.textContent = 'Copiado: pégalo donde quieras';
+    } catch (e) { if (e.name === 'AbortError') return; compartir.textContent = 'No se pudo compartir'; }
+    setTimeout(() => { compartir.textContent = rotulo; }, 2600);
+  });
   $('[data-volver]', dialogo).addEventListener('click', rescatar);
   $('[data-noche]', dialogo).addEventListener('click', (e) => { noche = !noche; estado.hora = noche ? 2 : 0.2; e.currentTarget.setAttribute('aria-pressed', String(noche)); });
   dialogo.addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyR' && !e.repeat) rescatar(); const k = TECLAS[e.code]; if (k) { e.preventDefault(); teclas.add(k); } });
