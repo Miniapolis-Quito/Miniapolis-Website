@@ -211,13 +211,42 @@ export function avion() {
   return m.cil(0, 0, 2.2, 0.2, 0.05, 0.02, C.amarillo, 6).caja(0, -0.18, 2.2, 0.36, 0.36, 0.35, C.amarillo);
 }
 export const helice = () => new Malla().caja(0, -0.06, 0, 0.2, 0.12, 0.08, C.tinta).caja(0, -1.3, 0, 0.18, 2.6, 0.06, C.tinta);
+/** Helicóptero ligero: burbuja de cristal, botalón fino, deriva en flecha y patines curvos. Mira a +z. */
 export function heli() {
-  const m = new Malla();
-  m.bola(0, 0, 0.3, 1.05, 0x2f6fa8, 0, 0.95, 0).caja(0, -0.1, 0.95, 1.1, 0.7, 0.6, C.vidrio).caja(0, 0.05, -2.2, 0.26, 0.3, 3.4, 0x2f6fa8).caja(0, 0, -3.8, 0.14, 1.3, 0.6, C.amarillo);
-  for (const x of [-0.7, 0.7]) m.caja(x, -1.45, 0.2, 0.12, 0.1, 2.6, C.tinta).caja(x * 0.85, -1.45, 0.2, 0.08, 0.8, 0.08, C.tinta);
-  return m.cil(0, 0.9, 0.2, 0.08, 0.08, 0.5, C.tinta, 6);
+  const m = new Malla(); const A = 0x2f7fc4; const B = 0x1f5c99; const T = C.tinta;
+  // Fuselaje por secciones: [z, altura del centro, medio ancho, medio alto].
+  const S = [[2.1, -0.24, 0.05, 0.05], [1.95, -0.2, 0.42, 0.36], [1.5, -0.08, 0.8, 0.72], [0.75, 0.06, 1.02, 0.98], [0.6, 0.07, 1.03, 1], [-0.45, 0.12, 1, 0.98], [-0.6, 0.14, 0.97, 0.95], [-1.25, 0.3, 0.68, 0.66], [-1.95, 0.46, 0.3, 0.32], [-4.7, 0.78, 0.13, 0.14], [-4.8, 0.79, 0.03, 0.03]];
+  const N = 14; const p = ([z, y, w, h], i) => { const a = ((i + 0.5) / N) * Math.PI * 2; return [Math.sin(a) * w, y + Math.cos(a) * h, z]; };
+  for (let k = 0; k < S.length - 1; k += 1) for (let i = 0; i < N; i += 1) {
+    const alto = Math.cos(((i + 1) / N) * Math.PI * 2); // 1 arriba, -1 abajo
+    const cristal = (k < 3 && alto > -0.35) || (k === 4 && alto > -0.1 && alto < 0.85);
+    m.cuad(p(S[k], i), p(S[k + 1], i), p(S[k + 1], i + 1), p(S[k], i + 1), cristal ? C.vidrio : k > 7 ? A : alto < -0.7 ? B : alto < -0.3 ? C.blanco : A);
+  }
+  // Motor y mástil.
+  m.caja(0, 0.95, -0.35, 0.72, 0.36, 1.5, B).caja(0, 1.02, -1.12, 0.46, 0.22, 0.1, T).cil(0, 1.2, 0.1, 0.13, 0.08, 0.5, T, 8);
+  // Deriva en flecha, con canto, y estabilizador con placas.
+  const placa = (q, g, col) => { const [a, b] = [-g / 2, g / 2].map((d) => q.map(([y, z]) => [d, y, z])); m.cuad(...a, col).cuad(...b, col); q.forEach((_, i) => { const n = (i + 1) % 4; m.cuad(a[i], a[n], b[n], b[i], col); }); };
+  placa([[0.7, -4], [0.7, -4.75], [2.05, -5.25], [2.05, -4.8]], 0.12, C.amarillo);
+  placa([[0.72, -4.25], [0.72, -4.8], [0.05, -5], [0.05, -4.75]], 0.1, A);
+  m.caja(0, 0.62, -3.5, 1.9, 0.07, 0.5, A);
+  for (const x of [-0.95, 0.95]) m.caja(x, 0.4, -3.55, 0.07, 0.55, 0.62, C.amarillo);
+  // Patines: tubo con la punta curvada y dos travesaños abiertos.
+  const tubo = (a, b, r) => { const e = (q) => [[-r, 0], [0, r], [r, 0], [0, -r]].map(([x, y]) => (Math.abs(a[2] - b[2]) > 0.2 ? [q[0] + x, q[1] + y, q[2]] : [q[0], q[1] + y, q[2] + x])); const [c, d] = [e(a), e(b)]; c.forEach((_, i) => { const n = (i + 1) % 4; m.cuad(c[i], c[n], d[n], d[i], T); }); };
+  for (const x of [-1, 1]) {
+    tubo([x, -1.45, -1.3], [x, -1.45, 1.35], 0.075); tubo([x, -1.45, 1.35], [x, -1.3, 1.75], 0.075); tubo([x, -1.3, 1.75], [x, -1.02, 2], 0.075);
+    for (const z of [-0.75, 0.85]) tubo([x, -1.45, z], [x * 0.5, -0.72, z], 0.065);
+  }
+  return m;
 }
-export const rotor = () => new Malla().caja(0, 0, 0, 7, 0.06, 0.32, C.tinta).caja(0, 0, 0, 0.32, 0.06, 7, C.tinta);
+const palas = (n, largo, ancho, punta, eje) => {
+  const m = new Malla();
+  for (let i = 0; i < n; i += 1) { m.en(0, 0, 0, (i / n) * Math.PI * 2); m.caja(0, 0, largo / 2, ancho, 0.05, largo, C.tinta).caja(0, -0.005, largo - punta / 2, ancho + 0.01, 0.06, punta, C.amarillo); }
+  m.en(0, 0, 0).cil(0, -0.08, 0, ancho * 0.8, ancho * 0.55, 0.22, C.tinta, 8);
+  if (eje === 'x') for (const v of m.v) [v[0], v[1]] = [v[1], v[0]];
+  return m;
+};
+export const rotor = () => palas(4, 3.7, 0.24, 0.45);
+export const rotorCola = () => palas(4, 0.72, 0.13, 0.16, 'x');
 /** Banderín que se recoge al conducir. */
 export const banderin = () => new Malla().cil(0, 0, 0, 0.7, 0.55, 0.25, C.blanco, 10).cil(0, 0, 0, 0.09, 0.07, 3.4, C.blanco, 6).tri([0, 3.4, 0], [0, 2.1, 0], [2, 2.75, 0], C.amarillo, 1);
 

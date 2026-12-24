@@ -17,7 +17,7 @@ const BASE = [[0.5, 0.03, 1.02, 0.3]];
  * Cada pieza lleva sus fotos recortadas. De cada una: ancho, sitio (x, z) y altura (y) de la
  * superficie en que descansa. pies: sombras de contacto [x, alto en la foto, ancho, fondo] en
  * proporción al ancho; las fotos que no las llevan conservan la sombra del original.
- * aire: la misma foto sin sombra, para cuando no toca el suelo. gesto: cómo llega.
+ * gesto: cómo llega.
  */
 const kit = (base, wBase) => [
   { src: base, w: wBase, x: 1.9, y: MESA, z: -1.2, pies: [[0.62, 0.05, 0.75, 0.3]] },
@@ -25,7 +25,7 @@ const kit = (base, wBase) => [
   { src: 'r9-pedales', w: 4.3, x: -0.4, y: 0.37, z: 2.6, pies: [[0.5, 0.1, 1, 0.42]] },
 ];
 export const PIEZAS = [
-  { id: 'tmaxx', palabra: 'T-MAXX', gesto: 'salta', fotos: [{ src: 'tmaxx', aire: 'tmaxx-solo', w: 9.4, x: 0.6, y: 0.19, z: 1 }] },
+  { id: 'tmaxx', palabra: 'T-MAXX', gesto: 'quieto', fotos: [{ src: 'tmaxx', w: 9.4, x: 1, y: 0.19, z: 1 }] },
   { id: 'defender', palabra: 'DEFENDER', gesto: 'trepa', fotos: [{ src: 'defender', w: 9.4, y: 1.82, z: 1.6 }] },
   { id: 'lancia', palabra: 'TAMIYA', gesto: 'rueda', fotos: [{ src: 'lancia-caja', w: 7, x: -2, y: 0.13, z: -2.6, pies: [[0.5, 0.02, 0.92, 0.2]], fijo: true }, { src: 'lancia-chasis', w: 6.4, x: 2, y: 0.13, z: 1.9 }] },
   { id: 'excavadora', palabra: 'CAT', gesto: 'quieto', fotos: [{ src: 'excavadora', w: 10.2, y: 0.17, z: 1 }] },
@@ -71,11 +71,6 @@ export function gesto(p, u) {
   const d = limitar(u - p.u, -1, 1); const llega = suave(-0.9, -0.2, d); const va = suave(0.25, 1, d);
   const quieta = { x: 0, y: 0, giro: 0, e: 1 };
   switch (p.gesto) {
-    // Sale de la rampa, vuela, cae y rebota una vez.
-    case 'salta': {
-      const v = limitar((d + 0.95) / 0.65); const bote = limitar((d + 0.3) / 0.14);
-      return { ...quieta, x: (v - 1) * 7.5, y: 2.6 * (1 - v) + 13 * v * (1 - v) * (1 - v * 0.35) + (v < 1 ? 0 : 1.6 * bote * (1 - bote)), giro: (1 - v) * 0.3 - Math.sin(v * Math.PI) * 0.1 };
-    }
     case 'trepa': return { ...quieta, x: (1 - llega) * 1.8, giro: Math.sin(llega * Math.PI * 2) * 0.03 };
     case 'rueda': return { ...quieta, x: (1 - llega) * 2.4 };
     case 'aterriza': return { ...quieta, x: (1 - llega) * 15 - va * 15, y: (1 - llega) * 6.5 + va * 6.5, giro: (1 - llega) * -0.1 - va * 0.2 };

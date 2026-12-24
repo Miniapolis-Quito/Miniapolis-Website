@@ -106,7 +106,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
     return { vao, n };
   };
-  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), banderin: subir(M.banderin()), rueda: subir(M.rueda()), retro: subir(M.lucesRetro()), repisa: subir(repisa()) };
+  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), cola: subir(M.rotorCola()), banderin: subir(M.banderin()), rueda: subir(M.rueda()), retro: subir(M.lucesRetro()), repisa: subir(repisa()) };
 
   /* Texturas y destinos */
   const textura = (w, h, interno = gl.RGBA8, filtro = gl.LINEAR) => {
@@ -171,7 +171,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const fotos = new Map(); let nombres = null; let pidiendo = null;
   function pedirPiezas() {
     pidiendo ??= (async () => {
-      const cargas = PIEZAS.flatMap((p) => p.fotos.flatMap((f) => [f.src, f.aire])).filter((f, i, a) => f && a.indexOf(f) === i).map((src) => new Promise((ok) => {
+      const cargas = PIEZAS.flatMap((p) => p.fotos.map((f) => f.src)).filter((f, i, a) => a.indexOf(f) === i).map((src) => new Promise((ok) => {
         const i = new Image(); i.onerror = ok; i.src = `./img/vitrina/${src}.webp`;
         i.onload = () => { if (!gl.isContextLost()) fotos.set(src, { t: calco(i), k: i.height / i.width }); ok(); };
       }));
@@ -192,7 +192,8 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
 
   /** Todo lo que está en pie en la repisa para este cuadro, de atrás hacia delante. */
   function figuras(u, t, ojo) {
-    const lista = [];
+    // En vertical los nombres se estrechan para caber y suben para que el producto no los tape.
+    const lista = []; const vertical = lienzo.clientWidth < lienzo.clientHeight;
     PIEZAS.forEach((p, i) => {
       const g = gesto(p, u); const d = resta(ojo, enPieza(p, 0, 3, 0));
       // Son planos: por detrás no se dibujan.
@@ -202,18 +203,17 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       const talla = (m, w, h) => { const o = new Float32Array(m); for (let k = 0; k < 3; k += 1) { o[k] *= w; o[4 + k] *= h; } return o; };
       const orden = Math.hypot(...d);
       if (nombres) {
-        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : 17, (p.sim ? 3 : 6.2) / k); const h = w * k;
-        const y = p.sim ? 9.4 - h : 4.2; const capas = 7;
+        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : vertical ? 14.4 : 17, (p.sim ? 3 : 6.2) / k); const h = w * k;
+        const y = p.sim ? 9.4 - h : vertical ? 5.8 : 4.2; const capas = 7;
         for (let n = 0; n < capas; n += 1) lista.push({ orden: orden + 6 - n * 0.01, m: talla(colocar(enPieza(p, 0, y, (p.sim ? -5.6 : -6.4) + n * 0.09), p.giro), w, h), t: nombres.t, uv, modo: 1, color: n === capas - 1 ? [1, 1, 1, 1] : [0.08, 0.15, 0.24, 1], sombra: n === 0 && !p.sim });
       }
       for (const f of p.fotos) {
-        const aire = !f.fijo && g.y > 0.02; const foto = fotos.get((aire && f.aire) || f.src); const base = fotos.get(f.src); if (!foto || !base) continue;
+        const foto = fotos.get(f.src); if (!foto) continue;
         const q = f.fijo ? { x: 0, y: 0, giro: 0, e: 1 } : g; const w = f.w * q.e; const h = w * foto.k; const x = (f.x || 0) + q.x; const { y, z } = f;
         // Sombras de contacto: cada apoyo cae en el suelo donde la foto lo muestra, y se abre al despegar.
-        const alto = limitar(q.y / 7); const pies = f.pies || (aire ? [[0.5, 0.1, 0.9, 0.3]] : []);
-        for (const [px, ph, pw, pd] of pies) lista.push({ orden: orden + 0.4 - z * 0.1, m: talla(colocar(enPieza(p, x + (px - 0.5) * w, y + 0.02, z - ph * w * fuga(p, y, z) + (pd * w) / 2), p.giro, -Math.PI / 2 + 0.0001), pw * w * (1.12 + alto * 0.4), pd * w * 1.12), modo: 2, uv: [0, 0, 1, 1], color: [0.03, 0.05, 0.09, (pw < 0.35 ? 0.95 : 0.8) * (1 - alto * 0.75)] });
-        const y0 = y + q.y + (foto === base ? 0 : (base.k - foto.k) * w);
-        lista.push({ orden: orden - z * 0.1, m: talla(colocar(enPieza(p, x, y0, z), gira, alzado, q.giro), w, h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1] });
+        const alto = limitar(q.y / 7); 
+        for (const [px, ph, pw, pd] of f.pies || []) lista.push({ orden: orden + 0.4 - z * 0.1, m: talla(colocar(enPieza(p, x + (px - 0.5) * w, y + 0.02, z - ph * w * fuga(p, y, z) + (pd * w) / 2), p.giro, -Math.PI / 2 + 0.0001), pw * w * (1.12 + alto * 0.4), pd * w * 1.12), modo: 2, uv: [0, 0, 1, 1], color: [0.03, 0.05, 0.09, (pw < 0.35 ? 0.95 : 0.8) * (1 - alto * 0.75)] });
+        lista.push({ orden: orden - z * 0.1, m: talla(colocar(enPieza(p, x, y + q.y, z), gira, alzado, q.giro), w, h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1] });
       }
     });
     return lista.sort((a, b) => b.orden - a.orden);
@@ -343,11 +343,11 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       ? coche(V.auto, colocar(juego.p, juego.rumbo, juego.cabeceo, juego.ladeo), juego.rodado, { balanceo: colocar([0, 0, 0], 0, juego.hundido, juego.alabeo), direccion: -juego.giro * 0.42 })
       : enCalle(rAuto, dentro ? sTele : mezclar(a.s, b.s, k));
     const v = vuelo(t); const mv = colocar(v.p, v.r, Math.sin(t * 0.8) * 0.05, -0.28);
-    const { p: h, r: hr } = vueloHeli(t);
+    const { p: h, r: hr } = vueloHeli(t); const mh = colocar(h, hr, 0.08);
     const base = [
       [V.ciudad, YO], ...trepa.objetos,
       [V.avion, mv], [V.helice, mul(mv, colocar([0, 0, 2.6], 0, 0, t * 31))],
-      [V.heli, colocar(h, hr, 0.08)], [V.rotor, mul(colocar(h, hr, 0.08), colocar([0, 1.4, 0.2], t * 24))],
+      [V.heli, mh], [V.rotor, mul(mh, colocar([0, 1.72, 0.1], t * 24))], [V.cola, mul(mh, colocar([0.3, 1, -4.5], 0, t * 37))],
     ];
     const objetos = [...base, ...elAuto];
     if (juego?.atras) objetos.push([V.retro, elAuto[0][1]]);
