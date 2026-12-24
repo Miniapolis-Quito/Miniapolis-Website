@@ -1,17 +1,23 @@
 // Geometría de la repisa: el tablero en L, su calle y el terreno de cada pieza.
 import { Malla } from './maqueta-malla.js';
-import { PIEZAS, REPISA, MESA, enPieza } from './vitrina.js';
+import { PIEZAS, REPISA, MESA, TALUD, TARIMA, CAJA, enPieza } from './vitrina.js';
 
 const C = { pasto: 0x86ad55, pasto2: 0x749c4b, tierra: 0x9a6a48, tierra2: 0x7b5139, arena: 0xc49a68, roca: 0x8f8678, roca2: 0xb0a695, asfalto: 0x4a5058, acera: 0xcfd2cf, blanco: 0xf7f3ea, tinta: 0x14263d, amarillo: 0xffbf1f, madera: 0xd6a469, madera2: 0xb98349, rojo: 0xe4432d, azul: 0x2f6fa8, verde: 0x3f9f5f, piso: 0x2b3a5c, piso2: 0x334569 };
+
+/** Suelo inclinado hacia la cámara, con los costados en caída. */
+function cuesta(m, [z0, y0, z1, y1], x0, x1, cae, col, lado) {
+  const [a, b, c, d] = [[x0, y0, z0], [x1, y0, z0], [x1 - cae * 0.4, y1, z1], [x0 + cae * 0.4, y1, z1]];
+  const [e, f, g, h] = [[x0 - cae * 0.3, 0, z0 + cae * 0.4], [x1 + cae * 0.3, 0, z0 + cae * 0.4], [x1 + cae, 0, z1 - cae * 0.4], [x0 - cae, 0, z1 - cae * 0.4]];
+  return m.cuad(a, b, c, d, col).cuad(e, f, b, a, lado).cuad(f, g, c, b, lado).cuad(h, e, a, d, lado).cuad(g, h, d, c, lado);
+}
 
 /** Pinta y levanta el terreno de cada pieza, con el origen ya puesto en ella. */
 const TERRENO = {
   tmaxx(m) {
     m.cil(0.5, 0.02, -1, 9.4, 9, 0.16, C.tierra, 14);
-    // Rampa de salida y montículo de llegada.
-    m.cuad([-10.4, 0.1, 1.8], [-6.1, 2.3, 1.8], [-6.1, 2.3, -3.4], [-10.4, 0.1, -3.4], C.arena).cuad([-6.1, 0.1, 1.8], [-6.1, 0.1, -3.4], [-6.1, 2.3, -3.4], [-6.1, 2.3, 1.8], C.tierra2);
-    m.tri([-10.4, 0.1, 1.8], [-6.1, 0.1, 1.8], [-6.1, 2.3, 1.8], C.tierra2);
-    m.bola(8, 0, -1.6, 2.7, C.arena, 3, 0.5).bola(5.4, 0, 1.9, 1.1, C.tierra2, 5, 0.6).bola(-4.4, 0, 2.6, 0.7, C.arena, 9, 0.6);
+    // Talud de tierra en el que apoya las cuatro ruedas; a los lados, piedras.
+    cuesta(m, TALUD, -8.4, 8.4, 1.8, C.tierra, C.tierra2);
+    m.bola(10, 0, 1.6, 1.3, C.arena, 3, 0.6).bola(9.2, 0, 3.8, 0.7, C.tierra2, 5, 0.6).bola(-9.9, 0, 3.4, 0.9, C.arena, 9, 0.6).bola(-10.8, 0, 0.8, 1.4, C.roca2, 4, 0.7);
   },
   defender(m) {
     m.cil(0, 0, -0.6, 7, 6, 1.8, C.roca, 11).cil(0.4, 0, 1, 5.4, 4.6, 1.2, 0x9b9183, 9);
@@ -21,8 +27,14 @@ const TERRENO = {
   lancia(m) {
     m.caja(0, 0, -1.2, 18, 0.12, 8.6, C.asfalto);
     for (let i = 0; i < 12; i += 1) for (const z of [-5.7, 3.2]) m.caja(-8.25 + i * 1.5, 0, z, 1.5, 0.24, 0.7, i % 2 ? C.rojo : C.blanco);
+    // Plataforma del chasis y volumen de la caja (el frente y la tapa los pone la foto).
+    cuesta(m, TARIMA, -0.2, 6.6, 0.12, 0xe9e4da, C.rojo);
+    const [c, s] = [Math.cos(CAJA.giro), Math.sin(CAJA.giro)]; const v = (x, y, z) => [CAJA.x + x * c + z * s, CAJA.y + y, CAJA.z - x * s + z * c];
+    const [a, h, d] = [CAJA.w / 2 - 0.01, CAJA.h - 0.02, CAJA.d]; const T = 0x1d1d1f;
+    for (const x of [-a, a]) m.cuad(v(x, 0, -0.02), v(x, 0, -d), v(x, h * 0.26, -d), v(x, h * 0.26, -0.02), T).cuad(v(x, h * 0.26, -0.02), v(x, h * 0.26, -d), v(x, h, -d), v(x, h, -0.02), 0xa92a18);
+    m.cuad(v(-a, 0, -0.02), v(a, 0, -0.02), v(a, h, -0.02), v(-a, h, -0.02), T).cuad(v(-a, 0, -d), v(a, 0, -d), v(a, h, -d), v(-a, h, -d), T).cuad(v(-a, h, -0.02), v(a, h, -0.02), v(a, h, -d), v(-a, h, -d), T);
     for (let i = 0; i < 2; i += 1) for (let j = 0; j < 10; j += 1) m.caja(-7.6 + i * 0.75, 0.12, -4.9 + j * 0.75, 0.75, 0.02, 0.75, (i + j) % 2 ? C.tinta : C.blanco);
-    for (const [x, z] of [[8, -3.6], [8, -2.2], [7, -4.6], [-8.6, -4.8]]) m.cil(x, 0.12, z, 0.75, 0.75, 0.55, 0x23272c, 10).cil(x, 0.67, z, 0.75, 0.75, 0.55, C.blanco, 10).cil(x, 1.22, z, 0.75, 0.75, 0.5, C.rojo, 10);
+    for (const [x, z] of [[8.2, -3.4], [8.2, -1.8], [7.4, -4.7], [-8.2, -4.8]]) m.cil(x, 0.12, z, 0.75, 0.75, 0.55, 0x23272c, 10).cil(x, 0.67, z, 0.75, 0.75, 0.55, C.blanco, 10).cil(x, 1.22, z, 0.75, 0.75, 0.5, C.rojo, 10);
   },
   excavadora(m) {
     m.cil(0, 0.02, -1, 9.4, 9.2, 0.14, C.arena, 13);

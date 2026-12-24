@@ -2,7 +2,7 @@
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
 import { enRuta, MUESTRAS, tramo, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
 import * as M from './maqueta-malla.js';
-import { PIEZAS, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
+import { CAJA, PIEZAS, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
 import { repisa, FOCOS } from './vitrina-malla.js';
 
 /* ---------- Matrices (columna mayor) ---------- */
@@ -209,9 +209,13 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       }
       for (const f of p.fotos) {
         const foto = fotos.get(f.src); if (!foto) continue;
-        const q = f.fijo ? { x: 0, y: 0, giro: 0, e: 1 } : g; const w = f.w * q.e; const h = w * foto.k; const x = (f.x || 0) + q.x; const { y, z } = f;
+        if (f.cara) {
+          const techo = f.cara === 'techo'; const m = colocar(enPieza(p, CAJA.x, CAJA.y + (techo ? CAJA.h : 0), CAJA.z), p.giro + CAJA.giro, techo ? -Math.PI / 2 : 0);
+          lista.push({ orden: orden + 2, m: talla(m, CAJA.w, techo ? CAJA.d : CAJA.h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1] }); continue;
+        }
+        const q = g; const w = f.w * q.e; const h = w * foto.k; const x = (f.x || 0) + q.x; const { y, z } = f;
         // Sombras de contacto: cada apoyo cae en el suelo donde la foto lo muestra, y se abre al despegar.
-        const alto = limitar(q.y / 7); 
+        const alto = limitar(q.y / 7);
         for (const [px, ph, pw, pd] of f.pies || []) lista.push({ orden: orden + 0.4 - z * 0.1, m: talla(colocar(enPieza(p, x + (px - 0.5) * w, y + 0.02, z - ph * w * fuga(p, y, z) + (pd * w) / 2), p.giro, -Math.PI / 2 + 0.0001), pw * w * (1.12 + alto * 0.4), pd * w * 1.12), modo: 2, uv: [0, 0, 1, 1], color: [0.03, 0.05, 0.09, (pw < 0.35 ? 0.95 : 0.8) * (1 - alto * 0.75)] });
         lista.push({ orden: orden - z * 0.1, m: talla(colocar(enPieza(p, x, y + q.y, z), gira, alzado, q.giro), w, h), t: foto.t, uv: [0, 0, 1, 1], modo: 0, color: [1, 1, 1, 1] });
       }

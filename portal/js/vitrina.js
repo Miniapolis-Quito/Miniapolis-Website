@@ -11,34 +11,44 @@ export const PRIMERA_SIM = 18;
 
 /** Altura de las mesas de los simuladores. */
 export const MESA = 2.7;
-/* Sombra de apoyo de un objeto ancho y bajo; sin ella, nada parece apoyado. */
-const BASE = [[0.5, 0.03, 1.02, 0.3]];
+/** Tarima clara de los sets. */
+const PISO = 0.4;
 /**
  * Cada pieza lleva sus fotos recortadas. De cada una: ancho, sitio (x, z) y altura (y) de la
- * superficie en que descansa. pies: sombras de contacto [x, alto en la foto, ancho, fondo] en
- * proporción al ancho; las fotos que no las llevan conservan la sombra del original.
+ * superficie en que descansa. La sombra del suelo va dentro de cada foto, salvo en las que vuelan:
+ * esas llevan pies, sombras aparte [x, alto en la foto, ancho, fondo] en proporción al ancho.
  * gesto: cómo llega.
  */
 const kit = (base, wBase) => [
-  { src: base, w: wBase, x: 1.9, y: MESA, z: -1.2, pies: [[0.62, 0.05, 0.75, 0.3]] },
-  { src: 'r9-volante', w: 3.6, x: -2.4, y: MESA + 0.12, z: -1.1, pies: [[0.5, 0.02, 0.62, 0.26]] },
-  { src: 'r9-pedales', w: 4.3, x: -0.4, y: 0.37, z: 2.6, pies: [[0.5, 0.1, 1, 0.42]] },
+  { src: base, w: wBase, x: 1.9, y: MESA + 0.01, z: -0.6 },
+  { src: 'r9-volante', w: 4.04, x: -2.4, y: MESA + 0.01, z: -0.7 },
+  { src: 'r9-pedales', w: 4.76, x: -0.4, y: PISO, z: 3 },
 ];
+/**
+ * Las fotos tomadas desde arriba necesitan un suelo con esa misma inclinación; en uno plano,
+ * las ruedas de atrás parecen en el aire. [z de delante, su altura, z de detrás, su altura].
+ */
+export const TALUD = [4.8, 0.2, -5.9, 3.1];
+export const TARIMA = [3, 0.2, -2, 1.95];
+const suelo = ([z0, y0, z1, y1], z) => y0 + ((y1 - y0) * (z0 - z)) / (z0 - z1) + 0.03;
+/** Caja de Tamiya: volumen de verdad, con el frente y la tapa de la foto ya enderezados. */
+export const CAJA = { x: -2.7, y: 0.12, z: -1.75, w: 7.2, h: 3.08, d: 2.4, giro: 0.1 };
+const CARAS = [{ src: 'lancia-frente', cara: 'frente', w: CAJA.w }, { src: 'lancia-techo', cara: 'techo', w: CAJA.w }];
 export const PIEZAS = [
-  { id: 'tmaxx', palabra: 'T-MAXX', gesto: 'quieto', fotos: [{ src: 'tmaxx', w: 9.4, x: 1, y: 0.19, z: 1 }] },
+  { id: 'tmaxx', palabra: 'T-MAXX', gesto: 'quieto', fotos: [{ src: 'tmaxx', w: 10, x: 0.7, y: suelo(TALUD, 2.6), z: 2.6 }] },
   { id: 'defender', palabra: 'DEFENDER', gesto: 'trepa', fotos: [{ src: 'defender', w: 9.4, y: 1.82, z: 1.6 }] },
-  { id: 'lancia', palabra: 'TAMIYA', gesto: 'rueda', fotos: [{ src: 'lancia-caja', w: 7, x: -2, y: 0.13, z: -2.6, pies: [[0.5, 0.02, 0.92, 0.2]], fijo: true }, { src: 'lancia-chasis', w: 6.4, x: 2, y: 0.13, z: 1.9 }] },
+  { id: 'lancia', palabra: 'TAMIYA', gesto: 'quieto', fotos: [...CARAS, { src: 'lancia-chasis', w: 6, x: 3.1, y: suelo(TARIMA, 2.4), z: 2.4 }] },
   { id: 'excavadora', palabra: 'CAT', gesto: 'quieto', fotos: [{ src: 'excavadora', w: 10.2, y: 0.17, z: 1 }] },
   { id: 'camion', palabra: 'GRAND HAULER', gesto: 'rueda', fotos: [{ src: 'camion', w: 9.2, y: 0.13, z: 1.8 }] },
   { id: 'jet', palabra: 'PHANTOM', gesto: 'aterriza', fotos: [{ src: 'jet', w: 11, y: 0.13, z: 1.6, pies: [[0.18, 0, 0.07, 0.03], [0.67, 0.07, 0.08, 0.03], [0.5, 0.08, 0.8, 0.2]] }] },
   { id: 'mcx2', palabra: 'BLADE', gesto: 'posa', fotos: [{ src: 'mcx2', w: 8.4, y: 0.37, z: 0.8, pies: [[0.43, 0.03, 0.3, 0.05], [0.6, 0, 0.28, 0.05], [0.5, 0.03, 0.62, 0.2]] }] },
-  { id: 'tripode', palabra: 'TRÍPODE', fotos: [{ src: 'tripode', w: 5.7, y: 0.4, z: 0.6, pies: [[0.42, 0.33, 0.09, 0.05], [0.25, 0.18, 0.1, 0.05], [0.95, 0.19, 0.1, 0.05], [0.77, 0, 0.1, 0.05], [0.6, 0.15, 0.85, 0.3]] }] },
-  { id: 'cockpit', palabra: 'COCKPIT', fotos: [{ src: 'cockpit', w: 6, y: 0.4, z: 0.8, pies: [[0.5, 0.05, 0.62, 0.12], [0.55, 0.07, 0.8, 0.32]] }] },
-  { id: 'g29', palabra: 'G29', fotos: [{ src: 'g29-volante', w: 4.2, x: 0.9, y: MESA, z: -0.8, pies: [[0.62, 0.05, 0.8, 0.3]] }, { src: 'g29-pedales', w: 4, x: -1.9, y: 0.37, z: 2.6, pies: BASE }] },
-  { id: 'r3', palabra: 'MOZA R3', fotos: [{ src: 'r3', w: 4.4, x: 1.1, y: MESA - 1.86, z: 1.5 }, { src: 'r3-pedales', w: 3.7, x: -2.5, y: 0.37, z: 2.5, pies: BASE }] },
-  { id: 'r5', palabra: 'MOZA R5', fotos: [{ src: 'r5', w: 4.9, y: 1.62, z: -0.2, pies: [[0.56, 0.05, 0.85, 0.35]] }] },
-  { id: 'r9', palabra: 'MOZA R9', fotos: kit('r9-base', 4) },
-  { id: 'r12', palabra: 'MOZA R12', fotos: kit('r12-base', 4.4) },
+  { id: 'tripode', palabra: 'TRÍPODE', fotos: [{ src: 'tripode', w: 6.27, y: PISO, z: 1.4 }] },
+  { id: 'cockpit', palabra: 'COCKPIT', fotos: [{ src: 'cockpit', w: 6.47, y: PISO, z: 1.4 }] },
+  { id: 'g29', palabra: 'G29', fotos: [{ src: 'g29-volante', w: 4.65, x: 0.9, y: MESA + 0.01, z: -0.3 }, { src: 'g29-pedales', w: 4.63, x: -1.9, y: PISO, z: 3 }] },
+  { id: 'r3', palabra: 'MOZA R3', fotos: [{ src: 'r3', w: 4.4, x: 1.1, y: MESA - 1.86, z: 1.5 }, { src: 'r3-pedales', w: 4.15, x: -2.5, y: PISO, z: 2.9 }] },
+  { id: 'r5', palabra: 'MOZA R5', fotos: [{ src: 'r5', w: 5.38, y: 1.62, z: 0.6 }] },
+  { id: 'r9', palabra: 'MOZA R9', fotos: kit('r9-base', 4.43) },
+  { id: 'r12', palabra: 'MOZA R12', fotos: kit('r12-base', 4.88) },
 ].map((p, i) => {
   const sim = i > 6; const j = i - 7;
   return { ...p, sim, u: sim ? PRIMERA_SIM + j : PRIMERA_RC + i, x: sim ? REPISA.xSim : -60 + 20 * i, z: sim ? 40 - 14 * j : REPISA.zRC, giro: sim ? Math.PI / 2 : 0 };

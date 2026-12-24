@@ -277,7 +277,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .guia .fichas li { margin: 0; }
 .fichas a { display: grid; grid-template-rows: 170px auto 1fr auto; gap: 4px; height: 100%; padding: 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); text-decoration: none; transition: background-color .16s; }
 .fichas a:hover { background: var(--amarillo); }
-.fichas img { width: 100%; height: 160px; object-fit: contain; }
+.fichas img { width: 100%; height: 160px; object-fit: contain; object-position: bottom; }
 .fichas strong, .fichas b { font: 800 1.5rem/1.05 var(--display); font-stretch: 66%; }
 .fichas b { margin-top: 8px; }
 .foto { width: 100%; margin-block: 22px 0; border: 3px solid var(--tinta); border-radius: 10px; }
