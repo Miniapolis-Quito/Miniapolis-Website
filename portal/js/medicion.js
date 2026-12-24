@@ -145,7 +145,7 @@ function setup() {
   if (status) status.textContent = validId ? 'La medición de visitas es opcional y requiere tu aceptación.' : 'La medición de visitas está actualmente desactivada en esta web.';
   banner = el('section', { class: 'consentimiento', 'aria-label': 'Preferencias de cookies' },
     el('h2', {}, '¿Contamos tu visita?'),
-    el('p', {}, 'Google Analytics solo se carga si aceptas. Puedes cambiarlo al pie. ', el('a', { href: './privacidad.html' }, 'Privacidad y cookies')),
+    el('p', {}, 'Google Analytics solo se carga si aceptas. Puedes cambiarlo al pie. ', el('a', { href: './privacidad' }, 'Privacidad y cookies')),
     el('div', { class: 'consentimiento__acciones' },
       el('button', { class: 'boton boton--linea', type: 'button', onClick: () => choose('rejected') }, 'Rechazar'),
       el('button', { class: 'boton boton--linea', type: 'button', onClick: () => choose('accepted') }, 'Aceptar')));
@@ -165,7 +165,7 @@ function setup() {
   const existing = document.querySelector('[data-cookie-preferences]');
   if (!existing) {
     const footer = document.querySelector('footer .sitio-pie__base') || document.querySelector('footer');
-    footer?.append(el('a', { href: './privacidad.html' }, 'Privacidad y cookies'), el('button', { type: 'button', class: 'boton boton--linea boton--chico', 'data-cookie-preferences': '', onClick: preferences }, 'Preferencias de cookies'));
+    footer?.append(el('a', { href: './privacidad' }, 'Privacidad y cookies'), el('button', { type: 'button', class: 'boton boton--linea boton--chico', 'data-cookie-preferences': '', onClick: preferences }, 'Preferencias de cookies'));
   }
   // Sin JavaScript el botón no haría nada (ni se mide nada): solo aparece cuando ya funciona.
   if (existing) existing.hidden = false;

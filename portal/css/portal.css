@@ -277,6 +277,60 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .texto p { margin-bottom: 14px; }
 .texto .boton { margin-block: 0 8px; }
 
+/* ---------- Guías y preguntas ---------- */
+.guia { max-width: 920px; }
+.guia h1 { font-size: clamp(2.7rem, 7vw, 5.2rem); }
+.guia p, .guia ul:not([class]), .guia ol { max-width: 66ch; }
+.guia ul:not([class]), .guia > ol { margin: 0 0 14px; padding-left: 1.3em; list-style: disc; }
+.guia > ol { list-style: decimal; }
+.guia li + li { margin-top: 6px; }
+.guia .entrada { font-size: 1.25rem; }
+.migas ol { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.migas li + li { margin: 0; }
+.migas li + li::before { margin-right: 10px; content: '/'; }
+.migas a { display: inline-block; padding-block: 10px; }
+.migas li { padding-block: 10px; }
+.migas li:has(a) { padding-block: 0; }
+.tabla { margin-block: 18px; overflow-x: auto; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); }
+.tabla table { width: 100%; border-collapse: collapse; }
+.tabla caption { padding: 14px 16px 10px; font-weight: 700; text-align: left; }
+.tabla :is(th, td) { padding: 11px 16px 9px; border-top: 2px solid var(--tinta); line-height: 1.35; text-align: left; vertical-align: top; }
+.tabla thead th { background: var(--amarillo); }
+@media (max-width: 640px) {
+  .tabla thead { display: none; }
+  .tabla :is(table, tbody, tr, caption) { display: block; }
+  .tabla tr { padding-block: 10px 8px; border-top: 2px solid var(--tinta); }
+  .tabla :is(th, td) { display: grid; grid-template-columns: 7.2em 1fr; gap: 10px; padding-block: 4px 2px; border: 0; }
+  .tabla th { display: block; font-size: 1.1rem; }
+  .tabla td::before { content: attr(data-c); font-weight: 600; }
+}
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; margin-block: 18px; }
+.guia .fichas li { margin: 0; }
+.fichas a { display: grid; grid-template-rows: 170px auto 1fr auto; gap: 4px; height: 100%; padding: 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); text-decoration: none; transition: background-color .16s; }
+.fichas a:hover { background: var(--amarillo); }
+.fichas img { width: 100%; height: 160px; object-fit: contain; }
+.fichas strong, .fichas b { font: 800 1.5rem/1.05 var(--display); font-stretch: 66%; }
+.fichas b { margin-top: 8px; }
+.foto { width: 100%; margin-block: 22px 0; border: 3px solid var(--tinta); border-radius: 10px; }
+.indice li { margin: 0; border-top: 2px solid var(--tinta); }
+.indice li:last-child { border-bottom: 2px solid var(--tinta); }
+.guia .indice li + li { margin: 0; }
+.indice a { display: block; padding: 11px 0 9px; font-weight: 600; text-decoration: none; }
+.indice a:hover { text-decoration: underline; }
+.preguntas { border-bottom: 3px solid var(--tinta); }
+.preguntas details { border-top: 3px solid var(--tinta); }
+.preguntas summary { position: relative; padding: 17px 44px 13px 0; font: 800 1.45rem/1.1 var(--display); font-stretch: 68%; cursor: pointer; list-style: none; }
+.preguntas summary::-webkit-details-marker { display: none; }
+.preguntas summary::after { position: absolute; top: 13px; right: 8px; content: '+'; font-size: 1.8rem; line-height: 1; }
+.preguntas [open] summary::after { content: '–'; }
+.preguntas p { max-width: 62ch; margin: 0; padding-bottom: 18px; }
+.guia .acciones { display: flex; flex-wrap: wrap; gap: 8px; max-width: none; margin-top: 34px; }
+.dudas { position: relative; z-index: 2; padding-block: clamp(72px, 10vw, 150px); background: var(--cielo); }
+.dudas__reja { display: grid; gap: 10px 70px; }
+.dudas .indice { max-width: 420px; }
+@media (min-width: 900px) { .dudas__reja { grid-template-columns: 1fr 1.35fr; align-items: start; } .dudas .encabezado { margin: 0; } }
+.pie .pie__guias { gap: 0 22px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px solid rgb(255 255 255 / .28); }
+
 /* ---------- Conducir ---------- */
 .jugando { overflow: hidden; }
 .conducir { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--cielo); color: var(--tinta); overflow: hidden; -webkit-user-select: none; user-select: none; }

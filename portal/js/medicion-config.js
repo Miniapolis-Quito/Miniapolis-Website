@@ -31,7 +31,35 @@ export const measurement = Object.freeze({
   "pages": [
     {
       "path": "/",
-      "title": "Avenida a Escala | Radio control y simuladores en Quito"
+      "title": "Radio control y simuladores de carreras en Quito | Avenida a Escala"
+    },
+    {
+      "path": "/hobbies-quito",
+      "title": "Hobbies en Quito para adultos y familias | Avenida a Escala"
+    },
+    {
+      "path": "/radio-control-o-simulador",
+      "title": "¿Radio control o simulador? Cuál elegir | Avenida a Escala"
+    },
+    {
+      "path": "/precios",
+      "title": "Precios: carros RC y simuladores en Ecuador | Avenida a Escala"
+    },
+    {
+      "path": "/regalos-para-amantes-de-los-autos",
+      "title": "Regalos para amantes de los autos en Ecuador | Avenida a Escala"
+    },
+    {
+      "path": "/marcas",
+      "title": "Marcas RC y de simracing en Ecuador | Avenida a Escala"
+    },
+    {
+      "path": "/guias",
+      "title": "Guías de radio control y simracing | Avenida a Escala"
+    },
+    {
+      "path": "/juego-de-autos-3d",
+      "title": "Juego de autos 3D gratis en Quito | Avenida a Escala"
     },
     {
       "path": "/privacidad",
