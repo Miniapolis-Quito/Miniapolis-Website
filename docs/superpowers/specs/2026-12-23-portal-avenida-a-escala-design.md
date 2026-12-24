@@ -54,3 +54,12 @@ tercera tienda; precios y datos son los publicados por cada una.
   aparece un aviso con «Volver a la avenida» (tecla R).
 - **Cámara.** Se acerca y sube cuando hay un edificio detrás (`hueco`).
 - **Choques.** Troncos, autos parados y la senda también cuentan.
+
+## Buscadores
+
+El portal no repite los temas que ya tienen página en racinghobbies.net o
+simracingec.com (crawlers, baterías, volante para PS5…): competiría con ellas.
+Sus guías cubren lo que une a las dos tiendas: hobbies en Quito, radio control o
+simulador, precios, regalos, marcas, el juego 3D y un índice de guías que enlaza
+a ambas. Precios y agotados salen del catálogo de cada tienda; al cambiarlos hay
+que actualizar estas páginas, `test.js`, `sitemap.xml` y la fecha de revisión.

@@ -5,12 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PRODUCTOS, preguntas, recomendar, formatoPrecio } from '../portal/js/test.js';
+import { measurement } from '../portal/js/medicion-config.js';
 import { calificar, salida, avanzar, volver, hueco, banderines, brujula, formatoTiempo } from '../portal/js/conducir.js';
 import { MUESTRAS, enRuta, tramo, GUION, altura, relieve, cercania, ANCHO, TABLERO, TIENDA_RH, TIENDA_SR } from '../portal/js/avenida.js';
 import { ciudad, enRocas, OBSTACULOS, RUEDA } from '../portal/js/maqueta-malla.js';
 
 const leer = (f) => fs.readFileSync(f, 'utf8');
-const paginas = ['index.html', 'privacidad.html', '404.html'];
+const guias = ['hobbies-quito', 'radio-control-o-simulador', 'precios', 'regalos-para-amantes-de-los-autos', 'marcas', 'guias', 'juego-de-autos-3d'];
+const paginas = ['index.html', 'privacidad.html', '404.html', ...guias.map((g) => `${g}.html`)];
 
 test('el portal ofrece las dos tiendas en la primera pantalla', () => {
   const portada = leer('portal/index.html').split('class="portada"')[1].split('</section>')[0];
@@ -33,13 +35,15 @@ test('cada recurso local, ancla e identificador del portal existe', () => {
   for (const pagina of paginas) {
     const html = leer(`portal/${pagina}`);
     for (const [, ruta] of html.matchAll(/(?:src|href)="\.\/([^"#?]+)/g)) {
-      assert.ok(fs.existsSync(`portal/${ruta}`), `${pagina}: falta ${ruta}`);
+      assert.ok(fs.existsSync(`portal/${ruta}`) || fs.existsSync(`portal/${ruta}.html`), `${pagina}: falta ${ruta}`);
     }
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${pagina}: identificadores repetidos`);
     for (const [, ancla] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(ancla), `${pagina}: ancla #${ancla}`);
     assert.match(html, /<title>[^<]*Avenida a Escala/, `${pagina}: falta el nombre del sitio`);
     assert.doesNotMatch(html, /Saira|Sora/, `${pagina}: tipografía de la identidad anterior`);
+    const portada = leer('portal/index.html');
+    for (const [, ancla] of html.matchAll(/href="\.\/#([^"]+)"/g)) assert.ok(portada.includes(` id="${ancla}"`), `${pagina}: la portada no tiene #${ancla}`);
     for (const [, id] of html.matchAll(/aria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(id), `${pagina}: ${id}`);
     assert.doesNotMatch(html, /\sstyle="/, `${pagina}: la CSP no admite estilos en línea`);
     assert.doesNotMatch(html, /\son[a-z]+="/, `${pagina}: la CSP no admite manejadores en línea`);
@@ -47,6 +51,43 @@ test('cada recurso local, ancla e identificador del portal existe', () => {
   }
   for (const [, url] of leer('portal/css/portal.css').matchAll(/url\('(\.\.\/[^']+)'\)/g)) {
     assert.ok(fs.existsSync(path.join('portal/css', url)), url);
+  }
+});
+
+test('cada página pública tiene su propia ficha para buscadores y nadie queda huérfano', () => {
+  const texto = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+  const mapa = leer('portal/sitemap.xml'); const vistos = new Set();
+  const publicas = ['', ...guias, 'privacidad'];
+  assert.deepEqual([...mapa.matchAll(/<loc>([^<]+)</g)].map((m) => m[1]), publicas.map((p) => `https://racinghobbiesec.com/${p}`));
+  for (const [, foto] of mapa.matchAll(/<image:loc>https:\/\/racinghobbiesec\.com\/([^<]+)</g)) assert.ok(fs.existsSync(`portal/${foto}`), foto);
+  assert.deepEqual(measurement.pages.map((p) => p.path.slice(1)), publicas);
+  for (const p of publicas) {
+    const html = leer(`portal/${p || 'index'}.html`);
+    const titulo = html.match(/<title>([^<]+)/)[1]; const descripcion = html.match(/name="description" content="([^"]+)/)[1];
+    for (const v of [titulo, descripcion]) { assert.ok(!vistos.has(v), `${p}: repetido «${v}»`); vistos.add(v); }
+    assert.ok(titulo.length <= 70, `${p}: título de ${titulo.length}`);
+    assert.ok(descripcion.length <= 160, `${p}: descripción de ${descripcion.length}`);
+    assert.equal(measurement.pages.find((m) => m.path === `/${p}`).title, titulo);
+    assert.ok(html.includes(`rel="canonical" href="https://racinghobbiesec.com/${p}"`), p);
+    assert.equal(html.match(/<h1[\s>]/g).length, 1, p);
+    for (const img of html.match(/<img [^>]+>/g) || []) assert.match(img, / alt="/, `${p}: ${img}`);
+    if (p === 'privacidad') continue;
+    const { '@graph': grafo } = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
+    const preguntas = grafo.find((n) => n['@type'] === 'FAQPage').mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+    const visibles = [...html.matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map((m) => [texto(m[1]), texto(m[2])]);
+    assert.deepEqual(preguntas, visibles, `${p}: las preguntas marcadas son las que se ven`);
+  }
+  const portada = leer('portal/index.html');
+  for (const g of guias) assert.ok(portada.includes(`href="./${g}"`) && leer('portal/llms.txt').includes(`/${g})`), `${g}: sin enlace`);
+});
+
+test('un producto cuesta lo mismo en todo el portal y no se recomienda lo agotado', () => {
+  const precios = { 'Logitech G29': 375, 'MOZA R3 Bundle': 580, 'Soporte trípode': 185, 'Cockpit con silla': 350, 'Kit MOZA R9': 1640, 'Kit MOZA R12': 1820, 'Base MOZA R5': 675 };
+  for (const p of paginas) {
+    const html = leer(`portal/${p}`);
+    for (const [, nombre, precio] of html.matchAll(/<strong>([^<]+)<\/strong><span[^>]*>[^<]*<\/span><b>([^<]+)<\/b>/g)) if (precios[nombre]) assert.equal(precio, formatoPrecio(precios[nombre]), `${p}: ${nombre}`);
+    for (const [, nombre, resto] of html.matchAll(/<tr><th scope="row"><a [^>]+>([^<]+)<\/a><\/th>(.*?)<\/tr>/g)) assert.ok(resto.includes(`>${formatoPrecio(precios[nombre])}</td>`), `${p}: ${nombre}`);
+    assert.doesNotMatch(html, /Blade 150 FX|K5 Blazer|LC80|190E|Impreza|Ranger V2/, `${p}: modelo agotado`);
   }
 });
 
