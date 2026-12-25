@@ -51,7 +51,7 @@ test('cada recurso local, ancla e identificador del portal existe', () => {
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${pagina}: identificadores repetidos`);
     for (const [, ancla] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(ancla), `${pagina}: ancla #${ancla}`);
-    assert.match(html, /<title>[^<]*Avenida a Escala/, `${pagina}: falta el nombre del sitio`);
+    assert.match(html, /<title>[^<]*Racing Hobbies X SimRacing Ecuador/, `${pagina}: falta el nombre del sitio`);
     assert.doesNotMatch(html, /Saira|Sora/, `${pagina}: tipografía de la identidad anterior`);
     const portada = leer('portal/index.html');
     for (const [, ancla] of html.matchAll(/href="\.\/#([^"]+)"/g)) assert.ok(portada.includes(` id="${ancla}"`), `${pagina}: la portada no tiene #${ancla}`);
@@ -143,7 +143,7 @@ test('todos los datos para buscadores hablan de Racing Hobbies y Sim Racing Ecua
   const grafo = (p) => JSON.parse(leer(`portal/${p}.html`).match(/ld\+json">(.*?)<\/script>/)[1])['@graph'];
   const portada = grafo('index');
   const sitio = portada.find((n) => n['@type'] === 'WebSite');
-  assert.equal(sitio.name, 'Avenida a Escala');
+  assert.equal(sitio.name, 'Racing Hobbies X SimRacing Ecuador');
   assert.deepEqual(sitio.alternateName, ['Racing Hobbies y Sim Racing Ecuador', 'racinghobbiesec.com'], 'el dominio va al final');
   for (const p of ['index', ...guias]) {
     const nodos = grafo(p); const pagina = nodos.find((n) => ['WebPage', 'CollectionPage'].includes(n['@type']));
