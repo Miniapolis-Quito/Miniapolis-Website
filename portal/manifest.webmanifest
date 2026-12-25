@@ -1,7 +1,7 @@
 {
   "name": "Racing Hobbies X SimRacing Ecuador",
   "short_name": "RH X SimRacing",
-  "description": "Portal de Racing Hobbies y Sim Racing Ecuador, dos tiendas que comparten local en Quito.",
+  "description": "Racing Hobbies X SimRacing Ecuador, el portal de Racing Hobbies y Sim Racing Ecuador en Quito.",
   "start_url": "./",
   "scope": "./",
   "display": "browser",
