@@ -24,7 +24,7 @@ test('el portal ofrece las dos tiendas en la primera pantalla', () => {
 test('las dos tiendas comparten local: una sola dirección y un solo punto en el mapa', () => {
   const html = leer('portal/index.html');
   const direcciones = [...html.matchAll(/"streetAddress":"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(direcciones, Array(2).fill('Av. Eloy Alfaro N40-413 y Granados'));
+  assert.deepEqual(direcciones, Array(3).fill('Av. Eloy Alfaro N40-413 y Granados'), 'las dos tiendas y la marca que las reúne');
   const visibles = [...html.matchAll(/<dt>Dirección<\/dt><dd>([^<]+)</g)].map((m) => m[1]);
   const mapas = [...html.matchAll(/href="(https:\/\/maps[^"]+)"/g)].map((m) => m[1]);
   for (const lista of [visibles, mapas]) assert.equal(lista.length, 1, 'la dirección se dice una vez, debajo de las dos tiendas');
@@ -36,7 +36,7 @@ test('las dos tiendas comparten local: una sola dirección y un solo punto en el
 test('las dos tiendas publican los mismos teléfonos, sin variantes', () => {
   const html = leer('portal/index.html');
   assert.equal(html.match(/<a href="tel:\+59323341561">02 334 1561<\/a>/g).length, 2);
-  assert.equal(html.match(/"telephone":\["\+593989019836","\+59323341561"\]/g).length, 2);
+  assert.equal(html.match(/"telephone":\["\+593989019836","\+59323341561"\]/g).length, 3);
   for (const p of paginas) {
     for (const [, tel] of leer(`portal/${p}`).matchAll(/href="tel:([^"]+)"/g)) assert.ok(['+593989019836', '+59323341561'].includes(tel), `${p}: ${tel}`);
   }
@@ -144,11 +144,16 @@ test('todos los datos para buscadores hablan de Racing Hobbies y Sim Racing Ecua
   const portada = grafo('index');
   const sitio = portada.find((n) => n['@type'] === 'WebSite');
   assert.equal(sitio.name, 'Racing Hobbies X SimRacing Ecuador');
-  assert.deepEqual(sitio.alternateName, ['Racing Hobbies y Sim Racing Ecuador', 'racinghobbiesec.com'], 'el dominio va al final');
+  assert.deepEqual(sitio.alternateName, ['Racing Hobbies y Sim Racing Ecuador', 'RH X SimRacing', 'racinghobbiesec.com'], 'el dominio va al final');
+  const marca = portada.find((n) => n['@id'] === 'https://racinghobbiesec.com/#organizacion');
+  assert.equal(marca.name, sitio.name);
+  assert.ok(fs.existsSync(`portal/${new URL(marca.logo.url).pathname.slice(1)}`), 'el logo para Google existe');
+  assert.equal(marca.logo.width, marca.logo.height, 'el logo para Google es cuadrado');
   for (const p of ['index', ...guias]) {
     const nodos = grafo(p); const pagina = nodos.find((n) => ['WebPage', 'CollectionPage'].includes(n['@type']));
     const html = leer(`portal/${p}.html`); const descripcion = html.match(/name="description" content="([^"]+)/)[1];
     assert.deepEqual(pagina.about.map((n) => n['@id']), ids, p);
+    assert.equal(pagina.publisher['@id'], 'https://racinghobbiesec.com/#organizacion', p);
     assert.equal(pagina.name, html.match(/<title>([^<]+)/)[1], p);
     assert.equal(pagina.description, descripcion, p);
     assert.ok(html.includes(`property="og:description" content="${descripcion}"`), p);
