@@ -141,7 +141,7 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       x.fillStyle = '#14263d'; x.fillRect(0, 512, 1024, 256); x.strokeStyle = '#fff'; x.lineWidth = 10; x.strokeRect(18, 530, 988, 220);
       texto('Av. Eloy Alfaro', 512, 648, 142, '#fff', 900);
       x.fillStyle = '#ffbf1f'; x.fillRect(0, 768, 2048, 256);
-      texto('Avenida a Escala · Quito', 1024, 902, 150, '#14263d', 1900);
+      texto('Racing Hobbies X SimRacing Ecuador', 1024, 902, 150, '#14263d', 1900);
       for (const [k, n] of [[0, 'N40-413'], [1, 'N40-413']]) { x.fillStyle = '#fff'; x.fillRect(k * 512, 1024, 512, 256); x.strokeStyle = '#14263d'; x.lineWidth = 14; x.strokeRect(k * 512 + 14, 1038, 484, 228); texto(n, k * 512 + 256, 1160, 150, '#14263d', 420); }
       gl.bindTexture(gl.TEXTURE_2D, atlas); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);

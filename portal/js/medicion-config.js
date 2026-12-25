@@ -31,39 +31,39 @@ export const measurement = Object.freeze({
   "pages": [
     {
       "path": "/",
-      "title": "Racing Hobbies y Sim Racing Ecuador en Quito | Avenida a Escala"
+      "title": "Racing Hobbies X SimRacing Ecuador | RC y simuladores en Quito"
     },
     {
       "path": "/hobbies-quito",
-      "title": "Hobbies en Quito para adultos y familias | Avenida a Escala"
+      "title": "Hobbies en Quito para adultos | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/radio-control-o-simulador",
-      "title": "¿Radio control o simulador? Cuál elegir | Avenida a Escala"
+      "title": "¿Radio control o simulador? | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/precios",
-      "title": "Precios: carros RC y simuladores en Ecuador | Avenida a Escala"
+      "title": "Precios: carros RC y simuladores | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/regalos-para-amantes-de-los-autos",
-      "title": "Regalos para amantes de los autos en Ecuador | Avenida a Escala"
+      "title": "Regalos para amantes de los autos | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/marcas",
-      "title": "Marcas RC y de simracing en Ecuador | Avenida a Escala"
+      "title": "Marcas RC y simracing en Ecuador | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/guias",
-      "title": "Guías de radio control y simracing | Avenida a Escala"
+      "title": "Guías de RC y simracing | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/juego-de-autos-3d",
-      "title": "Juego de autos 3D gratis en Quito | Avenida a Escala"
+      "title": "Juego de autos 3D gratis en Quito | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/privacidad",
-      "title": "Privacidad y cookies | Avenida a Escala"
+      "title": "Privacidad y cookies | Racing Hobbies X SimRacing Ecuador"
     }
   ]
 });
