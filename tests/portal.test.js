@@ -252,6 +252,21 @@ test('las fotos ligeras existen, guardan la proporción y ninguna sobra', () => 
   for (const f of fs.readdirSync('portal/img/min')) assert.ok(usadas.has(f), `img/min/${f} no se usa`);
 });
 
+test('el avión del final lleva de una guía a la siguiente y la vuelta pasa por todas', () => {
+  const vistas = [];
+  let g = 'hobbies-quito';
+  while (!vistas.includes(g)) {
+    vistas.push(g);
+    const cierre = leer(`portal/${g}.html`).match(/class="vuelo__letrero" href="\.\/([\w-]+)"/);
+    assert.ok(cierre, `${g} no dice cómo seguir`);
+    g = cierre[1];
+  }
+  assert.equal(g, 'hobbies-quito');
+  assert.deepEqual([...vistas].sort(), [...guias].sort());
+  const css = leer('portal/css/portal.css');
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ transition: none !important; animation: none !important/);
+});
+
 test('un producto cuesta lo mismo en todo el portal y no se recomienda lo agotado', () => {
   const precios = { 'Logitech G29': 375, 'MOZA R3 Bundle': 580, 'Soporte trípode': 185, 'Cockpit con silla': 350, 'Kit MOZA R9': 1640, 'Kit MOZA R12': 1820, 'Base MOZA R5': 675 };
   for (const p of paginas) {
