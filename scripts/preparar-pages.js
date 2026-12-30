@@ -66,6 +66,6 @@ for (const file of fs.readdirSync(SITE_DIR).filter((f) => f.endsWith('.html'))) 
 }
 for (const file of fs.readdirSync(path.join(SITE_DIR, 'js'))) {
   const filePath = path.join(SITE_DIR, 'js', file);
-  fs.writeFileSync(filePath, fs.readFileSync(filePath, 'utf8').replace(/(from '\.\/[\w-]+\.js)'/g, `$1?v=${version}'`));
+  fs.writeFileSync(filePath, fs.readFileSync(filePath, 'utf8').replace(/((?:from|import) '\.\/[\w-]+\.js)'/g, `$1?v=${version}'`));
 }
 console.log(`✓ Portal listo en _site/ (versión ${version})`);

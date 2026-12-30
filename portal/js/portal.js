@@ -59,7 +59,7 @@ function recorrido() {
   const plano = $('.plano');
   $('path', plano).setAttribute('d', `M${MUESTRAS.filter((_, i) => i % 6 === 0).map((m) => `${m[0].toFixed(1)} ${m[2].toFixed(1)}`).join('L')}Z`);
   const punto = $('.plano__auto', plano);
-  const titulo = $('.cierre h2', ruta);
+  const titulos = $$('.cierre h2', ruta);
 
   // Lo que sale por arriba se desvanece antes de chocar con la cabecera.
   const salientes = $$('.portada h1, .portada__pie, .letrero, .cierre h2, .cierre__pie', ruta);
@@ -80,7 +80,9 @@ function recorrido() {
     sucio = false;
     ritmo.medir(pasado);
     for (const el of salientes) el.classList.toggle('sale', el.getBoundingClientRect().top < 44);
-    titulo.classList.toggle('espera', actual.u < 7.72);
+    // Un título de cierre solo se lee sobre el cielo: aparece cuando ya pasó los edificios.
+    const cielo = Math.max(innerHeight * 0.24, 130);
+    for (const h of titulos) h.classList.toggle('espera', h.getBoundingClientRect().top > cielo);
     const ancho = innerWidth >= 900 || (innerHeight <= 520 && innerWidth > innerHeight);
     const r = maqueta.pintar({ u: actual.u, t: ahora / 1000, dx: ancho ? actual.lado * 0.3 : 0, dy: ancho ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
     if (!r) return;
