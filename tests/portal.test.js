@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PRODUCTOS, preguntas, recomendar, formatoPrecio } from '../portal/js/test.js';
 import { measurement } from '../portal/js/medicion-config.js';
+import { generarMapa } from '../scripts/generar-mapa-portal.js';
 import { calificar, salida, avanzar, volver, hueco, banderines, brujula, formatoTiempo } from '../portal/js/conducir.js';
 import { MUESTRAS, enRuta, tramo, GUION, altura, relieve, cercania, ANCHO, TABLERO, TIENDA_RH, TIENDA_SR } from '../portal/js/avenida.js';
 import { PIEZAS, GUION_REPISA } from '../portal/js/vitrina.js';
@@ -127,6 +128,36 @@ test('cada página pública tiene su propia ficha para buscadores y nadie queda 
   }
   const portada = leer('portal/index.html');
   for (const g of guias) assert.ok(portada.includes(`href="./${g}"`) && leer('portal/llms.txt').includes(`/${g})`), `${g}: sin enlace`);
+});
+
+test('el mapa incluye las fotos de cada página y del test, sin duplicarlas dentro de la misma URL', () => {
+  const mapa = leer('portal/sitemap.xml');
+  assert.equal(mapa, generarMapa(), 'ejecuta npm run seo:generate al cambiar páginas o fotos');
+  for (const [, url, contenido] of mapa.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)) {
+    const fotos = [...contenido.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) => m[1]);
+    assert.equal(fotos.length, new Set(fotos).size, url);
+    const ruta = new URL(url).pathname;
+    const html = leer(`portal/${ruta === '/' ? 'index' : ruta.slice(1)}.html`);
+    for (const [, src] of html.matchAll(/<img [^>]*src="([^"]+)"[^>]*alt="[^"]+"/g)) {
+      assert.ok(fotos.includes(new URL(src, url).href), `${ruta} sin ${src}`);
+    }
+    if (ruta === '/') {
+      for (const { foto } of Object.values(PRODUCTOS)) assert.ok(fotos.includes(new URL(foto, url).href), foto);
+    }
+    assert.ok(fotos.every((foto) => !foto.includes('favicon')), url);
+  }
+});
+
+test('los enlaces de las guías llevan a secciones existentes y la pista antigua redirige con o sin barra', () => {
+  for (const p of paginas) {
+    for (const [, destino, id] of leer(`portal/${p}`).matchAll(/href="\.\/([\w-]+)#([\w-]+)"/g)) {
+      assert.ok(leer(`portal/${destino}.html`).includes(`id="${id}"`), `${p}: ${destino}#${id}`);
+    }
+  }
+  const reglas = leer('portal/_redirects').split('\n');
+  for (const ruta of ['app', 'admin', 'scan', 'cartera', 'posiciones', 'recordatorios', 'restablecer', 'escanear']) {
+    for (const sufijo of ['', '/', '.html']) assert.ok(reglas.includes(`/${ruta}${sufijo} / 301`), ruta + sufijo);
+  }
 });
 
 test('cada página de guía aporta lo suyo: ni tarjetas, ni preguntas, ni titulares repetidos', () => {

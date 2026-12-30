@@ -39,7 +39,7 @@ export const measurement = Object.freeze({
     },
     {
       "path": "/radio-control-o-simulador",
-      "title": "¿Radio control o simulador? | Racing Hobbies X SimRacing Ecuador"
+      "title": "¿Carro RC o simulador en Ecuador? | Racing Hobbies X SimRacing Ecuador"
     },
     {
       "path": "/precios",

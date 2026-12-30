@@ -26,6 +26,14 @@ publica solo en Cloudflare Pages y en la rama `gh-pages`.
 | Direcciones antiguas que redirigen a la portada | `portal/_redirects` |
 | Pruebas | `tests/portal.test.js` |
 
+### Publicación y Search Console
+
+1. Al cambiar una página, mantén alineados su título, su URL canónica, el JSON-LD y la entrada en `portal/js/medicion-config.js`. Actualiza `dateModified` cuando cambie contenido relevante.
+2. Ejecuta `npm run seo:generate` para reconstruir `portal/sitemap.xml` con las páginas, sus imágenes y las fotos del selector de productos. Incluye el mapa en el cambio. El despliegue aplica las mismas rutas de imágenes al mapa y al HTML.
+3. Ejecuta `npm test` y `npm run build:pages`. Después de publicar, `npm run seo:audit` comprueba el dominio en producción, las redirecciones, las páginas canónicas, el mapa y las instrucciones de rastreo. Con `npm run seo:audit -- output/seo.json` puedes guardar el informe en un directorio existente.
+
+El informe comprueba lo que sirve la web. Para saber si Google ha indexado una página concreta, usa la inspección de URL de la propiedad `https://racinghobbiesec.com/` en Search Console.
+
 ---
 
 # Sistema de entradas (no publicado)
