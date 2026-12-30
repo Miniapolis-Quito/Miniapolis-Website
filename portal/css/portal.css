@@ -290,6 +290,11 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .arranque__texto { padding-bottom: 168px; }
   .arranque__fotos { min-height: 440px; }
 }
+/* 404: la calle se corta y el carro frena en el filo. */
+.arranque--fin { background: linear-gradient(var(--blanco) 8px, var(--acera) 0) right bottom / var(--calle, 90%) 120px no-repeat, var(--cielo); }
+.arranque--fin .arranque__fotos { justify-content: flex-start; padding-left: 8%; }
+.arranque--fin .arranque__fotos img { width: 72%; }
+@media (min-width: 900px) { .arranque--fin { --calle: 51%; min-height: calc(100vh - 150px); align-content: end; } }
 .arranque--mapa { padding-bottom: clamp(40px, 6vw, 80px); background: none; }
 .arranque--mapa .arranque__texto { padding-bottom: 0; }
 .arranque--mapa .arranque__fotos { min-height: 0; padding: 0; }
@@ -420,15 +425,15 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 /* Los carros llegan rodando y frenan; lo que vuela se sostiene en el aire. */
 .arranque .rueda { animation: llegar 1.5s cubic-bezier(.12, .72, .22, 1) backwards; }
 .arranque .delante.rueda { animation-duration: 1.9s; }
-.arranque .vuela { animation: sostener 3.4s ease-in-out infinite alternate; }
+.arranque .vuela, .box__vitrina .vuela { animation: sostener 3.4s ease-in-out infinite alternate; }
 .vuelo__cielo { animation: sostener 2.8s ease-in-out infinite alternate; }
 @keyframes llegar { from { transform: translateX(100vw); } 72% { transform: none; } 82% { transform: rotate(-1.1deg); } to { transform: none; } }
 @keyframes sostener { from { translate: 0 -7px; rotate: -.7deg; } to { translate: 0 7px; rotate: .7deg; } }
 @supports (animation-timeline: view()) {
   .vuelo__cielo { animation: cruzar linear both, sostener 2.8s ease-in-out infinite alternate; animation-timeline: --vuelo, auto; animation-range: entry 0% entry 100%, normal; }
   .vuelo { view-timeline: --vuelo; }
-  @media (max-width: 619px) { .fichas { --viene: 9%; } }
-  .fichas img, .bolsillos img, .suma img, .relato__foto img { animation: estacionar linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
+  @media (max-width: 619px) { .fichas, .puertas { --viene: 9%; } }
+  .fichas img, .bolsillos img, .suma img, .relato__foto img, .puertas img, .box__vitrina img:not(.vuela) { animation: estacionar linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
 }
 @keyframes cruzar { from { transform: translateX(100vw); } to { transform: none; } }
 @keyframes estacionar { from { transform: translateX(var(--viene, 26%)); } to { transform: none; } }
