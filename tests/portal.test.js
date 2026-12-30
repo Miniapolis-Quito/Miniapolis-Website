@@ -225,6 +225,33 @@ test('todos los datos para buscadores hablan de Racing Hobbies y Sim Racing Ecua
   for (const f of ['llms.txt', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'js/medicion-config.js']) assert.doesNotMatch(leer(`portal/${f}`), /Mini[aá]polis/i, f);
 });
 
+test('las fotos ligeras existen, guardan la proporción y ninguna sobra', () => {
+  const usadas = new Set();
+  const medida = (f) => {
+    const b = fs.readFileSync(f);
+    const tipo = b.toString('latin1', 12, 16);
+    if (tipo === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    if (tipo === 'VP8L') { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >>> 14) & 0x3fff) + 1]; }
+    return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  };
+  for (const p of paginas) {
+    for (const [img] of leer(`portal/${p}`).matchAll(/<img [^>]*srcset=[^>]*>/g)) {
+      const [, src] = img.match(/ src="\.\/([^"]+)"/);
+      const opciones = [...img.match(/srcset="([^"]+)"/)[1].matchAll(/\.\/(\S+) (\d+)w/g)];
+      assert.match(img, / sizes="/, `${p}: ${src} necesita sizes`);
+      assert.equal(opciones.at(-1)[1], src, `${p}: la foto completa cierra la lista`);
+      const [a, b] = medida(`portal/${src}`);
+      for (const [, foto, ancho] of opciones) {
+        const [w, h] = medida(`portal/${foto}`);
+        assert.equal(w, Number(ancho), `${p}: ${foto} mide ${w}`);
+        assert.ok(Math.abs(w / h - a / b) < 0.02, `${p}: ${foto} no guarda la proporción de ${src}`);
+        usadas.add(path.basename(foto));
+      }
+    }
+  }
+  for (const f of fs.readdirSync('portal/img/min')) assert.ok(usadas.has(f), `img/min/${f} no se usa`);
+});
+
 test('un producto cuesta lo mismo en todo el portal y no se recomienda lo agotado', () => {
   const precios = { 'Logitech G29': 375, 'MOZA R3 Bundle': 580, 'Soporte trípode': 185, 'Cockpit con silla': 350, 'Kit MOZA R9': 1640, 'Kit MOZA R12': 1820, 'Base MOZA R5': 675 };
   for (const p of paginas) {
