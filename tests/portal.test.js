@@ -399,6 +399,16 @@ test('la publicación versiona estilos y módulos y conserva rutas relativas', (
     assert.match(html, /css\/portal\.css\?v=[0-9a-f]{12}"/);
     assert.match(html, /js\/portal\.js\?v=[0-9a-f]{12}"/);
     assert.match(leer(path.join(tmp, '_site/js/portal.js')), /from '\.\/test\.js\?v=/);
+    // Un módulo pedido con y sin versión se descarga y se ejecuta dos veces.
+    const modulos = new Set();
+    for (const f of fs.readdirSync(path.join(tmp, '_site/js'))) {
+      for (const [, ruta] of leer(path.join(tmp, '_site/js', f)).matchAll(/^import (?:[^']* from )?'\.\/([^']+)'/gm)) {
+        assert.match(ruta, /\.js\?v=[0-9a-f]{12}$/, `${f} importa ${ruta} sin versión`);
+        if (!f.startsWith('medicion')) modulos.add(ruta);
+      }
+    }
+    const adelantados = [...html.matchAll(/rel="modulepreload" href="\.\/js\/([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(adelantados.sort(), [...modulos].sort(), 'la portada adelanta justo los módulos que usa');
     assert.ok(fs.existsSync(path.join(tmp, '_site/_headers')));
     assert.ok(fs.existsSync(path.join(tmp, '_site/_redirects')));
   });
