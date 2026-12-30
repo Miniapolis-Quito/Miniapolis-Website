@@ -15,6 +15,14 @@
 /restablecer.html / 301
 /escanear / 301
 /escanear.html / 301
+/app/ / 301
+/admin/ / 301
+/scan/ / 301
+/cartera/ / 301
+/posiciones/ / 301
+/recordatorios/ / 301
+/restablecer/ / 301
+/escanear/ / 301
 
 # Marcadores, accesos instalados y vistas previas de la web anterior.
 /favicon.svg /icono-192.png 301
