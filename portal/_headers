@@ -17,3 +17,11 @@
   Cache-Control: public, max-age=0, must-revalidate
 /js/*
   Cache-Control: public, max-age=0, must-revalidate
+/manifest.webmanifest
+  Cache-Control: no-cache
+/favicon.ico
+  Cache-Control: no-cache
+/favicon.png
+  Cache-Control: no-cache
+/apple-touch-icon.png
+  Cache-Control: no-cache
