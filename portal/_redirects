@@ -15,3 +15,11 @@
 /restablecer.html / 301
 /escanear / 301
 /escanear.html / 301
+
+# Marcadores, accesos instalados y vistas previas de la web anterior.
+/favicon.svg /icono-192.png 301
+/images/miniapolis-icono-192.png /icono-192.png 301
+/images/miniapolis-icono-512.png /icono-512.png 301
+/images/miniapolis-logo-oficial-400.webp /img/logo-racing-hobbies-x-simracing.png 301
+/images/miniapolis-logo-oficial.webp /img/logo-racing-hobbies-x-simracing.png 301
+/images/pista/miniapolis-track-wide.webp /og.jpg 301

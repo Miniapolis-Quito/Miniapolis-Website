@@ -65,9 +65,36 @@ test('cada recurso local, ancla e identificador del portal existe', () => {
   }
 });
 
-test('todas las páginas piden la misma versión del icono', () => {
-  const versiones = new Set(paginas.flatMap((p) => [...leer(`portal/${p}`).matchAll(/(?:favicon|apple-touch-icon)\.\w+(\?v=\d+)?/g)].map((m) => m[1])));
-  assert.equal(versiones.size, 1, [...versiones].join(' '));
+const enlacesIconos = (html) => html.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g);
+
+test('todas las páginas ofrecen los mismos iconos de pestaña, de Apple y del manifiesto', () => {
+  const enlaces = enlacesIconos(leer('portal/index.html'));
+  for (const p of fs.readdirSync('portal').filter((f) => f.endsWith('.html'))) {
+    assert.deepEqual(enlacesIconos(leer(`portal/${p}`)), enlaces, p);
+  }
+  assert.ok(enlaces.includes('<link rel="manifest" href="./manifest.webmanifest">'));
+  const comprobarPng = (src, sizes) => {
+    const png = fs.readFileSync(path.join('portal', src));
+    assert.equal(png.toString('ascii', 1, 4), 'PNG', src);
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
+  };
+  const iconos = enlaces.filter((e) => e.includes('sizes='));
+  assert.deepEqual(iconos.map((e) => e.match(/sizes="(.+?)"/)[1]), ['192x192', '64x64', '32x32', '16x16', '180x180']);
+  assert.match(iconos.at(-1), /rel="apple-touch-icon"/);
+  for (const e of iconos) comprobarPng(e.match(/href="(.+?)"/)[1], e.match(/sizes="(.+?)"/)[1]);
+  const { icons } = JSON.parse(leer('portal/manifest.webmanifest'));
+  assert.deepEqual(icons.map((i) => i.sizes), ['64x64', '192x192', '512x512']);
+  for (const { src, sizes } of icons) comprobarPng(src, sizes);
+});
+
+test('los enlaces antiguos a la marca y a la foto de la pista llevan a imágenes del portal', () => {
+  const reglas = leer('portal/_redirects');
+  for (const url of ['/favicon.svg', '/images/miniapolis-icono-192.png', '/images/miniapolis-icono-512.png',
+    '/images/miniapolis-logo-oficial-400.webp', '/images/miniapolis-logo-oficial.webp', '/images/pista/miniapolis-track-wide.webp']) {
+    const regla = reglas.split('\n').find((r) => r.startsWith(`${url} `));
+    assert.match(regla, / \/[\w/-]+\.(?:png|jpg) 301$/, url);
+    assert.ok(fs.existsSync(`portal${regla.split(' ')[1]}`), regla);
+  }
 });
 
 test('cada página pública tiene su propia ficha para buscadores y nadie queda huérfano', () => {
@@ -278,23 +305,74 @@ test('el trepador sube de frente y con las cuatro ruedas en la roca', () => {
   }
 });
 
-test('la publicación versiona estilos y módulos y conserva rutas relativas', () => {
+function conPortalTemporal(fn) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-'));
   try {
     fs.cpSync('portal', path.join(tmp, 'portal'), { recursive: true });
     fs.mkdirSync(path.join(tmp, 'scripts'));
     fs.copyFileSync('scripts/preparar-pages.js', path.join(tmp, 'scripts/preparar-pages.js'));
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
-    execFileSync(process.execPath, ['scripts/preparar-pages.js'], { cwd: tmp, stdio: 'pipe' });
+    const publicar = () => execFileSync(process.execPath, ['scripts/preparar-pages.js'], { cwd: tmp, stdio: 'pipe' });
+    publicar();
+    fn(tmp, publicar);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+test('la publicación versiona estilos y módulos y conserva rutas relativas', () => {
+  conPortalTemporal((tmp) => {
     const html = leer(path.join(tmp, '_site/index.html'));
     assert.match(html, /css\/portal\.css\?v=[0-9a-f]{12}"/);
     assert.match(html, /js\/portal\.js\?v=[0-9a-f]{12}"/);
     assert.match(leer(path.join(tmp, '_site/js/portal.js')), /from '\.\/test\.js\?v=/);
     assert.ok(fs.existsSync(path.join(tmp, '_site/_headers')));
     assert.ok(fs.existsSync(path.join(tmp, '_site/_redirects')));
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+  });
+});
+
+test('los iconos publicados cambian de ruta solo al cambiar la imagen, también en el manifiesto', () => {
+  conPortalTemporal((tmp, publicar) => {
+    const sitio = (f) => path.join(tmp, '_site', f);
+    const enlaces = () => enlacesIconos(leer(sitio('index.html')));
+    const manifiesto = () => JSON.parse(leer(sitio('manifest.webmanifest'))).icons;
+    const iniciales = enlaces();
+    const iconos = manifiesto();
+    assert.match(iniciales[0], /manifest\.webmanifest\?v=[a-f0-9]{12}"/);
+    for (const p of paginas) assert.deepEqual(enlacesIconos(leer(sitio(p))), iniciales, p);
+    for (const src of [...iniciales.slice(1).map((e) => e.match(/href="(.+?)"/)[1]), ...iconos.map((i) => i.src)]) {
+      const original = src.match(/^\.\/rh-simracing-(.+)-[a-f0-9]{12}\.png$/)?.[1];
+      assert.ok(original, src);
+      assert.deepEqual(fs.readFileSync(sitio(src)), fs.readFileSync(sitio(`${original}.png`)), src);
+    }
+    assert.ok(iniciales[1].includes(iconos.find((i) => i.sizes === '192x192').src));
+    fs.appendFileSync(path.join(tmp, 'portal/css/portal.css'), '\n');
+    publicar();
+    assert.deepEqual(enlaces(), iniciales);
+    fs.appendFileSync(path.join(tmp, 'portal/icono-192.png'), 'cambio');
+    publicar();
+    assert.notEqual(enlaces()[0], iniciales[0], 'se renueva el manifiesto');
+    assert.notEqual(enlaces()[1], iniciales[1], 'se renueva el icono de 192');
+    assert.deepEqual(enlaces().slice(2), iniciales.slice(2));
+    assert.ok(enlaces()[1].includes(manifiesto().find((i) => i.sizes === '192x192').src));
+  });
+});
+
+test('las vistas previas publicadas coinciden en redes, datos estructurados y mapa de imágenes', () => {
+  conPortalTemporal((tmp) => {
+    const mapa = leer(path.join(tmp, '_site/sitemap.xml'));
+    for (const p of ['index', ...guias, 'privacidad']) {
+      const html = leer(path.join(tmp, '_site', `${p}.html`));
+      const foto = html.match(/property="og:image" content="([^"]+)"/)[1];
+      assert.match(foto, /-[a-f0-9]{12}\.jpg$/);
+      assert.ok(html.includes(`name="twitter:image" content="${foto}"`), p);
+      assert.ok(fs.existsSync(path.join(tmp, '_site', new URL(foto).pathname)), foto);
+      if (p === 'privacidad') continue;
+      assert.ok(mapa.includes(`<image:loc>${foto}</image:loc>`), p);
+      const nodos = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1])['@graph'];
+      assert.equal(nodos.find((n) => ['WebPage', 'CollectionPage'].includes(n['@type'])).image.url, foto, p);
+    }
+  });
 });
 
 test('la repisa muestra cada producto en su sitio, con foto, ficha e imagen quieta', () => {
