@@ -408,6 +408,31 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .relato__foto--sim img:first-child { width: 42%; }
 .relato__foto--sim img:last-child { width: 40%; }
 
+/* Cierre de cada guía: un avión remolca el letrero de la siguiente página. */
+.vuelo { overflow: clip; padding-block: clamp(44px, 6vw, 84px); background: var(--cielo); }
+.vuelo__cielo { display: flex; align-items: center; justify-content: center; }
+.vuelo__cielo img { flex: none; width: min(38%, 400px); }
+.vuelo__letrero { position: relative; display: grid; gap: 2px; margin-left: clamp(26px, 6vw, 84px); padding: 14px 22px 10px; border: 3px solid var(--tinta); border-radius: 6px; background: var(--amarillo); color: var(--tinta); font-weight: 700; text-decoration: none; }
+.vuelo__letrero::before { position: absolute; top: 50%; right: calc(100% + 3px); width: clamp(26px, 6vw, 84px); border-top: 2px solid var(--tinta); content: ''; }
+.vuelo__letrero strong { font: 800 clamp(1.5rem, 3.6vw, 3rem)/1 var(--display); font-stretch: 64%; text-wrap: balance; }
+.vuelo__letrero:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
+
+/* Los carros llegan rodando y frenan; lo que vuela se sostiene en el aire. */
+.arranque .rueda { animation: llegar 1.5s cubic-bezier(.12, .72, .22, 1) backwards; }
+.arranque .delante.rueda { animation-duration: 1.9s; }
+.arranque .vuela { animation: sostener 3.4s ease-in-out infinite alternate; }
+.vuelo__cielo { animation: sostener 2.8s ease-in-out infinite alternate; }
+@keyframes llegar { from { transform: translateX(100vw); } 72% { transform: none; } 82% { transform: rotate(-1.1deg); } to { transform: none; } }
+@keyframes sostener { from { translate: 0 -7px; rotate: -.7deg; } to { translate: 0 7px; rotate: .7deg; } }
+@supports (animation-timeline: view()) {
+  .vuelo__cielo { animation: cruzar linear both, sostener 2.8s ease-in-out infinite alternate; animation-timeline: --vuelo, auto; animation-range: entry 0% entry 100%, normal; }
+  .vuelo { view-timeline: --vuelo; }
+  @media (max-width: 619px) { .fichas { --viene: 9%; } }
+  .fichas img, .bolsillos img, .suma img, .relato__foto img { animation: estacionar linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
+}
+@keyframes cruzar { from { transform: translateX(100vw); } to { transform: none; } }
+@keyframes estacionar { from { transform: translateX(var(--viene, 26%)); } to { transform: none; } }
+
 /* Radio control y simulador, uno a cada lado */
 .duelo { overflow: hidden; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); }
 .duelo table { width: 100%; border-collapse: collapse; table-layout: fixed; }
