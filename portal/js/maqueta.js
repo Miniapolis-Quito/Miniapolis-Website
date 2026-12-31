@@ -83,20 +83,38 @@ export function luzDe(hora) {
   return { fondo: m('fondo'), sol: unidad(m('sol')), solCol: m('solCol'), cielo: m('cielo'), suelo: m('suelo'), noche: mezclar(a.noche, b.noche, t) };
 }
 
-export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
+// Cede el hilo entre dos piezas para que la página siga atendiendo toques y desplazamiento.
+const respiro = () => (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((ok) => { setTimeout(ok); }));
+
+/** Construye la ciudad por partes. Devuelve null si el equipo no tiene WebGL2. */
+export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const gl = lienzo.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
-  const programa = (vs, fs) => {
+  const imagen = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const logos = [imagen('./img/rh/logo.webp'), imagen('./img/sr/logo.webp')];
+
+  // Primero se encargan todos los programas y al final se preguntan: así la tarjeta los
+  // compila a la vez y sin detener la página.
+  const encargar = (vs, fs) => {
     const p = gl.createProgram();
     for (const [t, f] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, f); gl.compileShader(s); gl.attachShader(p, s); }
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'WebGL');
-    const u = {};
-    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i += 1) { const { name } = gl.getActiveUniform(p, i); u[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
-    return { p, u };
+    return p;
   };
-  const P = { ciudad: programa(VS, FS), sombra: programa(VSS, FSS), borroso: programa(VQ, FB), final: programa(VQ, FF), figura: programa(VF, FFI), figuraSombra: programa(VF, FFS) };
+  const paralelo = gl.getExtension('KHR_parallel_shader_compile');
+  const encargos = Object.entries({ ciudad: [VS, FS], sombra: [VSS, FSS], borroso: [VQ, FB], final: [VQ, FF], figura: [VF, FFI], figuraSombra: [VF, FFS] }).map(([k, f]) => [k, encargar(...f)]);
+  const P = {};
+  const recoger = async () => {
+    for (const [k, p] of encargos) {
+      while (paralelo && !gl.isContextLost() && !gl.getProgramParameter(p, paralelo.COMPLETION_STATUS_KHR)) await new Promise((ok) => { setTimeout(ok, 12); });
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'WebGL');
+      const u = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i += 1) { const { name } = gl.getActiveUniform(p, i); u[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
+      P[k] = { p, u };
+      await respiro();
+    }
+  };
 
   const subir = (malla) => {
     const { buf, n } = malla.datos(); const vao = gl.createVertexArray();
@@ -106,7 +124,11 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
     return { vao, n };
   };
-  const V = { ciudad: subir(M.ciudad()), auto: subir(M.protagonista()), trepador: subir(M.trepador()), avion: subir(M.avion()), helice: subir(M.helice()), heli: subir(M.heli()), rotor: subir(M.rotor()), cola: subir(M.rotorCola()), banderin: subir(M.banderin()), rueda: subir(M.rueda()), retro: subir(M.lucesRetro()), repisa: subir(repisa()) };
+  const V = {};
+  const obra = M.ciudadPorPartes(); let parte = obra.next();
+  while (!parte.done) { await respiro(); parte = obra.next(); }
+  V.ciudad = subir(parte.value); await respiro();
+  for (const [k, malla] of Object.entries({ auto: M.protagonista, trepador: M.trepador, avion: M.avion, helice: M.helice, heli: M.heli, rotor: M.rotor, cola: M.rotorCola, banderin: M.banderin, rueda: M.rueda, retro: M.lucesRetro, repisa: repisa })) { V[k] = subir(malla()); await respiro(); }
 
   /* Texturas y destinos */
   const textura = (w, h, interno = gl.RGBA8, filtro = gl.LINEAR) => {
@@ -132,7 +154,6 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const atlas = gl.createTexture();
   const dibujarAtlas = async () => {
     const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d');
-    const imagen = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
     const pintar = (rh, sr) => {
       const texto = (t, cx, cy, px, col, ancho, est = 'condensed') => { x.fillStyle = col; x.font = `800 ${px}px Anybody, sans-serif`; x.fontStretch = est; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, cy, ancho); };
       x.fillStyle = '#0c1522'; x.fillRect(0, 0, 2048, 512);
@@ -148,9 +169,11 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     };
-    pintar();
+    // Un solo punto de tinta hasta que estén la letra y los logotipos: el lienzo grande se sube una vez.
+    gl.bindTexture(gl.TEXTURE_2D, atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([12, 21, 34, 255]));
     await document.fonts?.load('800 40px Anybody').catch(() => {});
-    pintar(...await Promise.all([imagen('./img/rh/logo.webp'), imagen('./img/sr/logo.webp')]));
+    const [rh, sr] = await Promise.all(logos);
+    if (!gl.isContextLost()) pintar(rh, sr);
   };
   const listo = dibujarAtlas();
 
@@ -193,7 +216,9 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   /** Todo lo que está en pie en la repisa para este cuadro, de atrás hacia delante. */
   function figuras(u, t, ojo) {
     // En vertical los nombres se estrechan para caber y suben para que el producto no los tape.
-    const lista = []; const vertical = lienzo.clientWidth < lienzo.clientHeight;
+    const lista = []; const [cw, ch] = [lienzo.clientWidth, lienzo.clientHeight]; const vertical = cw < ch;
+    // Hasta dónde llega el cielo visible bajo la cabecera, a la altura de las letras.
+    const techo = 3.4 + (0.7 - 168 / ch) * 9.2 * Math.max(1, (0.85 * ch) / cw);
     PIEZAS.forEach((p, i) => {
       const g = gesto(p, u); const d = resta(ojo, enPieza(p, 0, 3, 0));
       // Son planos: por detrás no se dibujan.
@@ -203,8 +228,8 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       const talla = (m, w, h) => { const o = new Float32Array(m); for (let k = 0; k < 3; k += 1) { o[k] *= w; o[4 + k] *= h; } return o; };
       const orden = Math.hypot(...d);
       if (nombres) {
-        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : vertical ? 14.4 : 17, (p.sim ? 3 : 6.2) / k); const h = w * k;
-        const y = p.sim ? 9.4 - h : vertical ? 5.8 : 4.2; const capas = 7;
+        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : vertical ? 14.4 : 17, (p.sim ? 3 : vertical ? limitar(techo - 5, 3, 6.2) : 6.2) / k); const h = w * k;
+        const y = p.sim ? 9.4 - h : vertical ? Math.min(5.8, techo - h) : 4.2; const capas = 7;
         for (let n = 0; n < capas; n += 1) lista.push({ orden: orden + 6 - n * 0.01, m: talla(colocar(enPieza(p, 0, y, (p.sim ? -5.6 : -6.4) + n * 0.09), p.giro), w, h), t: nombres.t, uv, modo: 1, color: n === capas - 1 ? [1, 1, 1, 1] : [0.08, 0.15, 0.24, 1], sombra: n === 0 && !p.sim });
       }
       for (const f of p.fotos) {
@@ -405,5 +430,6 @@ export function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     return { noche: L.noche, fondo: L.fondo };
   }
 
+  await recoger();
   return { pintar, listo, pedirPiezas, bajar() { escala = Math.max(0.5, escala * 0.8); }, get escala() { return escala; }, lienzo };
 }

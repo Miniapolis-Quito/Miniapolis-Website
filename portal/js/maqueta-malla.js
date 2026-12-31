@@ -1,17 +1,22 @@
 // Constructor de geometría de la maqueta: cajas, tejados y cilindros con color por vértice.
 import { MUESTRAS, enRuta, altura, relieve, cercania, PASO, limitar, TABLERO, ANCHO, TIENDA_RH, TIENDA_SR, mezclar } from './avenida.js';
 
-const rgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
-
 /** Vértice de 24 bytes: posición (3 float), color y brillo nocturno (4 byte), textura (2 float). */
 export class Malla {
-  constructor() { this.v = []; this.x = 0; this.y = 0; this.z = 0; this.c = 1; this.s = 0; this.e = 1; }
+  constructor() { this.n = 0; this.reservar(new ArrayBuffer(24 * 1024)); this.x = 0; this.y = 0; this.z = 0; this.c = 1; this.s = 0; this.e = 1; }
 
   en(x, y, z, giro = 0, escala = 1) { this.x = x; this.y = y; this.z = z; this.c = Math.cos(giro); this.s = Math.sin(giro); this.e = escala; return this; }
 
+  reservar(buf) { this.buf = buf; this.f = new Float32Array(buf); this.b = new Uint8Array(buf); }
+
+  // Se escribe directo en el búfer que va a la tarjeta: la ciudad tiene más de cien mil vértices.
   punto(p, col, luz, uv) {
-    const [x, y, z] = p.map((n) => n * this.e);
-    this.v.push([this.x + x * this.c + z * this.s, this.y + y, this.z - x * this.s + z * this.c, col, luz, uv ? uv[0] : -1, uv ? uv[1] : -1]);
+    if ((this.n + 1) * 24 > this.buf.byteLength) { const antes = this.b; this.reservar(new ArrayBuffer(antes.length * 2)); this.b.set(antes); }
+    const x = p[0] * this.e; const y = p[1] * this.e; const z = p[2] * this.e;
+    const i = this.n * 6; const j = this.n * 24 + 12; const { f, b } = this; this.n += 1;
+    f[i] = this.x + x * this.c + z * this.s; f[i + 1] = this.y + y; f[i + 2] = this.z - x * this.s + z * this.c;
+    b[j] = (col >> 16) & 255; b[j + 1] = (col >> 8) & 255; b[j + 2] = col & 255; b[j + 3] = Math.round(luz * 255);
+    f[i + 4] = uv ? uv[0] : -1; f[i + 5] = uv ? uv[1] : -1;
   }
 
   tri(a, b, c, col, luz = 0) { for (const p of [a, b, c]) this.punto(p, col, luz); return this; }
@@ -61,15 +66,7 @@ export class Malla {
     return this;
   }
 
-  datos() {
-    const buf = new ArrayBuffer(this.v.length * 24);
-    const f = new Float32Array(buf); const b = new Uint8Array(buf);
-    this.v.forEach(([x, y, z, col, luz, u, w], i) => {
-      f.set([x, y, z], i * 6); f.set([u, w], i * 6 + 4);
-      b.set([...rgb(col), Math.round(luz * 255)], i * 24 + 12);
-    });
-    return { buf, n: this.v.length };
-  }
+  datos() { return { buf: this.b.subarray(0, this.n * 24), n: this.n }; }
 }
 
 // Recuadros del atlas de rótulos (lo dibuja maqueta.js): [u0, v0, u1, v1].
@@ -242,7 +239,7 @@ const palas = (n, largo, ancho, punta, eje) => {
   const m = new Malla();
   for (let i = 0; i < n; i += 1) { m.en(0, 0, 0, (i / n) * Math.PI * 2); m.caja(0, 0, largo / 2, ancho, 0.05, largo, C.tinta).caja(0, -0.005, largo - punta / 2, ancho + 0.01, 0.06, punta, C.amarillo); }
   m.en(0, 0, 0).cil(0, -0.08, 0, ancho * 0.8, ancho * 0.55, 0.22, C.tinta, 8);
-  if (eje === 'x') for (const v of m.v) [v[0], v[1]] = [v[1], v[0]];
+  if (eje === 'x') for (let i = 0; i < m.n * 6; i += 6) [m.f[i], m.f[i + 1]] = [m.f[i + 1], m.f[i]];
   return m;
 };
 export const rotor = () => palas(4, 3.7, 0.24, 0.45);
@@ -313,8 +310,8 @@ export const PANTALLA_Z = TIENDA_SR.z - 4.92;
 export const FAROLAS = [TIENDA_RH, TIENDA_SR].flatMap((t) => [-3.5, 3.5].flatMap((x) => [[t.x + x, 6.2, t.z + 1], [t.x + x, 6.6, t.z + 9]]));
 export const OBSTACULOS = [];
 
-/** Toda la ciudad en una sola malla fija. */
-export function ciudad() {
+/** Toda la ciudad en una sola malla fija. Se detiene en cada `yield` para no bloquear la página. */
+export function* ciudadPorPartes() {
   const m = new Malla(); const r = azar(7);
   const { x: X, z: Z } = TABLERO;
   // Terreno
@@ -329,6 +326,7 @@ export function ciudad() {
     const P = [[x, a, z], [x + paso, b, z], [x + paso, c, z + paso], [x, d, z + paso]];
     m.tri(P[0], P[1], P[2], colorDe(a, inc)).tri(P[0], P[2], P[3], colorDe(c, inc));
   }
+  yield;
   // Corte de la maqueta: vetas de tierra y base de madera con su placa.
   const borde = (x0, z0, x1, z1, n) => {
     for (let k = 0; k < n; k += 1) {
@@ -366,6 +364,7 @@ export function ciudad() {
     m.cuad(lado(105 + j * 0.7, o, 0.15), lado(105 + j * 0.7, o + ANCHO / 10, 0.15), lado(105.7 + j * 0.7, o + ANCHO / 10, 0.15), lado(105.7 + j * 0.7, o, 0.15), (k + j) % 2 ? C.tinta : C.blanco);
   }
 
+  yield;
   // Tiendas
   tienda(m, TIENDA_RH, 15, 11, 7, 0xf7f3ea, 'rh', 'nrh', 0xb9bfc0);
   m.en(TIENDA_RH.x, 0, TIENDA_RH.z);
@@ -416,6 +415,7 @@ export function ciudad() {
   m.en(50, py - 0.4, -33, 0.25).cil(0, 0, 0, 2.4, 2, 2, C.acera, 10).cil(0, 2, 0, 1.4, 0.55, 4.2, 0xc3cbd0, 8).bola(0, 6.9, 0, 0.62, 0xc3cbd0, 0, 1.1, 0);
   for (const l of [-1, 1]) m.tri([l * 0.4, 5.9, -0.2], [l * 2.8, 8.6, -0.6], [l * 1.1, 4.4, -0.3], 0xdfe5e8).tri([l * 0.4, 5.9, -0.2], [l * 1.1, 4.4, -0.3], [l * 0.5, 4.2, 0.2], 0xc3cbd0);
 
+  yield;
   // Casas a los lados de la avenida y rellenando manzanas.
   for (const o of [8.6, 16]) for (let i = 0; i < N; i += 5) for (const l of [-1, 1]) {
     const [x, , z] = lado(i, l * (o + r() * 0.6), 0);
@@ -430,6 +430,7 @@ export function ciudad() {
   m.en(63.5, 0, 9, -Math.PI / 2);
   for (let k = 0; k < 4; k += 1) { m.caja(0, k * 0.7, -1.2 * k, 13, 0.7, 1.2, k % 2 ? 0x2f6fa8 : C.blanco); for (let j = 0; j < 11; j += 1) if (r() > 0.3) m.caja(-5.6 + j * 1.1, 0.7 + k * 0.7, -1.2 * k, 0.45, 0.95, 0.4, MUROS[2 + Math.floor(r() * 6)]); }
   for (let i = 96; i < 146; i += 2) { const [x, , z] = lado(i, -A - 1.9, 0); m.en(x, altura(x, z), z).cil(0, 0, 0, 0.62, 0.62, 0.55, i % 4 ? 0x23272c : 0xe4432d, 9).cil(0, 0.55, 0, 0.62, 0.62, 0.5, i % 4 ? C.blanco : 0x23272c, 9); }
+  yield;
   // Rocas del trepador
   for (let k = 0; k < 44; k += 1) {
     const t = r(); const x = mezclar(-13, -24, t) + (r() - 0.5) * 9; const z = mezclar(-30, -42, t) + (r() - 0.5) * 6;
@@ -457,6 +458,7 @@ export function ciudad() {
   }
   // Las dos puntas de la senda se cierran con roca.
   for (const i of [0, LOSAS]) { const c = corte(i); for (let k = 1; k < 7; k += 1) m.tri(c[0], c[k], c[k + 1], 0x857b6d); }
+  yield;
   // Arboledas
   const troncos = [];
   for (let k = 0; k < 430; k += 1) {
@@ -466,6 +468,7 @@ export function ciudad() {
     if (h < 0.5 && r() > 0.5) continue;
     arbol(m, x, z, r); troncos.push([x, z, 0.3]);
   }
+  yield;
   // Farolas, taxis y la señal de la avenida.
   for (let i = 4; i < N; i += 24) {
     const [x, y, z] = lado(i, A + 1.2, 0.2); const { dir } = enRuta(i / N);
@@ -482,4 +485,11 @@ export function ciudad() {
   for (const [x, z, rad] of troncos) OBSTACULOS.push({ x, z, r: rad, alto: 0 });
   for (let s = 1; s < senda.total; s += 1.6) { const { x, z } = enSenda(s); OBSTACULOS.push({ x, z, r: 1.9, alto: 0 }); }
   return m;
+}
+
+/** La ciudad de una sola vez. */
+export function ciudad() {
+  const obra = ciudadPorPartes(); let parte = obra.next();
+  while (!parte.done) parte = obra.next();
+  return parte.value;
 }

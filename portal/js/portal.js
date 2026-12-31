@@ -17,11 +17,12 @@ const guardado = {
 
 const lienzo = $('.maqueta__lienzo');
 const caja = $('.maqueta');
-let maqueta = null;
+let maqueta = null; let encendiendo = null;
 function encender() {
-  if (maqueta) return maqueta;
-  try { maqueta = crearMaqueta(lienzo, { calidad: innerWidth < 800 ? 0.8 : 1 }); } catch (e) { console.warn('Maqueta 3D no disponible:', e.message); }
-  return maqueta;
+  encendiendo ??= crearMaqueta(lienzo, { calidad: innerWidth < 800 ? 0.8 : 1 })
+    .catch((e) => { console.warn('Maqueta 3D no disponible:', e.message); return null; })
+    .then((m) => { maqueta = m; return m; });
+  return encendiendo;
 }
 
 /* Si el equipo no llega, primero baja la resolución y luego deja de animar en reposo. */
@@ -66,7 +67,7 @@ function recorrido() {
 
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(ruta);
-  let actual = leer(); let antes = 0; let ultimo = null; let sucio = true;
+  let actual = leer(); let antes = 0; let ultimo = null; let pintado = ''; let sucio = true;
   addEventListener('resize', () => { sucio = true; });
 
   function cuadro(ahora) {
@@ -79,17 +80,20 @@ function recorrido() {
     if (ritmo.perezoso && quieto && !sucio) return;
     sucio = false;
     ritmo.medir(pasado);
-    for (const el of salientes) el.classList.toggle('sale', el.getBoundingClientRect().top < 44);
+    // Un letrero más alto que la pantalla (texto ampliado) se queda mientras se lee.
+    const fuera = salientes.map((el) => { const c = el.getBoundingClientRect(); return c.top < 44 && c.bottom < innerHeight * 0.6; });
+    salientes.forEach((el, i) => el.classList.toggle('sale', fuera[i]));
     // Un título de cierre solo se lee sobre el cielo: aparece cuando ya pasó los edificios.
-    const cielo = Math.max(innerHeight * 0.24, 130);
-    for (const h of titulos) h.classList.toggle('espera', h.getBoundingClientRect().top > cielo);
+    const tope = Math.max(innerHeight * 0.24, 130);
+    for (const h of titulos) h.classList.toggle('espera', h.getBoundingClientRect().top > tope);
     const ancho = innerWidth >= 900 || (innerHeight <= 520 && innerWidth > innerHeight);
     const r = maqueta.pintar({ u: actual.u, t: ahora / 1000, dx: ancho ? actual.lado * 0.3 : 0, dy: ancho ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
     if (!r) return;
     caja.classList.add('lista');
     const noche = r.noche > 0.62;
     if (noche !== ultimo) { ultimo = noche; ruta.dataset.hora = noche ? 'noche' : 'dia'; }
-    raiz.style.setProperty('--fondo-escena', `rgb(${r.fondo.map((v) => Math.round(v * 255)).join(' ')})`);
+    const cielo = `rgb(${r.fondo.map((v) => Math.round(v * 255)).join(' ')})`;
+    if (cielo !== pintado) { pintado = cielo; raiz.style.setProperty('--fondo-escena', cielo); }
     plano.classList.toggle('oculto', actual.u < 0.4 || actual.u > 8.2);
     const { a, b, t } = tramo(actual.u); const { p } = enRuta(mezclar(a.s, b.s, t));
     punto.setAttribute('cx', p[0].toFixed(1)); punto.setAttribute('cy', p[2].toFixed(1));
@@ -150,9 +154,10 @@ function juego() {
     record.textContent = `Tu mejor tiempo: ${formatoTiempo(nuevo ? s : previo)}`;
     final.hidden = false; $('[data-repetir]', final).focus();
   }
-  const abrir = (e) => {
-    if (!encender()) { e.currentTarget.textContent = 'Tu navegador no puede mostrar la maqueta'; return; }
-    origen = e.currentTarget;
+  const abrir = async ({ currentTarget: boton }) => {
+    if (!await encender()) { boton.textContent = 'Tu navegador no puede mostrar la maqueta'; return; }
+    if (dialogo.open) return;
+    origen = boton;
     dialogo.prepend(lienzo); dialogo.showModal(); raiz.classList.add('jugando');
     conduciendo = true; empezar(); antes = performance.now(); requestAnimationFrame(cuadro);
     dialogo.focus();
@@ -240,8 +245,8 @@ cuestionario();
 juego();
 if (raiz.classList.contains('viva')) {
   // El texto y el póster se pintan primero; la ciudad se construye justo después.
-  requestAnimationFrame(() => setTimeout(() => {
-    if (!encender()) { raiz.classList.remove('viva'); return; }
+  requestAnimationFrame(() => setTimeout(async () => {
+    if (!await encender()) { raiz.classList.remove('viva'); return; }
     lienzo.addEventListener('webglcontextlost', () => raiz.classList.remove('viva'));
     recorrido();
   }));
