@@ -432,7 +432,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 @supports (animation-timeline: view()) {
   .vuelo__cielo { animation: cruzar linear both, sostener 2.8s ease-in-out infinite alternate; animation-timeline: --vuelo, auto; animation-range: entry 0% entry 100%, normal; }
   .vuelo { view-timeline: --vuelo; }
-  @media (max-width: 619px) { .fichas, .puertas { --viene: 9%; } }
+  @media (max-width: 619px) { .fichas, .puertas, .suma { --viene: 9%; } }
   .fichas img, .bolsillos img, .suma img, .relato__foto img, .puertas img, .box__vitrina img:not(.vuela) { animation: estacionar linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
 }
 @keyframes cruzar { from { transform: translateX(100vw); } to { transform: none; } }
@@ -546,3 +546,19 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- Letra agrandada ----------
+   El em de esta consulta sigue el tamaño de letra que eligió la persona: con los
+   16 px de siempre son 312 px y no entra ningún teléfono. Con la letra al 150 %
+   o al 200 %, las paradas van una por renglón y las palabras largas se parten
+   en lugar de salirse de la pantalla. */
+@media (max-width: 19.5em) {
+  body { overflow-wrap: anywhere; }
+  .paradas { grid-template-columns: minmax(0, 1fr); }
+  .barra__tiendas a { min-width: 0; padding-inline: 8px; }
+  /* Las fotos entran sin desplazarse: a este tamaño asomarían por el borde. */
+  .suma, .bandos, .duelo, .relato, .fichas, .puertas, .bolsillos { --viene: 0%; }
+  .vuelo__cielo { flex-direction: column; gap: 14px; }
+  .vuelo__letrero { max-width: 100%; margin-left: 0; }
+  .vuelo__letrero::before { content: none; }
+}
