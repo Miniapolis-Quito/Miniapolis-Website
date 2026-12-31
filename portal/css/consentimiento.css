@@ -13,10 +13,14 @@
   .consentimiento:has(.consentimiento__acciones) p { margin: 0; font-size: .86rem; line-height: 1.35; }
   .consentimiento__acciones { flex-direction: column; gap: 6px; }
 }
-/* Teléfono apaisado: una franja baja bajo la cabecera, sin tapar el titular. */
-@media (min-width: 561px) and (max-width: 960px) and (max-height: 480px) {
-  .consentimiento:has(.consentimiento__acciones):not([hidden], .consentimiento--espera) { top: auto; right: 12px; bottom: 10px; left: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: center; width: auto; padding: 8px 10px 8px 14px; }
-  .consentimiento:has(.consentimiento__acciones) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .consentimiento:has(.consentimiento__acciones) p { margin: 0; font-size: .86rem; line-height: 1.35; }
-  .consentimiento__acciones .boton { flex: none; padding-inline: 18px; }
+/* Con el texto muy ampliado, los botones bajan y ocupan todo el ancho. */
+@media (max-width: 17em) {
+  .consentimiento:has(.consentimiento__acciones) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .consentimiento:has(.consentimiento__acciones) p { font-size: .75rem; }
+  .consentimiento__acciones { flex-direction: row; }
+  .consentimiento__acciones .boton { font-size: .8rem; }
+}
+/* Teléfono acostado: cabe en el hueco que deja el letrero. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .consentimiento { width: min(400px, 56vw - 60px); padding: 12px 14px; }
 }

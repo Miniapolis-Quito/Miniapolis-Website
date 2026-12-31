@@ -93,7 +93,9 @@ Al renovar la marca, actualiza los PNG de la raíz de `portal/`, `favicon.ico`, 
 - **Títulos de cierre** («Ahora maneja tú», «Este mapa se maneja»): aparecen solo cuando están sobre el cielo, nunca encima de los edificios. En celular horizontal llevan placa oscura.
 - **Construcción de la maqueta:** `crearMaqueta` es asíncrona: compila los programas a la vez y levanta la ciudad por partes, cediendo el hilo entre una y otra.
 - **Texto ampliado:** los cortes de la cabecera van en `em`. Un letrero más alto que la pantalla no se desvanece mientras se lee.
-- **Nombres de la repisa:** en pantallas verticales caben enteros bajo la cabecera.
+- **Nombres de la repisa:** caben enteros bajo la cabecera y, en horizontal, en el hueco que deja el letrero.
+- **Teléfono acostado:** los letreros van debajo de la cabecera; los que llevan lista y el test se ensanchan para caber de alto.
+- **Texto muy ampliado (17em o menos):** las fichas de las guías pasan a una columna, con la foto arriba.
 - **Módulos:** la portada adelanta con `modulepreload` los que usa el recorrido; todos se piden con la misma versión.
 - **Guías** (`regalos…`, `hobbies-quito`, `precios`, `marcas`, `guias`, `radio-control-o-simulador`, `juego-de-autos-3d`): abren con los productos parados en la avenida (`.arranque`) y siguen en franjas de ancho completo (`.tramo`: cielo, blanco, amarillo o pasto). Cada dato que se compara lleva su foto; las rejas cierran siempre en filas completas. En el teléfono, la foto va al lado del texto.
 - **Un tema por página, sin repetirse:** Hobbies en Quito = qué hacer según el plan y qué cambia por la altura, la lluvia y el espacio (sin precios); Radio control o simulador = la comparación; Precios = desde y hasta de cada tipo; Regalos = según la persona y el presupuesto; Marcas = origen, en qué destaca y qué hay (sin precios); Guías = índice. Una prueba impide repetir tarjetas o preguntas entre ellas y repetir una foto dentro de la misma reja.
