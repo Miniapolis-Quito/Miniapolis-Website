@@ -218,7 +218,10 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     // En vertical los nombres se estrechan para caber y suben para que el producto no los tape.
     const lista = []; const [cw, ch] = [lienzo.clientWidth, lienzo.clientHeight]; const vertical = cw < ch;
     // Hasta dónde llega el cielo visible bajo la cabecera, a la altura de las letras.
-    const techo = 3.4 + (0.7 - 168 / ch) * 9.2 * Math.max(1, (0.85 * ch) / cw);
+    const techo = 3.4 + ((vertical ? 0.7 : 1) - (vertical ? 168 : 132) / ch) * 9.2 * Math.max(1, (0.85 * ch) / cw);
+    // Acostada, el letrero ocupa la izquierda: el nombre se ajusta al hueco que queda a la derecha.
+    const cartel = (ch <= 520 ? Math.min(330, cw * 0.44) + 30 : 480) / cw;
+    const hueco = vertical ? 14.4 : limitar((0.65 - cartel) * 36.8 * (cw / ch), 9, 17);
     PIEZAS.forEach((p, i) => {
       const g = gesto(p, u); const d = resta(ojo, enPieza(p, 0, 3, 0));
       // Son planos: por detrás no se dibujan.
@@ -228,8 +231,8 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       const talla = (m, w, h) => { const o = new Float32Array(m); for (let k = 0; k < 3; k += 1) { o[k] *= w; o[4 + k] *= h; } return o; };
       const orden = Math.hypot(...d);
       if (nombres) {
-        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : vertical ? 14.4 : 17, (p.sim ? 3 : vertical ? limitar(techo - 5, 3, 6.2) : 6.2) / k); const h = w * k;
-        const y = p.sim ? 9.4 - h : vertical ? Math.min(5.8, techo - h) : 4.2; const capas = 7;
+        const { uv, k } = nombres.uv[i]; const w = Math.min(p.sim ? 11 : hueco, (p.sim ? 3 : limitar(techo - (vertical ? 5 : 4.2), 3, 6.2)) / k); const h = w * k;
+        const y = p.sim ? (vertical ? 9.4 : Math.min(9.4, techo - 0.8)) - h : vertical ? Math.min(5.8, techo - h) : Math.max(4.2, Math.min(4.2 + (17 - hueco) * 0.35, techo - h)); const capas = 7;
         for (let n = 0; n < capas; n += 1) lista.push({ orden: orden + 6 - n * 0.01, m: talla(colocar(enPieza(p, 0, y, (p.sim ? -5.6 : -6.4) + n * 0.09), p.giro), w, h), t: nombres.t, uv, modo: 1, color: n === capas - 1 ? [1, 1, 1, 1] : [0.08, 0.15, 0.24, 1], sombra: n === 0 && !p.sim });
       }
       for (const f of p.fotos) {
