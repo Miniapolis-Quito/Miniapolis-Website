@@ -480,3 +480,16 @@ test('delante de la cámara ningún producto se mueve, y el T-Maxx no se mueve n
   const tmaxx = PIEZAS.find((p) => p.id === 'tmaxx');
   for (let d = -1; d <= 1; d += 0.05) quieto(tmaxx, tmaxx.u + d);
 });
+
+test('la ciudad se construye por partes y cada malla llega a la tarjeta con su tamaño exacto', async () => {
+  const { ciudadPorPartes, rotorCola } = await import('../portal/js/maqueta-malla.js');
+  const obra = ciudadPorPartes(); let pausas = 0; let parte = obra.next();
+  while (!parte.done) { pausas += 1; parte = obra.next(); }
+  assert.ok(pausas >= 5, 'cede el hilo varias veces para no bloquear el celular');
+  for (const malla of [parte.value, rotorCola()]) { const { buf, n } = malla.datos(); assert.equal(buf.byteLength, n * 24); }
+});
+
+test('la cabecera se encoge con el tamaño de letra del visitante, no solo con el ancho', () => {
+  const css = leer('portal/css/portal.css');
+  assert.doesNotMatch(css, /@media \(max-width: \d+px\) \{ \.(?:senal|barra)/);
+});

@@ -69,16 +69,16 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; font-stretch: 62%; l
 .senal::before { content: ''; flex: none; width: 44px; height: 39px; background: url('../img/logo-rhxsr-verde.webp') center / contain no-repeat; }
 /* El nombre en dos renglones, como un rótulo junto al logo. */
 .senal__nombre { display: grid; gap: 2px; }
-@media (max-width: 400px) { .senal { gap: 8px; padding: 6px 11px 6px 10px; font-size: .98rem; } .senal::before { width: 41px; height: 37px; } }
-@media (max-width: 350px) { .barra { gap: 8px; } .senal { font-size: .86rem; } .senal::before { width: 40px; height: 36px; } }
-@media (max-width: 340px) { .senal { padding-right: 9px; } .senal__nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 25em) { .senal { gap: 8px; padding: 6px 11px 6px 10px; font-size: .98rem; } .senal::before { width: 41px; height: 37px; } }
+@media (max-width: 21.875em) { .barra { gap: 8px; } .senal { font-size: .86rem; } .senal::before { width: 40px; height: 36px; } }
+@media (max-width: 21.25em) { .senal { padding-right: 9px; } .senal__nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .barra__nav, .barra__tiendas { display: flex; border: 2px solid var(--tinta); border-radius: 6px; background: var(--blanco); }
 .barra__nav a, .barra__tiendas a { display: inline-flex; align-items: center; gap: .35em; min-height: 40px; padding: 3px 14px 0; color: var(--tinta); font-size: .95rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .barra__nav a:hover, .barra__tiendas a:hover { background: var(--amarillo); }
 .barra__tiendas a + a { border-left: 2px solid var(--tinta); }
 .barra__tiendas abbr { display: none; }
-@media (max-width: 1080px) { .barra__nav { display: none; } }
-@media (max-width: 560px) { .barra__tiendas span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .barra__tiendas abbr { display: inline; } .barra__tiendas a { min-width: 58px; min-height: 44px; justify-content: center; } }
+@media (max-width: 67.5em) { .barra__nav { display: none; } }
+@media (max-width: 35em) { .barra__tiendas span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .barra__tiendas abbr { display: inline; } .barra__tiendas a { min-width: 58px; min-height: 44px; justify-content: center; } }
 
 /* ---------- La maqueta y su recorrido ---------- */
 .ruta { position: relative; }
@@ -274,7 +274,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 
 /* ---------- Guías y preguntas ---------- */
 /* Apertura con los productos parados en la avenida y, debajo, franjas del mismo ancho. */
-.arranque { padding-top: calc(var(--barra) + 34px); background: linear-gradient(var(--cielo) calc(100% - 120px), var(--blanco) 0 calc(100% - 112px), var(--acera) 0); }
+.arranque { overflow-x: clip; padding-top: calc(var(--barra) + 34px); background: linear-gradient(var(--cielo) calc(100% - 120px), var(--blanco) 0 calc(100% - 112px), var(--acera) 0); }
 .arranque__reja { display: grid; gap: 24px 48px; }
 .arranque h1 { font-size: clamp(2.7rem, 5.6vw, 5.2rem); }
 .guia .entrada { max-width: 46ch; margin-block: 22px 26px; font-size: 1.2rem; }
