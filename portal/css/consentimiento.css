@@ -13,3 +13,14 @@
   .consentimiento:has(.consentimiento__acciones) p { margin: 0; font-size: .86rem; line-height: 1.35; }
   .consentimiento__acciones { flex-direction: column; gap: 6px; }
 }
+/* Con el texto muy ampliado, los botones bajan y ocupan todo el ancho. */
+@media (max-width: 17em) {
+  .consentimiento:has(.consentimiento__acciones) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .consentimiento:has(.consentimiento__acciones) p { font-size: .75rem; }
+  .consentimiento__acciones { flex-direction: row; }
+  .consentimiento__acciones .boton { font-size: .8rem; }
+}
+/* Teléfono acostado: cabe en el hueco que deja el letrero. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .consentimiento { width: min(400px, 56vw - 60px); padding: 12px 14px; }
+}
