@@ -453,7 +453,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 @supports (animation-timeline: view()) {
   .vuelo__cielo { animation: cruzar linear both, sostener 2.8s ease-in-out infinite alternate; animation-timeline: --vuelo, auto; animation-range: entry 0% entry 100%, normal; }
   .vuelo { view-timeline: --vuelo; }
-  @media (max-width: 619px) { .fichas, .puertas { --viene: 9%; } }
+  @media (max-width: 619px) { .fichas, .puertas, .suma { --viene: 9%; } }
   .fichas img, .bolsillos img, .suma img, .relato__foto img, .puertas img, .box__vitrina img:not(.vuela) { animation: estacionar linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
 }
 @keyframes cruzar { from { transform: translateX(100vw); } to { transform: none; } }
@@ -575,4 +575,15 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .fichas b { width: auto; justify-self: start; }
   .mitades > *, .bandos > * { min-width: 0; }
   .tabla :is(th, td) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+/* Letra agrandada: 19.5em son 312 px con la letra de siempre, así que ningún
+   teléfono entra; con ella al 150 % o al 200 %, nada se sale de la pantalla. */
+@media (max-width: 19.5em) {
+  body { overflow-wrap: anywhere; }
+  .paradas { grid-template-columns: minmax(0, 1fr); }
+  .barra__tiendas a { min-width: 0; padding-inline: 8px; }
+  .suma, .relato, .fichas, .puertas, .bolsillos { --viene: 0%; }
+  .vuelo__cielo { flex-direction: column; gap: 14px; }
+  .vuelo__letrero { max-width: 100%; margin-left: 0; }
+  .vuelo__letrero::before { content: none; }
 }
