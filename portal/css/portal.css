@@ -455,15 +455,17 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .vuelo__letrero strong { font: 800 clamp(1.5rem, 3.6vw, 3rem)/1 var(--display); font-stretch: 64%; text-wrap: balance; }
 .vuelo__letrero:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
 
-/* Los carros llegan rodando y frenan; lo que vuela se sostiene en el aire. */
+/* Los carros llegan rodando y frenan; lo que vuela se mece al desplazarse.
+   Nada se mueve solo más de cinco segundos (WCAG 2.2.2). */
 .arranque .rueda { animation: llegar 1.5s cubic-bezier(.12, .72, .22, 1) backwards; }
 .arranque .delante.rueda { animation-duration: 1.9s; }
-.arranque .vuela, .box__vitrina .vuela { animation: sostener 3.4s ease-in-out infinite alternate; }
-.vuelo__cielo { animation: sostener 2.8s ease-in-out infinite alternate; }
+.arranque .vuela, .box__vitrina .vuela { animation: sostener 2.4s ease-in-out 2 alternate; }
+.vuelo__cielo { animation: sostener 2.4s ease-in-out 2 alternate; }
 @keyframes llegar { from { transform: translateX(100vw); } 72% { transform: none; } 82% { transform: rotate(-1.1deg); } to { transform: none; } }
 @keyframes sostener { from { translate: 0 -7px; rotate: -.7deg; } to { translate: 0 7px; rotate: .7deg; } }
 @supports (animation-timeline: view()) {
-  .vuelo__cielo { animation: cruzar linear both, sostener 2.8s ease-in-out infinite alternate; animation-timeline: --vuelo, auto; animation-range: entry 0% entry 100%, normal; }
+  .vuelo__cielo { animation: cruzar linear both, sostener ease-in-out 4 alternate both; animation-timeline: --vuelo, --vuelo; animation-range: entry 0% entry 100%, normal; }
+  .arranque .vuela, .box__vitrina .vuela { animation: sostener ease-in-out 4 alternate both; animation-timeline: view(); }
   .vuelo { view-timeline: --vuelo; }
   @media (max-width: 619px) { .fichas, .puertas, .suma { --viene: 9%; } }
   .fichas img, .bolsillos img, .suma img, .relato__foto img, .puertas img, .box__vitrina img:not(.vuela) { animation: estacionar linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }

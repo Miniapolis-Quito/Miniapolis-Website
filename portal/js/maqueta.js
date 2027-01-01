@@ -151,11 +151,14 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, mapa, 0); gl.drawBuffers([gl.NONE]);
   const tele = { ms: conMuestras(768, 432), nitido: destino(768, 432) };
   let D = null; let escala = calidad;
+  // Rótulos y nombres se dibujan en medidas de 2048; en un teléfono basta la mitad de lado,
+  // que se sube a la tarjeta cuatro veces más rápido.
+  const pliego = () => { const c = document.createElement('canvas'); const k = calidad < 1 ? 0.5 : 1; c.width = 2048 * k; c.height = 2048 * k; const x = c.getContext('2d'); x.scale(k, k); return { c, x }; };
 
   /* Rótulos: un lienzo 2D con logotipos, placas y señal. */
   const atlas = gl.createTexture();
   const dibujarAtlas = async () => {
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d');
+    const { c, x } = pliego();
     const pintar = (rh, sr) => {
       const texto = (t, cx, cy, px, col, ancho, est = 'condensed') => { x.fillStyle = col; x.font = `800 ${px}px Anybody, sans-serif`; x.fontStretch = est; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, cy, ancho); };
       x.fillStyle = '#0c1522'; x.fillRect(0, 0, 2048, 512);
@@ -201,7 +204,7 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
         i.onload = () => { if (!gl.isContextLost()) fotos.set(src, { t: calco(i), k: i.height / i.width }); ok(); };
       }));
       await document.fonts?.load('800 40px Anybody').catch(() => {});
-      const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d'); const alto = 2048 / 7;
+      const { c, x } = pliego(); const alto = 2048 / 7;
       x.fillStyle = '#fff'; x.font = '800 270px Anybody, sans-serif'; x.fontStretch = 'extra-condensed'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
       const uv = PIEZAS.map((p, i) => {
         const [cx, base] = [(i % 2) * 1024 + 512, Math.floor(i / 2) * alto + 250]; const w = Math.min(980, x.measureText(p.palabra).width);

@@ -99,6 +99,9 @@ Al renovar la marca, actualiza los PNG de la raíz de `portal/`, `favicon.ico`, 
 - **Girar el teléfono:** el recorrido vuelve a la parada que estaba en el centro de la pantalla.
 - **Tráfico:** 14 autos del barrio circulan siempre por el carril contrario; la pista se despeja en el plano del Tamiya y al conducir quedan estacionados. Delante de los productos de la repisa no pasa nadie.
 - **Pausa:** un botón en la portada congela la animación continua (WCAG 2.2.2) y se recuerda; el desplazamiento sigue moviendo la cámara.
+- **Vaivén de lo que vuela:** en las guías sigue al desplazamiento; nada se mueve solo más de cinco segundos fuera de la maqueta, que tiene pausa.
+- **Aviso de cookies:** va en el documento justo después de la cabecera, en el orden en que se ve.
+- **Rótulos en teléfono:** los dos pliegos de texto de la maqueta se dibujan a 1024 px.
 - **Juego con letra ampliada:** tablero y mandos limitan su tamaño para no taparse; el cartel final se desplaza por dentro si no cabe.
 - **Módulos:** la portada adelanta con `modulepreload` los que usa el recorrido; todos se piden con la misma versión.
 - **Guías** (`regalos…`, `hobbies-quito`, `precios`, `marcas`, `guias`, `radio-control-o-simulador`, `juego-de-autos-3d`): abren con los productos parados en la avenida (`.arranque`) y siguen en franjas de ancho completo (`.tramo`: cielo, blanco, amarillo o pasto). Cada dato que se compara lleva su foto; las rejas cierran siempre en filas completas. En el teléfono, la foto va al lado del texto.
