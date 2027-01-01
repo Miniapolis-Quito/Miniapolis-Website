@@ -111,6 +111,11 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; font-stretch: 62%; l
 .parada__numero { font: 800 1.6rem/1 var(--display); font-stretch: 70%; }
 .parada__nombre { font-weight: 600; white-space: nowrap; }
 .paradas .boton { min-height: 72px; font-size: 1.05rem; }
+.pausa { display: none; }
+.viva .pausa { display: grid; place-items: center; width: 54px; padding: 0; border: 3px solid var(--tinta); border-radius: 8px; background: var(--blanco); color: var(--tinta); cursor: pointer; }
+.pausa::before { width: 16px; height: 18px; border: solid currentColor; border-width: 0 5px; content: ''; }
+.pausa[aria-pressed='true']::before { width: 0; height: 0; border-width: 10px 0 10px 16px; border-color: transparent currentColor; }
+.pausa:hover { background: var(--amarillo); }
 .viva .capitulo { position: relative; z-index: 1; }
 
 .capitulo { padding: clamp(24px, 6vh, 64px) var(--lado); }
@@ -155,6 +160,8 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .parada__nombre { font-size: .93rem; line-height: 1.2; white-space: normal; }
   .parada__nombre i { display: none; }
   .paradas .boton { grid-column: 1 / -1; min-height: 50px; }
+  .viva .paradas .boton { grid-row: 2; margin-right: 58px; }
+  .viva .pausa { grid-row: 2; grid-column: 1 / -1; justify-self: end; width: 50px; }
   .viva .capitulo { align-items: flex-end; min-height: 150vh; padding-inline: 12px; }
   /* En el teléfono el letrero queda abajo un rato y deja ver la maqueta arriba. */
   .viva .capitulo > .letrero { position: sticky; bottom: 14px; width: 100%; padding: 16px; }
@@ -175,9 +182,12 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
   .portada h1 span { display: inline; }
   .portada__pie { display: block; }
   .portada__pie > p { display: none; }
-  .paradas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .paradas { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; }
   .parada, .paradas .boton { min-height: 56px; padding-block: 5px 3px; }
   .paradas .boton { grid-column: auto; }
+  .viva .paradas .boton { grid-row: auto; margin-right: 0; }
+  .portada h1 { margin-top: 6px; }
+  .viva .pausa { grid-area: auto; }
   /* El relleno de arriba baja el letrero lo justo para que no quede bajo la cabecera. */
   .viva .capitulo { align-items: center; padding: 74px var(--lado) 12px; }
   .viva .capitulo > .letrero { position: static; width: min(330px, 44vw); padding: 14px 16px; }
@@ -324,7 +334,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .arranque--mapa .arranque__fotos img { width: 100%; max-height: none; border: 3px solid var(--tinta); border-radius: 10px; }
 @media (min-width: 900px) { .arranque--mapa .arranque__reja { grid-template-columns: 1fr 1.15fr; align-items: center; } }
 
-.tramo { padding-block: clamp(52px, 7vw, 100px); }
+.tramo { overflow-x: clip; padding-block: clamp(52px, 7vw, 100px); }
 .tramo--blanco { background: var(--blanco); }
 .tramo--amarillo { background: var(--amarillo); }
 .tramo--pasto { background: var(--pasto); }
@@ -583,6 +593,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 @media (max-width: 19.5em) {
   body { overflow-wrap: anywhere; }
   .paradas { grid-template-columns: minmax(0, 1fr); }
+  .viva .paradas .boton, .viva .pausa { grid-row: 3; }
   .barra__tiendas a { min-width: 0; padding-inline: 8px; }
   .suma, .relato, .fichas, .puertas, .bolsillos { --viene: 0%; }
   .vuelo__cielo { flex-direction: column; gap: 14px; }

@@ -1,6 +1,6 @@
 // Motor de la maqueta: WebGL2 propio, sin librerías. Sol con sombras, farolas de
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
-import { enRuta, MUESTRAS, tramo, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
+import { enRuta, MUESTRAS, tramo, trafico, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
 import * as M from './maqueta-malla.js';
 import { CAJA, PIEZAS, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
 import { repisa, FOCOS } from './vitrina-malla.js';
@@ -129,6 +129,8 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   while (!parte.done) { await respiro(); parte = obra.next(); }
   V.ciudad = subir(parte.value); await respiro();
   for (const [k, malla] of Object.entries({ auto: M.protagonista, trepador: M.trepador, avion: M.avion, helice: M.helice, heli: M.heli, rotor: M.rotor, cola: M.rotorCola, banderin: M.banderin, rueda: M.rueda, retro: M.lucesRetro, repisa: repisa })) { V[k] = subir(malla()); await respiro(); }
+
+  V.vecinos = []; for (const v of M.VECINOS) { V.vecinos.push(subir(M.vecino(v))); await respiro(); }
 
   /* Texturas y destinos */
   const textura = (w, h, interno = gl.RGBA8, filtro = gl.LINEAR) => {
@@ -376,7 +378,11 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       : enCalle(rAuto, dentro ? sTele : mezclar(a.s, b.s, k));
     const v = vuelo(t); const mv = colocar(v.p, v.r, Math.sin(t * 0.8) * 0.05, -0.28);
     const { p: h, r: hr } = vueloHeli(t); const mh = colocar(h, hr, 0.08);
+    // De paseo, el barrio circula; al conducir, se estaciona donde están sus obstáculos.
+    const vecino = (i, s, talla) => { const r = enRuta(s); return [V.vecinos[i % V.vecinos.length], colocar([r.p[0] + r.dir[1] * M.CONTRARIO, r.p[1] + 0.1, r.p[2] - r.dir[0] * M.CONTRARIO], r.rumbo + Math.PI, juego ? 0 : Math.atan(r.cuesta), 0, 0.95 * talla)]; };
+    const vecinos = juego ? M.VECINOS.map(([m], i) => vecino(i, m / MUESTRAS.length, 1)) : trafico(t, u).map(({ s, talla }, i) => talla > 0.02 && vecino(i, s, talla)).filter(Boolean);
     const base = [
+      ...vecinos,
       [V.ciudad, YO], ...trepa.objetos,
       [V.avion, mv], [V.helice, mul(mv, colocar([0, 0, 2.6], 0, 0, t * 31))],
       [V.heli, mh], [V.rotor, mul(mh, colocar([0, 1.72, 0.1], t * 24))], [V.cola, mul(mh, colocar([0.3, 1, -4.5], 0, t * 37))],
