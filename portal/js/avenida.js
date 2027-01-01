@@ -132,6 +132,19 @@ export const GUION = [
   { u: 8, s: 1.125, hora: 2, ojo: [-10, 92, 150], mira: [0, 0, 0], campo: 40, borroso: 0.9 },
 ];
 
+/**
+ * Tráfico del carril contrario: 14 autos a la misma velocidad, así nunca se alcanzan.
+ * Devuelve la posición (s) de cada uno y su tamaño: en el plano del circuito, la pista
+ * se despeja para que ninguno tape al Tamiya.
+ */
+export function trafico(t, u) {
+  const despejada = suave(1.3, 1.55, u) * (1 - suave(2.6, 2.85, u));
+  return Array.from({ length: 14 }, (_, i) => {
+    const s = (((i + 0.32 * Math.sin(i * 2.4)) / 14 - (t * 6) / MUESTRAS.total) % 1 + 1) % 1;
+    return { s, talla: 1 - despejada * suave(0.2, 0.25, s) * (1 - suave(0.46, 0.51, s)) };
+  });
+}
+
 /** Tramo del guion para u, con entrada y salida suaves. */
 export function tramo(u) {
   const v = limitar(u, 0, GUION[GUION.length - 1].u);

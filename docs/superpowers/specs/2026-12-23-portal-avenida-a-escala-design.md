@@ -97,6 +97,8 @@ Al renovar la marca, actualiza los PNG de la raíz de `portal/`, `favicon.ico`, 
 - **Teléfono acostado:** los letreros van debajo de la cabecera; los que llevan lista y el test se ensanchan para caber de alto.
 - **Texto muy ampliado (17em o menos):** las fichas de las guías pasan a una columna, con la foto arriba.
 - **Girar el teléfono:** el recorrido vuelve a la parada que estaba en el centro de la pantalla.
+- **Tráfico:** 14 autos del barrio circulan siempre por el carril contrario; la pista se despeja en el plano del Tamiya y al conducir quedan estacionados. Delante de los productos de la repisa no pasa nadie.
+- **Pausa:** un botón en la portada congela la animación continua (WCAG 2.2.2) y se recuerda; el desplazamiento sigue moviendo la cámara.
 - **Juego con letra ampliada:** tablero y mandos limitan su tamaño para no taparse; el cartel final se desplaza por dentro si no cabe.
 - **Módulos:** la portada adelanta con `modulepreload` los que usa el recorrido; todos se piden con la misma versión.
 - **Guías** (`regalos…`, `hobbies-quito`, `precios`, `marcas`, `guias`, `radio-control-o-simulador`, `juego-de-autos-3d`): abren con los productos parados en la avenida (`.arranque`) y siguen en franjas de ancho completo (`.tramo`: cielo, blanco, amarillo o pasto). Cada dato que se compara lleva su foto; las rejas cierran siempre en filas completas. En el teléfono, la foto va al lado del texto.

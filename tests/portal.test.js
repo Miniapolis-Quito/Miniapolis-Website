@@ -498,3 +498,20 @@ test('al girar el teléfono, el recorrido vuelve a la parada que se estaba viend
   const js = leer('portal/js/portal.js');
   assert.match(js, /if \(innerWidth === ancho\) \{ medir\(\); return; \}\s+volverAlSitio\(\);/);
 });
+
+test('el tráfico circula sin chocar, lejos del autito, y despeja la pista para el Tamiya', async () => {
+  const { trafico, MUESTRAS, CARRIL } = await import('../portal/js/avenida.js');
+  const { CONTRARIO } = await import('../portal/js/maqueta-malla.js');
+  assert.ok(CONTRARIO + CARRIL > 3.5, 'cada sentido va por su carril');
+  for (const t of [0, 7, 40, 333]) {
+    const s = trafico(t, 0).map((v) => v.s).sort((a, b) => a - b);
+    s.forEach((v, i) => assert.ok((i ? v - s[i - 1] : v + 1 - s.at(-1)) * MUESTRAS.total > 8, 'guardan distancia'));
+    for (const v of trafico(t, 2)) if (v.s > 0.26 && v.s < 0.45) assert.ok(v.talla < 0.01);
+  }
+  assert.notEqual(trafico(0, 0)[0].s, trafico(1, 0)[0].s);
+});
+
+test('la animación continua se puede pausar', () => {
+  assert.match(leer('portal/index.html'), /<button class="pausa" type="button" aria-label="Pausar la animación" aria-pressed="false">/);
+  assert.match(leer('portal/js/portal.js'), /if \(!parada\) reloj \+= dt;/);
+});

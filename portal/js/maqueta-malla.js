@@ -309,6 +309,11 @@ const cercaDeSenda = (x, z) => Math.min(...senda.crudo.map(([a, b]) => Math.hypo
 export const PANTALLA_Z = TIENDA_SR.z - 4.92;
 export const FAROLAS = [TIENDA_RH, TIENDA_SR].flatMap((t) => [-3.5, 3.5].flatMap((x) => [[t.x + x, 6.2, t.z + 1], [t.x + x, 6.6, t.z + 9]]));
 export const OBSTACULOS = [];
+/** Los autos del barrio: dónde se estacionan al conducir (muestra de la avenida), color y si es taxi. */
+export const VECINOS = [[24, C.amarillo, true], [33, 0xf7f3ea], [45, 0x2f6fa8], [54, C.amarillo, true], [330, 0xe98a6d], [345, C.amarillo, true], [276, 0x3f9f5f]];
+export const vecino = ([, col, taxi]) => auto(new Malla(), col, { taxi, techo: col });
+/** Distancia del eje de la avenida al carril contrario. */
+export const CONTRARIO = ANCHO / 2 - 1.2;
 
 /** Toda la ciudad en una sola malla fija. Se detiene en cada `yield` para no bloquear la página. */
 export function* ciudadPorPartes() {
@@ -469,14 +474,14 @@ export function* ciudadPorPartes() {
     arbol(m, x, z, r); troncos.push([x, z, 0.3]);
   }
   yield;
-  // Farolas, taxis y la señal de la avenida.
+  // Farolas y la señal de la avenida. Los autos van aparte, porque circulan.
   for (let i = 4; i < N; i += 24) {
     const [x, y, z] = lado(i, A + 1.2, 0.2); const { dir } = enRuta(i / N);
     m.en(x, y, z, Math.atan2(-dir[0], -dir[1])).cil(0, 0, 0, 0.12, 0.08, 5.4, C.tinta, 6).caja(-0.9, 5.3, 0, 2, 0.12, 0.14, C.tinta).caja(-1.7, 5.12, 0, 0.8, 0.2, 0.36, 0xffc765, 1);
     const [lx, ly, lz] = lado(i, A - 0.6, 5); FAROLAS.push([lx, ly, lz]);
   }
-  for (const [i, col, taxi] of [[24, C.amarillo, true], [33, 0xf7f3ea], [45, 0x2f6fa8], [54, C.amarillo, true], [330, 0xe98a6d], [345, C.amarillo, true], [276, 0x3f9f5f]]) {
-    const [x, y, z] = lado(i, 1.2 - A, 0.1); m.en(x, y, z, enRuta(i / N).rumbo + Math.PI, 0.95); auto(m, col, { taxi, techo: col });
+  for (const [i] of VECINOS) {
+    const [x, , z] = lado(i, -CONTRARIO, 0);
     const { dir } = enRuta(i / N); for (const d of [-1, 1]) troncos.push([x + dir[0] * d, z + dir[1] * d, 0.9]);
   }
   m.en(-12.6, 0.2, 21.6, 0.15).cil(0, 0, 0, 0.1, 0.1, 4.6, C.tinta, 6).caja(0, 3.7, 0.06, 5, 1.35, 0.12, C.tinta);

@@ -87,9 +87,16 @@ function recorrido() {
   // Lo que sale por arriba se desvanece antes de chocar con la cabecera.
   const salientes = $$('.portada h1, .portada__pie, .letrero, .cierre h2, .cierre__pie', ruta);
 
+  // Pausa: la maqueta se queda quieta, pero sigue respondiendo al desplazamiento.
+  const pausa = $('.pausa');
+  let parada = guardado.leer('maqueta-pausa') === '1'; let reloj = 0;
+  const rotular = () => { pausa.setAttribute('aria-pressed', String(parada)); };
+  rotular();
+  pausa.addEventListener('click', () => { parada = !parada; guardado.poner('maqueta-pausa', parada ? '1' : '0'); rotular(); });
+
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(ruta);
-  let actual = leer(); let antes = 0; let ultimo = null; let pintado = ''; let sucio = true;
+  let actual = leer(); let antes = 0; let ultimo = null; let pintado = ''; let sucio = true; let dibujado = 0;
   addEventListener('resize', () => { sucio = true; });
 
   function cuadro(ahora) {
@@ -99,8 +106,10 @@ function recorrido() {
     const meta = leer(); const k = 1 - Math.exp(-7 * dt);
     actual = { u: mezclar(actual.u, meta.u, k), lado: mezclar(actual.lado, meta.lado, k), abierto: mezclar(actual.abierto, meta.abierto, k) };
     const quieto = Math.abs(actual.u - meta.u) < 0.0005;
-    if (ritmo.perezoso && quieto && !sucio) return;
-    sucio = false;
+    if (!parada) reloj += dt;
+    // En reposo basta un cuadro por segundo: recoge las fotos que terminen de llegar.
+    if ((parada || ritmo.perezoso) && quieto && !sucio && ahora - dibujado < 1000) return;
+    sucio = false; dibujado = ahora;
     ritmo.medir(pasado);
     // Un letrero más alto que la pantalla (texto ampliado) se queda mientras se lee.
     const fuera = salientes.map((el) => { const c = el.getBoundingClientRect(); return c.top < 44 && c.bottom < innerHeight * 0.6; });
@@ -109,7 +118,7 @@ function recorrido() {
     const tope = Math.max(innerHeight * 0.24, 130);
     for (const h of titulos) h.classList.toggle('espera', h.getBoundingClientRect().top > tope);
     const apaisado = innerWidth >= 900 || (innerHeight <= 520 && innerWidth > innerHeight);
-    const r = maqueta.pintar({ u: actual.u, t: ahora / 1000, dx: apaisado ? actual.lado * 0.3 : 0, dy: apaisado ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
+    const r = maqueta.pintar({ u: actual.u, t: reloj, dx: apaisado ? actual.lado * 0.3 : 0, dy: apaisado ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
     if (!r) return;
     caja.classList.add('lista');
     const noche = r.noche > 0.62;
