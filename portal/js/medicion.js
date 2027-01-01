@@ -155,7 +155,9 @@ function setup() {
       el('button', { type: 'button', class: 'boton boton--linea', onClick: () => { banner.hidden = true; returnFocus?.focus(); } }, 'Cerrar'));
   }
   banner.hidden = !validId || choice !== 'unset';
-  document.body.append(banner);
+  // Justo después de la cabecera: con el teclado o un lector se llega a él en el orden en que se ve.
+  const cabecera = document.querySelector('header.barra');
+  if (cabecera) cabecera.after(banner); else document.body.append(banner);
   // En la portada espera al primer desplazamiento: no tapa las dos puertas de entrada.
   if (document.querySelector('.portada') && scrollY < innerHeight * 0.4) {
     banner.classList.add('consentimiento--espera');

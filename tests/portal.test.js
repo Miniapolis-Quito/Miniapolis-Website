@@ -515,3 +515,45 @@ test('la animación continua se puede pausar', () => {
   assert.match(leer('portal/index.html'), /<button class="pausa" type="button" aria-label="Pausar la animación" aria-pressed="false">/);
   assert.match(leer('portal/js/portal.js'), /if \(!parada\) reloj \+= dt;/);
 });
+
+test('cada vehículo de la maqueta es una malla sana, centrada y del tamaño de un juguete', async () => {
+  const M = await import('../portal/js/maqueta-malla.js');
+  const caja = (malla) => {
+    const { buf, n } = malla.datos(); const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const min = [Infinity, Infinity, Infinity]; const max = min.map((x) => -x);
+    for (let i = 0; i < n; i += 1) for (let k = 0; k < 3; k += 1) { const x = v.getFloat32(i * 24 + k * 4, true); min[k] = Math.min(min[k], x); max[k] = Math.max(max[k], x); }
+    return { n, min, max };
+  };
+  const mallas = { auto: M.protagonista(), trepador: M.trepador(), rueda: M.rueda(), retro: M.lucesRetro(), avion: M.avion(), helice: M.helice(), heli: M.heli(), rotor: M.rotor(), cola: M.rotorCola(), banderin: M.banderin() };
+  M.VECINOS.forEach((v, i) => { mallas[`vecino ${i}`] = M.vecino(v); });
+  for (const [nombre, malla] of Object.entries(mallas)) {
+    const { n, min, max } = caja(malla);
+    assert.ok(n > 0 && n % 3 === 0, `${nombre}: triángulos completos`);
+    assert.ok([...min, ...max].every((x) => Number.isFinite(x) && Math.abs(x) < 9), `${nombre}: medidas sanas`);
+  }
+  for (const k of ['rueda', 'helice', 'rotor']) { const { min, max } = caja(mallas[k]); assert.ok(Math.abs(min[1] + max[1]) < 0.3, `${k}: gira sobre su eje`); }
+  M.VECINOS.forEach((_, i) => assert.ok(Math.abs(caja(mallas[`vecino ${i}`]).min[1]) < 0.02, 'las ruedas tocan la calle'));
+});
+
+test('el autito recorre la repisa sin saltos ni marcha atrás, también en la esquina', async () => {
+  const { enCalleRepisa, avanceRepisa } = await import('../portal/js/vitrina.js');
+  let antes = avanceRepisa(8);
+  for (let u = 8; u <= 25; u += 0.01) { const d = avanceRepisa(u); assert.ok(d >= antes - 1e-9, `retrocede en u = ${u.toFixed(2)}`); antes = d; }
+  for (let d = -16; d < 274; d += 0.25) {
+    const [a, b] = [enCalleRepisa(d), enCalleRepisa(d + 0.25)];
+    assert.ok(Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]) < 0.27 && Math.abs(b.rumbo - a.rumbo) < 0.05, `salta en ${d}`);
+  }
+});
+
+test('la brújula señala el banderín más cercano y cada tiempo recibe su nota', () => {
+  const e = salida(); const b = brujula(e);
+  const cerca = Math.min(...e.banderines.map((x) => Math.hypot(x.p[0] - e.p[0], x.p[2] - e.p[2])));
+  assert.equal(b.metros, Math.round(cerca));
+  e.banderines = [{ p: [e.p[0] + Math.sin(e.rumbo) * 10, 0, e.p[2] + Math.cos(e.rumbo) * 10], listo: false }];
+  assert.ok(Math.abs(brujula(e).angulo) < 1e-9, 'de frente, la flecha apunta recto');
+  assert.equal(new Set([20, 45, 70, 200].map(calificar)).size, 4);
+});
+
+test('nada se mueve solo sin fin en las páginas: el vaivén sigue al desplazamiento', () => {
+  assert.doesNotMatch(leer('portal/css/portal.css'), /animation[^;{}]*\binfinite\b/);
+});
