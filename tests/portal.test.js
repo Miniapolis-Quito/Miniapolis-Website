@@ -493,3 +493,8 @@ test('la cabecera se encoge con el tamaño de letra del visitante, no solo con e
   const css = leer('portal/css/portal.css');
   assert.doesNotMatch(css, /@media \(max-width: \d+px\) \{ \.(?:senal|barra)/);
 });
+
+test('al girar el teléfono, el recorrido vuelve a la parada que se estaba viendo', () => {
+  const js = leer('portal/js/portal.js');
+  assert.match(js, /if \(innerWidth === ancho\) \{ medir\(\); return; \}\s+volverAlSitio\(\);/);
+});

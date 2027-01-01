@@ -54,7 +54,29 @@ function recorrido() {
   };
   medir();
   new ResizeObserver(medir).observe(document.body);
-  addEventListener('resize', medir);
+
+  // Al girar el teléfono cambian todas las alturas: se guarda qué parada está en el
+  // centro de la pantalla y, tras el giro, se vuelve a ella.
+  const paradas = [...capitulos, ...$$('.ruta ~ *')];
+  let ancho = innerWidth; let sitio = null;
+  const guardarSitio = () => {
+    if (innerWidth !== ancho) return;
+    const centro = innerHeight / 2; let el = null; let c = null;
+    for (const p of paradas) { const q = p.getBoundingClientRect(); if (q.top > centro) break; el = p; c = q; }
+    sitio = el && scrollY > 0 ? { el, k: (centro - c.top) / c.height } : null;
+  };
+  const volverAlSitio = () => {
+    const c = sitio?.el.getBoundingClientRect();
+    if (c) scrollTo({ top: scrollY + c.top + c.height * sitio.k - innerHeight / 2, behavior: 'instant' });
+    medir();
+  };
+  let espera = 0;
+  addEventListener('scroll', () => { espera ||= requestAnimationFrame(() => { espera = 0; guardarSitio(); }); }, { passive: true });
+  addEventListener('resize', () => {
+    if (innerWidth === ancho) { medir(); return; }
+    volverAlSitio();
+    requestAnimationFrame(() => { volverAlSitio(); actual = leer(); ancho = innerWidth; guardarSitio(); });
+  });
 
   // Plano del trazado: muestra por qué parte de la avenida va el auto.
   const plano = $('.plano');
@@ -86,8 +108,8 @@ function recorrido() {
     // Un título de cierre solo se lee sobre el cielo: aparece cuando ya pasó los edificios.
     const tope = Math.max(innerHeight * 0.24, 130);
     for (const h of titulos) h.classList.toggle('espera', h.getBoundingClientRect().top > tope);
-    const ancho = innerWidth >= 900 || (innerHeight <= 520 && innerWidth > innerHeight);
-    const r = maqueta.pintar({ u: actual.u, t: ahora / 1000, dx: ancho ? actual.lado * 0.3 : 0, dy: ancho ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
+    const apaisado = innerWidth >= 900 || (innerHeight <= 520 && innerWidth > innerHeight);
+    const r = maqueta.pintar({ u: actual.u, t: ahora / 1000, dx: apaisado ? actual.lado * 0.3 : 0, dy: apaisado ? -0.08 * actual.abierto : mezclar(0.3, -0.02, actual.abierto) });
     if (!r) return;
     caja.classList.add('lista');
     const noche = r.noche > 0.62;
