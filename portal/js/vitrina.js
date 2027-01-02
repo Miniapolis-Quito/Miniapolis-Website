@@ -106,3 +106,41 @@ export const GUION_REPISA = [
   { u: 26, s: 1.125, hora: 8.04, ojo: [0, 80, 134], mira: [0, 9, 0], campo: 40, borroso: 0.7 },
 ];
 GUION.push(...GUION_REPISA);
+
+/* ---------- Circuitos de pared ---------- */
+
+/* Un trazado inventado por simulador, en metros de la pared (x, y). */
+const TRAZADOS = [
+  [[-5, 1.6], [-5.1, 4.6], [-3.6, 6], [-1.6, 5], [0.6, 5.9], [3.4, 6], [5, 4.6], [4.2, 3], [5, 1.5], [2, 1.2], [0, 2.2], [-2.4, 1.2]],
+  [[-5, 5.8], [-1.6, 6], [0, 4.6], [2.2, 6], [5, 5.6], [5.1, 3.4], [3.4, 2.6], [3.6, 1.2], [0, 1.3], [-1.6, 2.8], [-3.2, 1.3], [-5.1, 2.4]],
+  [[-5.1, 2], [-5, 5.4], [-3.2, 6], [-2.4, 4.4], [-0.6, 4.6], [0.6, 6], [4.4, 5.9], [5.1, 3.8], [3.4, 1.3], [-3.4, 1.2]],
+  [[-4.8, 6], [0, 5.6], [4.6, 6], [5.1, 4.4], [2.8, 3.8], [5, 2.4], [4, 1.2], [-1, 1.3], [-4.6, 1.2], [-5.1, 3], [-3, 4.2], [-5.1, 5]],
+  [[-5, 1.4], [-4.6, 3.6], [-5.1, 5.4], [-3.4, 6], [0, 5.5], [3.6, 6], [5.1, 5], [4.2, 3.4], [5, 1.8], [3.6, 1.2], [0, 1.6], [-3, 1.1]],
+  [[-5.1, 3.4], [-3.6, 6], [1, 5.9], [2.4, 4.8], [4.2, 6], [5.1, 4], [4.8, 1.4], [1.6, 1.2], [0, 2.4], [-2, 1.2], [-4.6, 1.3]],
+  [[-5, 5.9], [-2.2, 5.6], [-1, 4.2], [1, 5.8], [5, 5.9], [5, 3.9], [3.2, 3], [3.4, 1.3], [-0.6, 1.2], [-4.4, 1.3], [-5.1, 3.6]],
+];
+export const VIA = 1.08;
+/** Cada trazado, como puntos igual de separados sobre una curva cerrada. */
+export const CIRCUITOS = TRAZADOS.map((c) => {
+  const n = c.length; const fina = [];
+  for (let i = 0; i < n; i += 1) {
+    const [a, b, d, e] = [-1, 0, 1, 2].map((k) => c[(i + k + n) % n]);
+    for (let j = 0; j < 24; j += 1) { const t = j / 24; fina.push([0, 1].map((m) => 0.5 * (2 * b[m] + (d[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * d[m] - e[m]) * t * t + (3 * b[m] - a[m] - 3 * d[m] + e[m]) * t ** 3))); }
+  }
+  const largo = [0]; for (let i = 0; i < fina.length; i += 1) { const [p, q] = [fina[i], fina[(i + 1) % fina.length]]; largo.push(largo[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
+  const total = largo.at(-1); const puntos = []; let i = 0;
+  for (let k = 0; k < 72; k += 1) { const s = (k / 72) * total; while (largo[i + 1] < s) i += 1; const f = (s - largo[i]) / (largo[i + 1] - largo[i]); const [p, q] = [fina[i], fina[(i + 1) % fina.length]]; puntos.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); }
+  return { puntos, total };
+});
+
+/** Punto y dirección de la vuelta v (0…1) al circuito i, corrido o hacia un costado. */
+export function enCircuito(i, v, o = 0) {
+  const { puntos } = CIRCUITOS[i]; const n = puntos.length; const s = (((v % 1) + 1) % 1) * n; const k = Math.floor(s) % n; const f = s - Math.floor(s);
+  const tan = (j) => { const [p, q] = [puntos[(j + n - 1) % n], puntos[(j + 1) % n]]; const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  const [p, q, a, b] = [puntos[k], puntos[(k + 1) % n], tan(k), tan((k + 1) % n)];
+  const d = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; const l = Math.hypot(...d);
+  return { x: p[0] + (q[0] - p[0]) * f - (d[1] / l) * o, y: p[1] + (q[1] - p[1]) * f + (d[0] / l) * o, giro: Math.atan2(d[1], d[0]) };
+}
+
+/** Los dos autitos de cada pared: el segundo se acerca y se aleja, así que se adelantan. */
+export const carrera = (i, t) => [0, 1].map((k) => enCircuito(i, i * 0.37 + (t * 2.5) / CIRCUITOS[i].total + (k ? Math.sin(t * 0.23 + i) * 0.07 : 0), k ? -0.26 : 0.26));

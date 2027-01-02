@@ -2,8 +2,8 @@
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
 import { enRuta, MUESTRAS, tramo, trafico, mezclar, limitar, suave, despeje, TABLERO, CARRIL, CONTRARIO } from './avenida.js';
 import * as M from './maqueta-malla.js';
-import { CAJA, PIEZAS, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
-import { repisa, manga, radar, MANGA, RADAR, FOCOS } from './vitrina-malla.js';
+import { CAJA, PIEZAS, carrera, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
+import { repisa, deParedes, manga, radar, MANGA, RADAR, FOCOS } from './vitrina-malla.js';
 
 /* ---------- Matrices (columna mayor) ---------- */
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c += 1) for (let r = 0; r < 4; r += 1) for (let k = 0; k < 4; k += 1) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -132,7 +132,7 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   V.ciudad = subir(parte.value); await respiro();
   for (const [k, malla] of Object.entries({ auto: M.protagonista, trepador: M.trepador, avion: M.avion, helice: M.helice, heli: M.heli, rotor: M.rotor, cola: M.rotorCola, banderin: M.banderin, rueda: M.rueda, retro: M.lucesRetro, repisa, manga, radar })) { V[k] = subir(malla()); await respiro(); }
 
-  V.vecinos = []; for (const v of M.VECINOS) { V.vecinos.push(subir(M.vecino(v))); await respiro(); }
+  V.paredes = deParedes().map(subir); V.vecinos = []; for (const v of M.VECINOS) { V.vecinos.push(subir(M.vecino(v))); await respiro(); }
 
   /* Texturas y destinos */
   const textura = (w, h, interno = gl.RGBA8, filtro = gl.LINEAR) => {
@@ -407,6 +407,10 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
       const d = avanceRepisa(u); const c = enCalleRepisa(d);
       objetos.push([V.repisa, colocar([0, by, 0], 0)], ...coche(V.auto, colocar([c.p[0], c.p[1] + by, c.p[2]], c.rumbo, 0, 0, 0.8), d / 0.8, { balanceo: temblor }));
       const pista = ([x, y, z]) => { const q = enPieza(JET, x, y, z); q[1] += by; return q; };
+      PIEZAS.filter((p) => p.sim).forEach((p, i) => {
+        if (u < 16.2 || (u > 17.8 && Math.abs(u - p.u) > 1.4)) return;
+        carrera(i, t).forEach((c, k) => { const q = enPieza(p, c.x, c.y, -5.66); q[1] += by; objetos.push([V.paredes[k], colocar(q, p.giro, 0, c.giro, 1.5)]); });
+      });
       objetos.push([V.manga, colocar(pista(MANGA), Math.sin(t * 0.7) * 0.35 + Math.sin(t * 2.3) * 0.12, 0, -0.16 + Math.sin(t * 3.1) * 0.07)], [V.radar, colocar(pista(RADAR), t * 1.4)]);
     }
 
