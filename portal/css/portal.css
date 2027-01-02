@@ -229,7 +229,7 @@ html:not(.viva) .capitulo { display: grid; gap: 18px; }
 .cuestionario__opciones { display: grid; justify-items: start; gap: 12px; }
 .flecha { min-height: 66px; padding: 12px 64px 8px 24px; border: 0; background: var(--tinta); color: var(--blanco); clip-path: polygon(0 0, calc(100% - 32px) 0, 100% 50%, calc(100% - 32px) 100%, 0 100%); font: 800 clamp(1.3rem, 2.2vw, 1.8rem)/1.1 var(--display); font-stretch: 68%; text-align: left; transition: padding .35s var(--curva); }
 .flecha:hover, .flecha:focus-visible { padding-right: 104px; }
-.flecha:focus-visible { outline: 0; box-shadow: none; background: var(--blanco); color: var(--tinta); }
+.flecha:focus-visible { outline: 0; box-shadow: none; background: var(--blanco); color: var(--tinta); text-decoration: underline 3px; text-underline-offset: 5px; }
 .cuestionario__resultado { display: grid; gap: 20px 32px; align-items: center; }
 @media (min-width: 620px) { .cuestionario__resultado { grid-template-columns: 230px 1fr; } }
 .cuestionario__resultado img { width: 230px; height: 230px; padding: 14px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--blanco); object-fit: contain; }

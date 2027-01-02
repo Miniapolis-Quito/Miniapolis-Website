@@ -106,6 +106,8 @@ Al renovar la marca, actualiza los PNG de la raíz de `portal/`, `favicon.ico`, 
 - **Vida en la repisa:** la avioneta cruza entre la ciudad y los productos, y en la pista del jet se mueven la manga de viento y el radar. Nada pasa delante de un producto.
 - **Prueba en navegador:** `npm run test:portal` abre el sitio construido en escritorio y teléfono; corre en cada pull request.
 - **Circuitos de pared:** cada simulador tiene detrás un trazado inventado y distinto, un tono más oscuro que su pared, con dos autitos que se adelantan. Siempre por detrás del producto.
+- **Aviso de cookies en las guías:** va al pie de la pantalla; arriba tapaba el título. En la portada sigue arriba, porque abajo están los letreros.
+- **Equipos lentos:** la maqueta decide en segundo y medio si baja la resolución, con la mediana de los cuadros.
 - **Juego con letra ampliada:** tablero y mandos limitan su tamaño para no taparse; el cartel final se desplaza por dentro si no cabe.
 - **Módulos:** la portada adelanta con `modulepreload` los que usa el recorrido; todos se piden con la misma versión.
 - **Guías** (`regalos…`, `hobbies-quito`, `precios`, `marcas`, `guias`, `radio-control-o-simulador`, `juego-de-autos-3d`): abren con los productos parados en la avenida (`.arranque`) y siguen en franjas de ancho completo (`.tramo`: cielo, blanco, amarillo o pasto). Cada dato que se compara lleva su foto; las rejas cierran siempre en filas completas. En el teléfono, la foto va al lado del texto.
