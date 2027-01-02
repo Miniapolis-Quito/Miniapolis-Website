@@ -105,6 +105,8 @@ export function relieve(x, z) {
 export const ANCHO = 7.4;
 /** Se circula por la derecha: el auto va a esta distancia del eje. */
 export const CARRIL = 1.55;
+/** Distancia del eje de la avenida al carril contrario. */
+export const CONTRARIO = ANCHO / 2 - 1.2;
 
 /* ---------- Guion de la cámara ----------
    u: capítulo (0 = apertura). s: avance del auto. hora: 0 día, 1 ocaso, 2 noche.

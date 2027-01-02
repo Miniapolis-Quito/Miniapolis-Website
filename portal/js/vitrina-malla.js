@@ -51,7 +51,7 @@ const TERRENO = {
     for (let i = 0; i < 6; i += 1) m.caja(-8.2 + i * 3.3, 0.12, -0.8, 1.9, 0.02, 0.34, C.blanco);
     for (let i = 0; i < 9; i += 1) for (const z of [-4.3, 2.7]) m.cil(-9 + i * 2.25, 0.1, z, 0.14, 0.14, 0.3, 0x9fe3ff, 6, 1);
     m.cil(8.6, 0, -6.6, 0.9, 0.7, 5, C.blanco, 8).cil(8.6, 5, -6.6, 1, 1.5, 1.2, 0x31485c, 8).cil(8.6, 6.2, -6.6, 1.7, 1.5, 0.3, C.rojo, 8);
-    m.cil(-9, 0, -5.6, 0.08, 0.08, 4.4, C.tinta, 6).cil(-9, 4.1, -5.6, 0.42, 0.34, 0.8, C.rojo, 8, 0, 'x').cil(-8.2, 4.1, -5.6, 0.34, 0.27, 0.8, C.blanco, 8, 0, 'x').cil(-7.4, 4.1, -5.6, 0.27, 0.2, 0.8, C.rojo, 8, 0, 'x');
+    m.cil(-6.4, 0, -5.6, 0.08, 0.08, 4.4, C.tinta, 6);
   },
   mcx2(m) {
     m.cil(0, 0, -1, 6.6, 6.4, 0.3, 0x5a626c, 22).cil(0, 0.3, -1, 5.7, 5.7, 0.03, C.amarillo, 22).cil(0, 0.33, -1, 5.1, 5.1, 0.03, 0x5a626c, 22);
@@ -82,6 +82,11 @@ function set(m, i, p) {
 
 /** Focos de los sets: solo cuentan cuando la cámara está en la repisa. */
 export const FOCOS = PIEZAS.filter((p) => p.sim).flatMap((p) => [enPieza(p, -3.4, 8.4, 2.2), enPieza(p, 3.4, 8.4, 2.2)]);
+
+/** Lo que se mueve en la pista del jet: la manga de viento y el radar de la torre. */
+export const MANGA = [-6.4, 4.1, -5.6]; export const RADAR = [8.6, 6.5, -6.6];
+export const manga = () => new Malla().cil(0, 0, 0, 0.42, 0.34, 0.8, C.rojo, 8, 0, 'x').cil(0.8, 0, 0, 0.34, 0.27, 0.8, C.blanco, 8, 0, 'x').cil(1.6, 0, 0, 0.27, 0.2, 0.8, C.rojo, 8, 0, 'x');
+export const radar = () => new Malla().cil(0, 0, 0, 0.12, 0.12, 0.6, C.tinta, 6).caja(0, 0.5, 0, 2.4, 0.6, 0.14, C.blanco).caja(0, 0.62, 0.1, 2, 0.36, 0.08, C.rojo);
 
 export function repisa() {
   const m = new Malla(); const { y, x0, x1, z0, z1 } = REPISA; const zi = REPISA.zRC - 9; const xi = REPISA.xSim - 9;

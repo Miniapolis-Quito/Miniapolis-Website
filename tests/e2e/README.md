@@ -8,6 +8,17 @@ npm install --no-save playwright
 npx playwright install chromium
 ```
 
+## `portal.mjs` — el portal publicado (racinghobbiesec.com)
+
+```bash
+npm run test:portal
+```
+
+Construye `_site/`, lo sirve con su política de seguridad y abre todas las
+páginas en escritorio y en dos teléfonos: sin errores, sin desborde lateral y
+con la maqueta conducible. Es la única de esta carpeta que también corre en
+GitHub, en cada pull request.
+
 ## `portada-formatos.mjs` — la portada en cada formato de pantalla
 
 ```bash

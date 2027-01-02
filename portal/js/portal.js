@@ -5,7 +5,7 @@ import { MUESTRAS, enRuta, mezclar, limitar, tramo } from './avenida.js';
 import './vitrina.js';
 import { crearMaqueta } from './maqueta.js';
 import { OBSTACULOS } from './maqueta-malla.js';
-import { salida, avanzar, volver, brujula, calificar, formatoTiempo } from './conducir.js';
+import { salida, avanzar, circular, moviles, volver, brujula, calificar, formatoTiempo } from './conducir.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -158,7 +158,8 @@ function juego() {
     let dt = limitar(pasado / 1000, 0, 0.12);
     while (dt > 0) {
       const terminado = estado.fin;
-      if (avanzar(estado, mando, Math.min(dt, 1 / 60), OBSTACULOS)) {
+      const paso = Math.min(dt, 1 / 60); circular(estado, paso);
+      if (avanzar(estado, mando, paso, [...OBSTACULOS, ...moviles(estado)])) {
         const n = estado.banderines.filter((b) => b.listo).length;
         aviso.textContent = `Banderín ${n} de 8`;
         if (estado.fin && !terminado) terminar();

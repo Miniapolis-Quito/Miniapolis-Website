@@ -309,11 +309,9 @@ const cercaDeSenda = (x, z) => Math.min(...senda.crudo.map(([a, b]) => Math.hypo
 export const PANTALLA_Z = TIENDA_SR.z - 4.92;
 export const FAROLAS = [TIENDA_RH, TIENDA_SR].flatMap((t) => [-3.5, 3.5].flatMap((x) => [[t.x + x, 6.2, t.z + 1], [t.x + x, 6.6, t.z + 9]]));
 export const OBSTACULOS = [];
-/** Los autos del barrio: dónde se estacionan al conducir (muestra de la avenida), color y si es taxi. */
-export const VECINOS = [[24, C.amarillo, true], [33, 0xf7f3ea], [45, 0x2f6fa8], [54, C.amarillo, true], [330, 0xe98a6d], [345, C.amarillo, true], [276, 0x3f9f5f]];
-export const vecino = ([, col, taxi]) => auto(new Malla(), col, { taxi, techo: col });
-/** Distancia del eje de la avenida al carril contrario. */
-export const CONTRARIO = ANCHO / 2 - 1.2;
+/** Los autos del barrio: color y si es taxi. */
+export const VECINOS = [[C.amarillo, true], [0xf7f3ea], [0x2f6fa8], [C.amarillo, true], [0xe98a6d], [C.amarillo, true], [0x3f9f5f]];
+export const vecino = ([col, taxi]) => auto(new Malla(), col, { taxi, techo: col });
 
 /** Toda la ciudad en una sola malla fija. Se detiene en cada `yield` para no bloquear la página. */
 export function* ciudadPorPartes() {
@@ -480,13 +478,9 @@ export function* ciudadPorPartes() {
     m.en(x, y, z, Math.atan2(-dir[0], -dir[1])).cil(0, 0, 0, 0.12, 0.08, 5.4, C.tinta, 6).caja(-0.9, 5.3, 0, 2, 0.12, 0.14, C.tinta).caja(-1.7, 5.12, 0, 0.8, 0.2, 0.36, 0xffc765, 1);
     const [lx, ly, lz] = lado(i, A - 0.6, 5); FAROLAS.push([lx, ly, lz]);
   }
-  for (const [i] of VECINOS) {
-    const [x, , z] = lado(i, -CONTRARIO, 0);
-    const { dir } = enRuta(i / N); for (const d of [-1, 1]) troncos.push([x + dir[0] * d, z + dir[1] * d, 0.9]);
-  }
   m.en(-12.6, 0.2, 21.6, 0.15).cil(0, 0, 0, 0.1, 0.1, 4.6, C.tinta, 6).caja(0, 3.7, 0.06, 5, 1.35, 0.12, C.tinta);
   m.cuad([-2.4, 3.78, 0.14], [2.4, 3.78, 0.14], [2.4, 4.97, 0.14], [-2.4, 4.97, 0.14], 0xffffff, 0.45, ATLAS.calle);
-  // Troncos, autos parados y la senda también se sienten al conducir.
+  // Los troncos y la senda también se sienten al conducir.
   for (const [x, z, rad] of troncos) OBSTACULOS.push({ x, z, r: rad, alto: 0 });
   for (let s = 1; s < senda.total; s += 1.6) { const { x, z } = enSenda(s); OBSTACULOS.push({ x, z, r: 1.9, alto: 0 }); }
   return m;

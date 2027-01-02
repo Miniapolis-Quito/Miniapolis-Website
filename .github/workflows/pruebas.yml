@@ -57,3 +57,12 @@ jobs:
 
       # Las pruebas se ejecutan contra una base en memoria; no hace falta nada más.
       - run: npm test
+
+      # El portal que se publicaría, abierto en el Chrome que ya trae la máquina.
+      # Playwright no es dependencia del proyecto: se instala aquí, a versión fija.
+      - name: Abre el portal en un navegador
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.63.0
+          npm run test:portal
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome

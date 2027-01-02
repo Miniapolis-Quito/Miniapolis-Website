@@ -500,8 +500,7 @@ test('al girar el teléfono, el recorrido vuelve a la parada que se estaba viend
 });
 
 test('el tráfico circula sin chocar, lejos del autito, y despeja la pista para el Tamiya', async () => {
-  const { trafico, MUESTRAS, CARRIL } = await import('../portal/js/avenida.js');
-  const { CONTRARIO } = await import('../portal/js/maqueta-malla.js');
+  const { trafico, MUESTRAS, CARRIL, CONTRARIO } = await import('../portal/js/avenida.js');
   assert.ok(CONTRARIO + CARRIL > 3.5, 'cada sentido va por su carril');
   for (const t of [0, 7, 40, 333]) {
     const s = trafico(t, 0).map((v) => v.s).sort((a, b) => a - b);
@@ -556,4 +555,26 @@ test('la brújula señala el banderín más cercano y cada tiempo recibe su nota
 
 test('nada se mueve solo sin fin en las páginas: el vaivén sigue al desplazamiento', () => {
   assert.doesNotMatch(leer('portal/css/portal.css'), /animation[^;{}]*\binfinite\b/);
+});
+
+test('al conducir, el barrio circula: cede el paso, no se amontona y se choca con él', async () => {
+  const { circular, moviles } = await import('../portal/js/conducir.js');
+  if (!OBSTACULOS.length) ciudad();
+  const quieto = salida(); const inicio = quieto.vecinos.map((v) => v.s);
+  const junta = () => { const p = moviles(quieto); let d = Infinity; for (let i = 0; i < p.length; i += 1) for (let j = i + 1; j < p.length; j += 1) if (i >> 1 !== j >> 1) d = Math.min(d, Math.hypot(p[i].x - p[j].x, p[i].z - p[j].z)); return d; };
+  // Parado en mitad del carril contrario: los autos esperan en vez de atropellarlo.
+  const { CONTRARIO } = await import('../portal/js/avenida.js');
+  const r = enRuta(0.03); quieto.p = [r.p[0] + r.dir[1] * CONTRARIO, 0.1, r.p[2] - r.dir[0] * CONTRARIO];
+  for (let t = 0; t < 120; t += 1 / 60) {
+    circular(quieto, 1 / 60);
+    assert.ok(junta() > 1.8, `dos autos encimados a los ${t.toFixed(1)} s`);
+    for (const o of moviles(quieto)) assert.ok(Math.hypot(o.x - quieto.p[0], o.z - quieto.p[2]) > o.r + 0.7, 'atropella al autito');
+  }
+  assert.ok(quieto.vecinos.every((v, i) => v.s !== inicio[i]) && quieto.vecinos.some((v) => v.vel === 0));
+  // Al apartarse, el tráfico se reanuda.
+  quieto.p = [0, 0, 44]; for (let t = 0; t < 10; t += 1 / 60) circular(quieto, 1 / 60);
+  assert.ok(quieto.vecinos.every((v) => v.vel > 5));
+  // De frente contra uno: no lo atraviesa.
+  const e = salida(); const [a, b] = moviles(e); e.p = [a.x + (a.x - b.x) * 2, 0.1, a.z + (a.z - b.z) * 2]; e.rumbo = Math.atan2(b.x - a.x, b.z - a.z);
+  for (let t = 0; t < 2; t += 1 / 60) { circular(e, 1 / 60); const o = moviles(e); avanzar(e, { gas: 1, giro: 0 }, 1 / 60, o); assert.ok(o.every((q) => Math.hypot(q.x - e.p[0], q.z - e.p[2]) > q.r + 0.5)); }
 });
