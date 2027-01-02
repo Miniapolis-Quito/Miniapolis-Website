@@ -1,6 +1,0 @@
-# La portada es pública; las zonas de cuenta llevan noindex y requieren sesión.
-User-agent: *
-Allow: /
-Disallow: /api/
-
-Sitemap: https://racinghobbiesec.com/sitemap.xml

@@ -1,0 +1,16 @@
+{
+  "name": "Racing Hobbies X SimRacing Ecuador",
+  "short_name": "RH X SimRacing",
+  "description": "Racing Hobbies X SimRacing Ecuador, el portal de Racing Hobbies y Sim Racing Ecuador en Quito.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#9ed4e6",
+  "theme_color": "#9ed4e6",
+  "lang": "es-EC",
+  "icons": [
+    { "src": "./rh-simracing-favicon-319c382d6c9d.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "./rh-simracing-icono-192-7be39c5c16e5.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./rh-simracing-icono-512-bb12918f2246.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
