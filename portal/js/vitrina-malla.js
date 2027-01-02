@@ -1,6 +1,6 @@
 // Geometría de la repisa: el tablero en L, su calle y el terreno de cada pieza.
 import { Malla } from './maqueta-malla.js';
-import { PIEZAS, REPISA, MESA, TALUD, TARIMA, CAJA, enPieza } from './vitrina.js';
+import { PIEZAS, REPISA, MESA, TALUD, TARIMA, CAJA, VIA, CIRCUITOS, enCircuito, enPieza } from './vitrina.js';
 
 const C = { pasto: 0x86ad55, pasto2: 0x749c4b, tierra: 0x9a6a48, tierra2: 0x7b5139, arena: 0xc49a68, roca: 0x8f8678, roca2: 0xb0a695, asfalto: 0x4a5058, acera: 0xcfd2cf, blanco: 0xf7f3ea, tinta: 0x14263d, amarillo: 0xffbf1f, madera: 0xd6a469, madera2: 0xb98349, rojo: 0xe4432d, azul: 0x2f6fa8, verde: 0x3f9f5f, piso: 0x2b3a5c, piso2: 0x334569 };
 
@@ -67,6 +67,11 @@ function set(m, i, p) {
   m.caja(0, 0, -1.4, 12.6, 0.35, 9.6, 0xe9e4da).caja(0, 0.35, -5.9, 12.6, 9.6, 0.4, PAREDES[i], 0.38);
   for (const x of [-6.4, 6.4]) m.caja(x, 0.3, -5.7, 0.22, 9.8, 0.5, 0xfff1cf, 1);
   m.caja(0, 9.95, -5.7, 13, 0.22, 0.5, 0xfff1cf, 1);
+  // Circuito en relieve sobre la pared, un tono más oscuro que ella, con su línea de meta.
+  const n = CIRCUITOS[i].puntos.length; const tono = PAREDES[i]; const via = [16, 8, 0].reduce((c, b) => c | (Math.round(((tono >> b) & 255) * 0.72) << b), 0);
+  const franja = (a, b, o0, o1, z, col) => { const v = (k, o) => { const q = enCircuito(i, k / n, o); return [q.x, q.y, z]; }; m.cuad(v(a, o1), v(a, o0), v(b, o0), v(b, o1), col, 0.3); };
+  for (let k = 0; k < n; k += 1) franja(k, k + 1, -VIA / 2, VIA / 2, -5.67, via);
+  for (let k = 0; k < 4; k += 1) for (let j = 0; j < 2; j += 1) franja(j * 0.28, (j + 1) * 0.28, -VIA / 2 + (k * VIA) / 4, -VIA / 2 + ((k + 1) * VIA) / 4, -5.65, (k + j) % 2 ? C.tinta : C.blanco);
   m.cil(0, 0.35, 0.2, 5.6, 5.6, 0.04, 0xf3dcae, 30, 0.12);
   if (p.id === 'r5') m.cil(0, 0.39, -0.6, 3.6, 3.4, 1.22, C.blanco, 26);
   else if (!['tripode', 'cockpit'].includes(p.id)) {
@@ -87,6 +92,13 @@ export const FOCOS = PIEZAS.filter((p) => p.sim).flatMap((p) => [enPieza(p, -3.4
 export const MANGA = [-6.4, 4.1, -5.6]; export const RADAR = [8.6, 6.5, -6.6];
 export const manga = () => new Malla().cil(0, 0, 0, 0.42, 0.34, 0.8, C.rojo, 8, 0, 'x').cil(0.8, 0, 0, 0.34, 0.27, 0.8, C.blanco, 8, 0, 'x').cil(1.6, 0, 0, 0.27, 0.2, 0.8, C.rojo, 8, 0, 'x');
 export const radar = () => new Malla().cil(0, 0, 0, 0.12, 0.12, 0.6, C.tinta, 6).caja(0, 0.5, 0, 2.4, 0.6, 0.14, C.blanco).caja(0, 0.62, 0.1, 2, 0.36, 0.08, C.rojo);
+
+/** Autito de pared: se ve desde arriba, con el morro hacia +x. */
+export const deParedes = () => [C.rojo, C.tinta].map((col) => {
+  const m = new Malla(); m.caja(0, -0.13, 0.06, 0.66, 0.26, 0.12, col, 0.35).caja(-0.04, -0.1, 0.15, 0.26, 0.2, 0.08, C.blanco, 0.5);
+  for (const x of [-0.2, 0.2]) for (const y of [-0.19, 0.13]) m.caja(x, y, 0.05, 0.16, 0.06, 0.1, 0x23272c);
+  return m;
+});
 
 export function repisa() {
   const m = new Malla(); const { y, x0, x1, z0, z1 } = REPISA; const zi = REPISA.zRC - 9; const xi = REPISA.xSim - 9;

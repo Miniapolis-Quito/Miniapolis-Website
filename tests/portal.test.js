@@ -578,3 +578,23 @@ test('al conducir, el barrio circula: cede el paso, no se amontona y se choca co
   const e = salida(); const [a, b] = moviles(e); e.p = [a.x + (a.x - b.x) * 2, 0.1, a.z + (a.z - b.z) * 2]; e.rumbo = Math.atan2(b.x - a.x, b.z - a.z);
   for (let t = 0; t < 2; t += 1 / 60) { circular(e, 1 / 60); const o = moviles(e); avanzar(e, { gas: 1, giro: 0 }, 1 / 60, o); assert.ok(o.every((q) => Math.hypot(q.x - e.p[0], q.z - e.p[2]) > q.r + 0.5)); }
 });
+
+test('cada simulador tiene su circuito de pared: cabe, no se pisa y los autitos no saltan', async () => {
+  const { CIRCUITOS, VIA, enCircuito, carrera, PIEZAS } = await import('../portal/js/vitrina.js');
+  assert.equal(CIRCUITOS.length, PIEZAS.filter((p) => p.sim).length);
+  assert.equal(new Set(CIRCUITOS.map((c) => c.puntos.join())).size, CIRCUITOS.length, 'no se repite ninguno');
+  CIRCUITOS.forEach(({ puntos, total }, i) => {
+    const paso = total / puntos.length;
+    puntos.forEach(([x, y], a) => {
+      assert.ok(Math.abs(x) + VIA / 2 < 6.2 && y - VIA / 2 > 0.4 && y + VIA / 2 < 7, `circuito ${i}: se sale de la pared en ${x.toFixed(1)},${y.toFixed(1)}`);
+      puntos.forEach((q, b) => { const arco = Math.min(Math.abs(a - b), puntos.length - Math.abs(a - b)) * paso; if (arco > VIA * 2.5) assert.ok(Math.hypot(q[0] - x, q[1] - y) > VIA * 0.95, `circuito ${i}: dos tramos encimados en ${x.toFixed(1)},${y.toFixed(1)}`); });
+    });
+    const [p, q] = [enCircuito(i, 0.9999), enCircuito(i, 0.0001)]; assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < 0.02, 'la vuelta cierra');
+    let antes = carrera(i, 0); const delante = new Set();
+    for (let t = 1 / 30; t < 60; t += 1 / 30) {
+      const ahora = carrera(i, t); ahora.forEach((c, k) => assert.ok(Math.hypot(c.x - antes[k].x, c.y - antes[k].y) < 0.25, `circuito ${i}: salto a los ${t.toFixed(1)} s`));
+      delante.add(Math.sin(t * 0.23 + i) > 0); antes = ahora;
+    }
+    assert.equal(delante.size, 2, 'se adelantan');
+  });
+});
