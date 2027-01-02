@@ -1,14 +1,37 @@
 // Conducción libre por la maqueta: física de juguete y ocho banderines. Lógica pura.
-import { altura, relieve, despeje, enRuta, cercania, limitar, mezclar, MUESTRAS, TABLERO, ANCHO, CARRIL } from './avenida.js';
+import { altura, relieve, despeje, enRuta, cercania, limitar, mezclar, MUESTRAS, TABLERO, ANCHO, CARRIL, CONTRARIO } from './avenida.js';
 
 const enCalle = (s) => { const { p } = enRuta(s); return [p[0], p[1] + 0.1, p[2]]; };
 const enCampo = (x, z) => [x, altura(x, z), z];
 export const banderines = () => [enCalle(0.12), enCampo(-9, 17.6), enCalle(0.345), enCampo(62, 37), enCalle(0.5), enCalle(0.63), enCalle(0.83), enCampo(-60, 41)].map((p) => ({ p, listo: false }));
 
+/* Los autos del barrio vienen de frente por su carril, a paso de ciudad. */
+const PASEO = 7; const AIRE = 9;
+const vecinos = () => [0.067, 0.12, 0.21, 0.33, 0.52, 0.72, 0.9].map((s) => ({ s, vel: PASEO }));
+const sitio = (v) => { const r = enRuta(v.s); return { x: r.p[0] + r.dir[1] * CONTRARIO, z: r.p[2] - r.dir[0] * CONTRARIO, dx: -r.dir[0], dz: -r.dir[1] }; };
+
+/** Mueve los autos del barrio: frenan si tienen al autito o a otro vecino justo delante. */
+export function circular(e, dt) {
+  const donde = e.vecinos.map(sitio); const todos = [{ x: e.p[0], z: e.p[2] }, ...donde];
+  e.vecinos.forEach((v, i) => {
+    const { x, z, dx, dz } = donde[i];
+    const tapado = todos.some((o, j) => {
+      if (j === i + 1) return false;
+      const [a, b] = [o.x - x, o.z - z]; const largo = a * dx + b * dz;
+      return largo > 0 && largo < AIRE && Math.abs(a * dz - b * dx) < 2.3;
+    });
+    v.vel = tapado ? Math.max(0, v.vel - 26 * dt) : Math.min(PASEO, v.vel + 5 * dt);
+    v.s = (((v.s - (v.vel * dt) / MUESTRAS.total) % 1) + 1) % 1;
+  });
+}
+
+/** Lo que ocupan ahora mismo: dos círculos por auto, para chocar con ellos. */
+export const moviles = (e) => e.vecinos.flatMap((v) => { const { x, z, dx, dz } = sitio(v); return [-1, 1].map((d) => ({ x: x + dx * d, z: z + dz * d, r: 0.9, alto: 0 })); });
+
 export function salida() {
   const r = enRuta(0.045);
   const p = [r.p[0] - r.dir[1] * CARRIL, 0.12, r.p[2] + r.dir[0] * CARRIL];
-  const e = { p, rumbo: r.rumbo, vel: 0, giro: 0, cabeceo: 0, ladeo: 0, alabeo: 0, hundido: 0, rodado: 0, trabado: 0, atras: false, tiempo: 0, corriendo: false, fin: false, hora: 0.2, banderines: banderines(), camara: null };
+  const e = { p, rumbo: r.rumbo, vel: 0, giro: 0, cabeceo: 0, ladeo: 0, alabeo: 0, hundido: 0, rodado: 0, trabado: 0, atras: false, tiempo: 0, corriendo: false, fin: false, hora: 0.2, banderines: banderines(), vecinos: vecinos(), camara: null };
   avanzar(e, { gas: 0, giro: 0 }, 0);
   return e;
 }

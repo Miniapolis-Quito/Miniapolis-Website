@@ -1,9 +1,9 @@
 // Motor de la maqueta: WebGL2 propio, sin librerías. Sol con sombras, farolas de
 // noche y desenfoque de miniatura. Solo dibuja; el guion y el juego le dicen qué.
-import { enRuta, MUESTRAS, tramo, trafico, mezclar, limitar, suave, despeje, TABLERO, CARRIL } from './avenida.js';
+import { enRuta, MUESTRAS, tramo, trafico, mezclar, limitar, suave, despeje, TABLERO, CARRIL, CONTRARIO } from './avenida.js';
 import * as M from './maqueta-malla.js';
 import { CAJA, PIEZAS, enPieza, gesto, fuga, enCalleRepisa, avanceRepisa } from './vitrina.js';
-import { repisa, FOCOS } from './vitrina-malla.js';
+import { repisa, manga, radar, MANGA, RADAR, FOCOS } from './vitrina-malla.js';
 
 /* ---------- Matrices (columna mayor) ---------- */
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c += 1) for (let r = 0; r < 4; r += 1) for (let k = 0; k < 4; k += 1) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -20,6 +20,8 @@ const colocar = ([x, y, z], rumbo = 0, cabeceo = 0, alabeo = 0, e = 1) => {
   const R = [[a * g + b * d * h, c * h, -b * g + a * d * h], [-a * h + b * d * g, c * g, b * h + a * d * g], [b * c, -d, a * c]];
   return new Float32Array([...R[0].map((v) => v * e), 0, ...R[1].map((v) => v * e), 0, ...R[2].map((v) => v * e), 0, x, y, z, 1]);
 };
+
+const JET = PIEZAS.find((p) => p.id === 'jet');
 
 /* ---------- Sombreadores ---------- */
 const VS = `#version 300 es
@@ -128,7 +130,7 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   const obra = M.ciudadPorPartes(); let parte = obra.next();
   while (!parte.done) { await respiro(); parte = obra.next(); }
   V.ciudad = subir(parte.value); await respiro();
-  for (const [k, malla] of Object.entries({ auto: M.protagonista, trepador: M.trepador, avion: M.avion, helice: M.helice, heli: M.heli, rotor: M.rotor, cola: M.rotorCola, banderin: M.banderin, rueda: M.rueda, retro: M.lucesRetro, repisa: repisa })) { V[k] = subir(malla()); await respiro(); }
+  for (const [k, malla] of Object.entries({ auto: M.protagonista, trepador: M.trepador, avion: M.avion, helice: M.helice, heli: M.heli, rotor: M.rotor, cola: M.rotorCola, banderin: M.banderin, rueda: M.rueda, retro: M.lucesRetro, repisa, manga, radar })) { V[k] = subir(malla()); await respiro(); }
 
   V.vecinos = []; for (const v of M.VECINOS) { V.vecinos.push(subir(M.vecino(v))); await respiro(); }
 
@@ -323,6 +325,13 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
   }
 
   const vuelo = (t) => { const a = t * 0.32 + 2.2; return { p: [-4 + Math.cos(a) * 42, 27 + Math.sin(a * 2) * 2.5, -6 + Math.sin(a) * 27], r: Math.atan2(-Math.sin(a) * 42, Math.cos(a) * 27) }; };
+  /** Por los escaparates de radio control, la avioneta va y viene detrás de los productos. */
+  const vueloEn = (u, t, juego) => {
+    const k = juego ? 0 : suave(8.9, 9.7, u) * (1 - suave(16.2, 16.9, u)); if (!k) return vuelo(t);
+    const en = (s) => { const a = s * 0.45; const q = [mezclar(-60, 60, limitar((u - 10) / 6)) + Math.cos(a) * 30, 8.3 + Math.sin(a * 2) * 0.4, 50.5 + Math.sin(a) * 2]; return vuelo(s).p.map((x, i) => mezclar(x, q[i], k)); };
+    const [p, q] = [en(t), en(t + 0.05)];
+    return { p, r: Math.atan2(q[0] - p[0], q[2] - p[2]) };
+  };
   const encima = (r) => [r.p[0] - r.dir[1] * CARRIL, r.p[1] + 0.12, r.p[2] + r.dir[0] * CARRIL];
 
   /** Un auto con sus ruedas: carrocería (con su propio balanceo) y cuatro ruedas que giran lo que avanzan. */
@@ -379,11 +388,10 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     const elAuto = juego
       ? coche(V.auto, colocar(juego.p, juego.rumbo, juego.cabeceo, juego.ladeo), juego.rodado, { balanceo: colocar([0, 0, 0], 0, juego.hundido, juego.alabeo), direccion: -juego.giro * 0.42 })
       : enCalle(rAuto, dentro ? sTele : mezclar(a.s, b.s, k));
-    const v = vuelo(t); const mv = colocar(v.p, v.r, Math.sin(t * 0.8) * 0.05, -0.28);
+    const v = vueloEn(u, t, juego); const mv = colocar(v.p, v.r, Math.sin(t * 0.8) * 0.05, -0.28);
     const { p: h, r: hr } = vueloHeli(t); const mh = colocar(h, hr, 0.08);
-    // De paseo, el barrio circula; al conducir, se estaciona donde están sus obstáculos.
-    const vecino = (i, s, talla) => { const r = enRuta(s); return [V.vecinos[i % V.vecinos.length], colocar([r.p[0] + r.dir[1] * M.CONTRARIO, r.p[1] + 0.1, r.p[2] - r.dir[0] * M.CONTRARIO], r.rumbo + Math.PI, juego ? 0 : Math.atan(r.cuesta), 0, 0.95 * talla)]; };
-    const vecinos = juego ? M.VECINOS.map(([m], i) => vecino(i, m / MUESTRAS.length, 1)) : trafico(t, u).map(({ s, talla }, i) => talla > 0.02 && vecino(i, s, talla)).filter(Boolean);
+    const vecino = (i, s, talla) => { const r = enRuta(s); return [V.vecinos[i % V.vecinos.length], colocar([r.p[0] + r.dir[1] * CONTRARIO, r.p[1] + 0.1, r.p[2] - r.dir[0] * CONTRARIO], r.rumbo + Math.PI, Math.atan(r.cuesta), 0, 0.95 * talla)]; };
+    const vecinos = juego ? juego.vecinos.map((v, i) => vecino(i, v.s, 1)) : trafico(t, u).map(({ s, talla }, i) => talla > 0.02 && vecino(i, s, talla)).filter(Boolean);
     const base = [
       ...vecinos,
       [V.ciudad, YO], ...trepa.objetos,
@@ -398,6 +406,8 @@ export async function crearMaqueta(lienzo, { calidad = 1 } = {}) {
     if (enRepisa) {
       const d = avanceRepisa(u); const c = enCalleRepisa(d);
       objetos.push([V.repisa, colocar([0, by, 0], 0)], ...coche(V.auto, colocar([c.p[0], c.p[1] + by, c.p[2]], c.rumbo, 0, 0, 0.8), d / 0.8, { balanceo: temblor }));
+      const pista = ([x, y, z]) => { const q = enPieza(JET, x, y, z); q[1] += by; return q; };
+      objetos.push([V.manga, colocar(pista(MANGA), Math.sin(t * 0.7) * 0.35 + Math.sin(t * 2.3) * 0.12, 0, -0.16 + Math.sin(t * 3.1) * 0.07)], [V.radar, colocar(pista(RADAR), t * 1.4)]);
     }
 
     let cam;
