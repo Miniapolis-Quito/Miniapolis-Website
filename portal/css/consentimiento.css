@@ -13,6 +13,10 @@
   .consentimiento:has(.consentimiento__acciones) p { margin: 0; font-size: .86rem; line-height: 1.35; }
   .consentimiento__acciones { flex-direction: column; gap: 6px; }
 }
+/* En las guías el título está arriba: la placa va al pie, y lo enfocado nunca queda debajo. */
+html:not(:has(.ruta)) .consentimiento:has(.consentimiento__acciones) { top: auto; bottom: 12px; }
+html:not(:has(.ruta)):has(.consentimiento:not([hidden])) { scroll-padding-bottom: 190px; }
+html:not(:has(.ruta)):has(.consentimiento:not([hidden])) .pie { padding-bottom: 200px; }
 /* Con el texto muy ampliado, los botones bajan y ocupan todo el ancho. */
 @media (max-width: 17em) {
   .consentimiento:has(.consentimiento__acciones) { grid-template-columns: minmax(0, 1fr); gap: 8px; }

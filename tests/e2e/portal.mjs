@@ -61,6 +61,11 @@ try {
         const [ancho, visible, h1] = await pagina.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth, document.querySelectorAll('h1').length]);
         assert.ok(ancho <= visible, `se desborda de lado: ${ancho} px en ${visible}`);
         assert.equal(h1, 1, 'debe tener un solo h1');
+        const tapado = await pagina.evaluate(() => {
+          const [aviso, titulo] = ['.consentimiento', 'h1'].map((q) => document.querySelector(q)?.getBoundingClientRect());
+          return Boolean(aviso?.height && aviso.top < titulo.bottom && aviso.bottom > titulo.top && aviso.left < titulo.right && aviso.right > titulo.left);
+        });
+        assert.equal(tapado, false, 'el aviso de cookies tapa el título');
         assert.deepEqual(errores, []);
       });
     }

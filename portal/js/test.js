@@ -28,7 +28,7 @@ export const PRODUCTOS = {
   tripode: sr('Soporte tipo trípode', 185, 'tripode', 'simulador-tripode', 'Plegable: tu volante queda firme y se guarda cuando termina la carrera.'),
   cockpit: sr('Cockpit con silla', 350, 'cockpit', 'cockpit-con-silla', 'Asiento, soporte de palanca y placa de volante inclinable en un solo puesto.'),
   g29: sr('Logitech G29', 375, 'g29', 'logitech-g29', 'Volante y pedales para PlayStation 5, PlayStation 4 y PC.'),
-  r3: sr('MOZA R3 Bundle', 580, 'r3', 'moza-r3', 'Direct Drive de 3,9 Nm con volante y pedales, para PC y Xbox.'),
+  r3: sr('MOZA R3 Bundle', 580, 'r3', 'moza-r3', 'Volante unido directo al motor, de 3,9 Nm, y pedales. Para Xbox y PC.'),
   r9: sr('Kit MOZA R9', 1640, 'r9', 'moza-r9-kit', 'Base R9, volante CS V2P y pedales CRP2 para PC.'),
 };
 

@@ -27,13 +27,17 @@ function encender() {
 
 /* Si el equipo no llega, primero baja la resolución y luego deja de animar en reposo. */
 const ritmo = {
-  suma: 0, n: 0, perezoso: false,
+  suma: 0, tiempos: [], perezoso: false,
   medir(ms) {
-    if (ms > 250) return;
-    this.suma += ms; this.n += 1;
-    if (this.n < 40) return;
-    const media = this.suma / this.n; this.suma = 0; this.n = 0;
-    if (media > 26) { if (maqueta.escala > 0.52) maqueta.bajar(); else if (media > 60) this.perezoso = true; }
+    // Más de un segundo no es lentitud: la pestaña estaba detrás.
+    if (ms > 1000) return;
+    this.suma += ms; this.tiempos.push(ms);
+    // Un equipo muy lento no espera cuarenta cuadros: decide en segundo y medio.
+    if (this.tiempos.length < 40 && (this.suma < 1500 || this.tiempos.length < 8)) return;
+    // La mediana no se deja engañar por un tirón suelto al cargar.
+    const media = this.tiempos.sort((a, b) => a - b)[this.tiempos.length >> 1]; this.suma = 0; this.tiempos = [];
+    if (media <= 26) return;
+    if (maqueta.escala > 0.52) { maqueta.bajar(); if (media > 100) maqueta.bajar(); } else if (media > 60) this.perezoso = true;
   },
 };
 
